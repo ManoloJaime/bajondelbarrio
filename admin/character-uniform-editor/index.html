@@ -60,7 +60,6 @@ input[type=text]:focus,select:focus{border-color:var(--red);outline:0}
 .t input[type=text]{width:92px;font-family:ui-monospace,Menlo,monospace;font-size:.88rem;text-transform:lowercase}
 .t input.bad{border-color:#ffc94d}
 .small{padding:5px 10px;font-size:.78rem}
-.out{width:100%;min-height:210px;resize:vertical;padding:10px;border-radius:8px;border:2px solid var(--line);background:#0e0a09;color:var(--white);font:.82rem/1.45 ui-monospace,Menlo,monospace}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .btn{background:var(--red);border:2px solid var(--red);border-radius:999px;padding:9px 18px;font-weight:600}
 .btn.ghost{background:none;border-color:var(--brown)}.btn.ghost:hover{border-color:var(--red)}
@@ -74,8 +73,8 @@ p.h{color:var(--muted);font-size:.9rem;margin:0 0 8px;line-height:1.45}
 <div id="gate" hidden>
  <form id="gf" class="card gate" autocomplete="off">
   <h2>Acceso al editor</h2>
-  <p class="h">Escribe la misma clave del panel de edición. Si entras desde el panel, no te la pedirá.</p>
-  <label class="f" for="gp">Clave</label>
+  <p class="h">Escribe la misma contraseña del panel de edición. Si entras desde el panel, no te la pedirá.</p>
+  <label class="f" for="gp">Contraseña</label>
   <input type="password" id="gp" autocomplete="current-password" style="padding:8px 10px;border-radius:8px;border:2px solid var(--line);background:#0e0a09;color:var(--white);font:inherit;width:100%">
   <div class="row"><button class="btn" id="gb" type="submit">Entrar</button><a class="btn ghost" href="../../admin.html" style="text-decoration:none;color:inherit">Ir al panel</a></div>
   <div id="gw" role="status" aria-live="polite" style="min-height:1.2em;margin-top:8px;font-size:.9rem;color:var(--muted)"></div>
@@ -103,11 +102,9 @@ p.h{color:var(--muted);font-size:.9rem;margin:0 0 8px;line-height:1.45}
   </div>
   <div id="prendas"></div>
   <div class="card">
-   <h2>Guardar</h2>
-   <p class="h">"Guardar uniforme" lo envía a tu hoja de Google: aparece como botón en Apariencia y la página lo usa en menos de un minuto. Si el nombre ya existe (por ejemplo Clásico), se reemplazan sus colores. El bloque de abajo es solo un respaldo en código.</p>
-   <textarea id="out" class="out" readonly aria-label="Código del uniforme"></textarea>
-   <div class="row"><button type="button" class="btn" id="save">Guardar uniforme</button><button type="button" class="btn ghost" id="copy">Copiar código</button><button type="button" class="btn ghost" id="reset">Volver al uniforme inicial</button><button type="button" class="btn danger" id="del">Eliminar uniforme</button></div>
+   <div class="row" style="margin-top:0"><button type="button" class="btn" id="save">Guardar uniforme</button><button type="button" class="btn danger" id="del">Eliminar uniforme</button></div>
    <div id="msg" role="status"></div>
+  </div>
   </div>
  </section>
 </main>
@@ -115,7 +112,7 @@ p.h{color:var(--muted);font-size:.9rem;margin:0 0 8px;line-height:1.45}
  <form id="df" method="dialog" autocomplete="off">
   <h2 id="dt">Guardar uniforme</h2>
   <div id="dmsg"></div>
-  <label class="f" for="dp">Vuelve a escribir la clave para confirmar</label>
+  <label class="f" for="dp">Vuelve a escribir la contraseña para confirmar</label>
   <input type="password" id="dp" autocomplete="current-password">
   <div id="dw" role="status" aria-live="polite" style="min-height:1.2em;margin-top:8px;font-size:.9rem;color:var(--muted)"></div>
   <div id="de" role="alert" style="color:#ffc94d;font-size:.9rem;min-height:1.2em"></div>
@@ -128,14 +125,14 @@ p.h{color:var(--muted);font-size:.9rem;margin:0 0 8px;line-height:1.45}
 (function(){
  var SCRIPT_URL='https://script.google.com/macros/s/AKfycbxKURFSbE0L3fuYYyKHwK7_n-WP4JOEbmmwfGamytGOC8iC_u_S-46yCaYk3POH2zrXag/exec';
  var G=function(i){return document.getElementById(i)},started=false;
- /* Comprueba la clave con el Apps Script: con clave incorrecta responde error "clave"; con la correcta, cualquier otra respuesta. */
+ /* Comprueba la clave con el Apps Script: con contraseña incorrecta responde error "clave"; con la correcta, cualquier otra respuesta. */
  function check(p){return fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({accion:'ping',pass:p})}).then(function(r){return r.json()}).then(function(r){return r&&r.error==='clave'?'bad':'ok'}).catch(function(){return 'net'})}
  function open_(p){if(p)window.__bbpass=p;G('chk').hidden=true;G('gate').hidden=true;G('app').hidden=false;if(!started){started=true;start()}}
  function ask(msg){G('chk').hidden=true;G('gate').hidden=false;G('app').hidden=true;G('ge').textContent=msg||'';G('gp').focus()}
  var saved='';try{saved=sessionStorage.getItem('bdb')||''}catch(e){}
  if(saved){check(saved).then(function(r){if(r==='ok')open_(saved);else{try{if(r==='bad')sessionStorage.removeItem('bdb')}catch(e){}ask(r==='net'?'No hay conexión con el servidor. Intenta de nuevo.':'')}})}else ask('');
- G('gf').addEventListener('submit',function(e){e.preventDefault();var p=G('gp').value;if(!p)return;G('gb').disabled=true;G('gb').innerHTML='<span class="spin" aria-hidden="true"></span>Verificando…';G('gw').textContent='Verificando tu clave…';G('ge').textContent='';
-  check(p).then(function(r){G('gb').disabled=false;G('gb').textContent='Entrar';G('gw').textContent='';if(r==='ok'){try{sessionStorage.setItem('bdb',p)}catch(e){}G('gp').value='';open_(p)}else G('ge').textContent=r==='bad'?'Clave incorrecta.':'No hay conexión con el servidor. Intenta de nuevo.'})});
+ G('gf').addEventListener('submit',function(e){e.preventDefault();var p=G('gp').value;if(!p)return;G('gb').disabled=true;G('gb').innerHTML='<span class="spin" aria-hidden="true"></span>Verificando…';G('gw').textContent='Verificando tu contraseña…';G('ge').textContent='';
+  check(p).then(function(r){G('gb').disabled=false;G('gb').textContent='Entrar';G('gw').textContent='';if(r==='ok'){try{sessionStorage.setItem('bdb',p)}catch(e){}G('gp').value='';open_(p)}else G('ge').textContent=r==='bad'?'Contraseña incorrecta.':'No hay conexión con el servidor. Intenta de nuevo.'})});
  function start(){
  var $=function(i){return document.getElementById(i)};
  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
@@ -155,13 +152,8 @@ p.h{color:var(--muted);font-size:.9rem;margin:0 0 8px;line-height:1.45}
  function sync(){
   for(var p in inputs)for(var t in inputs[p]){var v=pal[p][t];inputs[p][t].c.value=v;inputs[p][t].x.value=v;inputs[p][t].x.classList.remove('bad')}
   apply()}
- function apply(){if(chef)chef.uniforme(pal);$('out').value=code()}
+ function apply(){if(chef)chef.uniforme(pal)}
  function nm(){return ($('nombre').value||'').toLowerCase().replace(/[^a-z0-9_]/g,'')}
- function code(){
-  var n=nm()||'nuevo';
-  var l=['    '+n+': {'];
-  PRENDAS.forEach(function(p){var o=pal[p[0]],ks=Object.keys(o);l.push('      '+p[0]+': { '+ks.map(function(k){return k+": '"+o[k]+"'"}).join(', ')+' },')});
-  l.push('    },');return l.join('\n')}
  var box=$('prendas');
  PRENDAS.forEach(function(pp){
   var k=pp[0],c=el('div','card prenda'),h=el('h3',''),ti=el('span','',pp[1]);h.appendChild(ti);
@@ -181,19 +173,13 @@ p.h{color:var(--muted);font-size:.9rem;margin:0 0 8px;line-height:1.45}
  function cap(n){return n==='clasico'?'Clásico':n.charAt(0).toUpperCase()+n.slice(1)}
  function fillSel(keep){sel.innerHTML='';window.Rapero.uniformes.forEach(function(n){var o=el('option','',cap(n));o.value=n;sel.appendChild(o)});if(keep&&window.Rapero.uniformes.indexOf(keep)>=0)sel.value=keep}
  fillSel();
- sel.addEventListener('change',function(){load(sel.value);delBtn();$('nombre').value=sel.value;$('out').value=code()});
- $('nombre').addEventListener('input',function(){$('out').value=code()});
- $('reset').addEventListener('click',function(){load(sel.value)});
- $('copy').addEventListener('click',function(){var t=$('out').value,m=$('msg');
-  function ok(){m.textContent='Código copiado.'}
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){$('out').select();document.execCommand('copy');ok()});
-  else{$('out').select();document.execCommand('copy');ok()}});
+ sel.addEventListener('change',function(){load(sel.value);delBtn();$('nombre').value=sel.value});
 
  /* ---------- Guardar en la hoja UNIFORMES ---------- */
  function api(body){return fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json()})}
  var dlg=$('dlg'),saving=false;
  function note(t,bad){var m=$('msg');m.textContent=t;m.className=bad?'bad':''}
- function delBtn(){var n=sel.value,b=$('del'),sv=SAVED.indexOf(n)>=0,orig=!!Rapero.originales[n];b.disabled=!sv;b.textContent=orig?'Restablecer original':'Eliminar uniforme';b.title=sv?(orig?'Quita tus cambios guardados y vuelve a los colores originales':'Borra este uniforme de la hoja'):(orig?'Este uniforme no tiene cambios guardados':'Este uniforme no está guardado en la hoja')}
+ function delBtn(){var n=sel.value,b=$('del'),sv=SAVED.indexOf(n)>=0,orig=!!Rapero.originales[n];b.hidden=orig||!sv;b.disabled=orig||!sv;b.textContent='Eliminar uniforme';b.title='Borra este uniforme de la hoja'}
  function lbl(n){return '«'+cap(n)+'»'}
  function refresh(){
   api({accion:'leer',pass:PASS}).then(function(r){
@@ -204,26 +190,26 @@ p.h{color:var(--muted);font-size:.9rem;margin:0 0 8px;line-height:1.45}
   var n=nm();if(!n){note('Escribe un nombre para el uniforme (letras y números, sin espacios).',true);$('nombre').focus();return}
   note('');var existe=Rapero.uniformes.indexOf(n)>=0,box=$('dmsg');box.innerHTML='';
   var p=el('p',existe?'warn':'info');
-  p.textContent=existe?'El uniforme '+lbl(n)+' ya existe. Si confirmas, se reemplazan sus colores en toda la página y no se puede deshacer desde aquí.':'Se creará el uniforme nuevo '+lbl(n)+' y aparecerá como botón en Apariencia.';
+  p.textContent=existe?'El uniforme '+lbl(n)+' ya existe. Si confirmas, se reemplazan sus colores en toda la página. Los cambios son permanentes y no se pueden deshacer.':'Se creará el uniforme nuevo '+lbl(n)+' y aparecerá como botón en Apariencia. Los cambios son permanentes.';
   box.appendChild(p);$('dp').value='';$('de').textContent='';$('dw').textContent='';
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
   $('dp').focus()});
  $('del').addEventListener('click',function(){
-  var n=sel.value,orig=!!Rapero.originales[n];if(SAVED.indexOf(n)<0)return;
-  mode='del';note('');$('dt').textContent=orig?'Restablecer uniforme':'Eliminar uniforme';
+  var n=sel.value,orig=!!Rapero.originales[n];if(orig||SAVED.indexOf(n)<0)return;
+  mode='del';note('');$('dt').textContent='Eliminar uniforme';$('dok').className='btn';
   var box=$('dmsg');box.innerHTML='';var p=el('p','warn red');
-  p.textContent=orig?'Vas a quitar tus cambios guardados de '+lbl(n)+'. Volverá a sus colores originales en toda la página.':'Vas a eliminar el uniforme '+lbl(n)+'. Desaparecerá de Apariencia y de la hoja. Si la página lo estaba usando, volverá a Clásico.';
-  box.appendChild(p);$('dp').value='';$('de').textContent='';$('dw').textContent='';$('dok').textContent=orig?'Confirmar y restablecer':'Confirmar y eliminar';
+  p.textContent='Vas a eliminar el uniforme '+lbl(n)+'. Desaparecerá de Apariencia y de la hoja de forma permanente. Si la página lo estaba usando, volverá a Clásico.';
+  box.appendChild(p);$('dp').value='';$('de').textContent='';$('dw').textContent='';$('dok').textContent='Confirmar y eliminar';
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');$('dp').focus()});
  $('dno').addEventListener('click',function(){if(!saving)dlg.close()});
  dlg.addEventListener('cancel',function(e){if(saving)e.preventDefault()});
  $('df').addEventListener('submit',function(e){
-  e.preventDefault();if(saving)return;var pw=$('dp').value;if(!pw){$('de').textContent='Escribe la clave.';return}
+  e.preventDefault();if(saving)return;var pw=$('dp').value;if(!pw){$('de').textContent='Escribe la contraseña.';return}
   var del=mode==='del',n=del?sel.value:nm(),json=JSON.stringify(pal),ok=$('dok'),txt=ok.textContent;
-  saving=true;ok.disabled=true;$('dno').disabled=true;ok.innerHTML='<span class="spin" aria-hidden="true"></span>'+(del?'Eliminando…':'Guardando…');$('dw').textContent='Verificando tu clave y '+(del?'eliminando':'guardando')+'…';$('de').textContent='';
+  saving=true;ok.disabled=true;$('dno').disabled=true;ok.innerHTML='<span class="spin" aria-hidden="true"></span>'+(del?'Eliminando…':'Guardando…');$('dw').textContent='Verificando tu contraseña y '+(del?'eliminando':'guardando')+'…';$('de').textContent='';
   function fin(){saving=false;ok.disabled=false;$('dno').disabled=false;ok.textContent=txt;$('dw').textContent=''}
   api({accion:'leer',pass:pw}).then(function(r){
-   if(!r||!r.ok){fin();$('de').textContent=r&&r.error==='clave'?'Clave incorrecta.':'No se pudo guardar: '+(r&&r.error||'sin respuesta');return}
+   if(!r||!r.ok){fin();$('de').textContent=r&&r.error==='clave'?'Contraseña incorrecta.':'No se pudo guardar: '+(r&&r.error||'sin respuesta');return}
    var filas=(r.hojas&&r.hojas.UNIFORMES&&r.hojas.UNIFORMES.filas||[]).filter(function(f){return f&&f[0]}).map(function(f){return [String(f[0]),String(f[1]||'')]});
    if(del)filas=filas.filter(function(f){return f[0].toLowerCase()!==n});
    else{var hit=false;filas.forEach(function(f){if(f[0].toLowerCase()===n){f[1]=json;hit=true}});if(!hit)filas.push([n,json])}
@@ -234,7 +220,7 @@ p.h{color:var(--muted);font-size:.9rem;margin:0 0 8px;line-height:1.45}
     try{localStorage.setItem('bb-uniformes',JSON.stringify(filas))}catch(e){}
     SAVED=filas.map(function(f){return f[0].toLowerCase()});
     try{localStorage.setItem('bb-uniformes',JSON.stringify(filas))}catch(e){}
-    if(del){var orig=!!Rapero.originales[n];Rapero.quitar(n);P=Rapero.paletas;fillSel(orig?n:'clasico');load(sel.value);$('nombre').value=sel.value;$('out').value=code();delBtn();dlg.close();note(orig?'Uniforme '+lbl(n)+' restablecido a su versión original.':'Uniforme '+lbl(n)+' eliminado.');return}
+    if(del){var orig=!!Rapero.originales[n];Rapero.quitar(n);P=Rapero.paletas;fillSel(orig?n:'clasico');load(sel.value);$('nombre').value=sel.value;delBtn();dlg.close();note(orig?'Uniforme '+lbl(n)+' restablecido a su versión original.':'Uniforme '+lbl(n)+' eliminado.');return}
     Rapero.registrarFilas([[n,json]]);fillSel(n);P=Rapero.paletas;delBtn();
     dlg.close();note('Uniforme '+lbl(n)+' guardado. La página lo mostrará en menos de un minuto.')})
   }).catch(function(){fin();$('de').textContent='No hay conexión con el servidor. Intenta de nuevo.'})});
@@ -243,7 +229,7 @@ p.h{color:var(--muted);font-size:.9rem;margin:0 0 8px;line-height:1.45}
  var sb=$('states');
  function setSt(i){chef.musica(false);chef.menu(false);chef.contacto(false);chef.promo(false);chef.paquetes(false);ST[i][1]();[].forEach.call(sb.children,function(b,j){b.setAttribute('aria-pressed',String(j===i))})}
  ST.forEach(function(s,i){var b=el('button','chip',s[0]);b.type='button';b.setAttribute('aria-pressed','false');b.addEventListener('click',function(){setSt(i)});sb.appendChild(b)});
- sel.value='clasico';load('clasico');$('nombre').value='clasico';$('out').value=code();setSt(0);delBtn();refresh();
+ sel.value='clasico';load('clasico');$('nombre').value='clasico';setSt(0);delBtn();refresh();
  }
 })();
 </script>

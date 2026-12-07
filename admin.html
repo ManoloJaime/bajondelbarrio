@@ -84,8 +84,8 @@ label.f{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.
 <div id="login">
  <img class="lg" src="logo-bn.svg" alt="Bajón del Barrio">
  <h1>Bajón del Barrio</h1>
- <p>Panel de edición. Escribe tu clave para entrar.</p>
- <form id="lf"><input type="password" id="pw" placeholder="Clave" autocomplete="current-password" aria-label="Clave"><button class="btn" id="lb" type="submit" style="width:100%">Entrar</button></form>
+ <p>Panel de edición. Escribe tu contraseña para entrar.</p>
+ <form id="lf"><input type="password" id="pw" placeholder="Contraseña" autocomplete="current-password" aria-label="Contraseña"><button class="btn" id="lb" type="submit" style="width:100%">Entrar</button></form>
  <div class="err" id="le" role="alert"></div>
  <div id="lw" role="status" aria-live="polite" style="min-height:1.2em;margin-top:8px;font-size:.9rem;opacity:.85"></div>
 </div>
@@ -139,10 +139,10 @@ label.f{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.
  /* ---- acceso ---- */
  function done_(){var b=$('lb');b.disabled=false;b.classList.remove('busy');b.textContent='Entrar';$('lw').textContent=''}
  function entrar(p){
-  pass=p;$('lb').disabled=true;$('lb').classList.add('busy');$('lb').innerHTML='<span class="spin" aria-hidden="true"></span>Verificando…';$('lw').textContent='Verificando tu clave…';$('le').textContent='';
+  pass=p;$('lb').disabled=true;$('lb').classList.add('busy');$('lb').innerHTML='<span class="spin" aria-hidden="true"></span>Verificando…';$('lw').textContent='Verificando tu contraseña…';$('le').textContent='';
   return api({accion:'leer'}).then(function(r){
    done_();
-   if(!r||!r.ok){pass='';$('le').textContent=r&&r.error==='clave'?'Clave incorrecta.':'No se pudo entrar: '+(r&&r.error||'sin respuesta');try{sessionStorage.removeItem('bdb')}catch(e){}return}
+   if(!r||!r.ok){pass='';$('le').textContent=r&&r.error==='clave'?'Contraseña incorrecta.':'No se pudo entrar: '+(r&&r.error||'sin respuesta');try{sessionStorage.removeItem('bdb')}catch(e){}return}
    try{sessionStorage.setItem('bdb',p)}catch(e){}
    uniRows=(r.hojas&&r.hojas.UNIFORMES&&r.hojas.UNIFORMES.filas||[]).filter(function(f){return f&&f[0]}).map(function(f){return [String(f[0]),String(f[1]||'')]});
    if(window.Rapero)Rapero.registrarFilas(uniRows);
