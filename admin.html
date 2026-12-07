@@ -51,6 +51,7 @@ label.f{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.
 .acts button:hover:not(:disabled){border-color:var(--red)}
 .acts button:disabled{opacity:.25;cursor:default}
 .acts .del:hover:not(:disabled){background:var(--red)}
+.uni{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.unipv{width:130px;aspect-ratio:540/715;flex:none}.unib{display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:200px}.unib button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
 .acts .eye{display:grid;place-items:center;padding:0}
 .acts .eye.is-off{color:#E0A3A3;border-color:var(--red)}
 .row.off .fields{opacity:.4}
@@ -97,6 +98,7 @@ label.f{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.
  <button class="btn" id="save" type="button" disabled>Guardar cambios</button>
 </div>
 
+<script src="chef.js"></script>
 <script>
 (function(){
  /* Misma dirección del Apps Script que usa la página */
@@ -109,7 +111,7 @@ label.f{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.
   {n:'PAQUETES',t:'Paquetes',h:'Cada fila es un paquete: nombre, descripción (qué incluye) y precio. Para el subtítulo de la sección, usa una fila con el nombre "subtitulo".'},
   {n:'CONTACTO',t:'Contacto',h:'Cada fila es un dato (Dirección, Teléfono, Horario, Instagram…). Para el subtítulo de la sección, usa una fila con "subtitulo" en "dato".'},
   {n:'MÚSICA',t:'Música',h:'Lista de canciones, en el orden en que suenan. En "archivo" puedes escribir el nombre de un mp3 que subiste a GitHub o pulsar "Subir mp3" para subir la canción desde aquí (máx. 20 MB). "miniatura" puede ser un nombre de archivo de GitHub o una imagen que subas desde aquí. "spotify" es opcional.'},
-  {n:'AJUSTES',t:'Apariencia',special:1,h:'Cambia la imagen de fondo de toda la página y el icono que se ve en la pestaña del navegador. Para el fondo funcionan mejor imágenes oscuras (se ve detrás de todo el contenido). El icono se recorta cuadrado, y conviene una imagen sencilla que se reconozca pequeña. Si quitas una imagen, la página vuelve a su diseño original.'}
+  {n:'AJUSTES',t:'Apariencia',special:1,h:'Elige el uniforme del chef y cambia la imagen de fondo de toda la página y el icono que se ve en la pestaña del navegador. Para el fondo funcionan mejor imágenes oscuras (se ve detrás de todo el contenido). El icono se recorta cuadrado, y conviene una imagen sencilla que se reconozca pequeña. Si quitas una imagen, la página vuelve a su diseño original.'}
  ];
  var EYE_ON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
  var EYE_OFF='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
@@ -150,7 +152,9 @@ label.f{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.
  function menuCats(){var m=data['MENÚ'];var o=[];if(!m)return o;var ci=m.enc.indexOf('categoria');m.filas.forEach(function(f){var v=f[ci];if(v&&o.indexOf(v)<0&&v.toLowerCase()!=='subtitulo')o.push(v)});return o}
  function isDesc(f,ix){var c=(f[ix.c]||'').trim();return !!c&&c.toLowerCase()!=='subtitulo'&&!(f[ix.n]||'').trim()&&!!(f[ix.d]||'').trim()}
  function catBox(d,box){var ix={c:d.enc.indexOf('categoria'),n:d.enc.indexOf('nombre'),d:d.enc.indexOf('descripcion')};if(ix.c<0||ix.n<0||ix.d<0)return;var cs=menuCats();if(!cs.length)return;var w=el('div','row');w.style.gridTemplateColumns='1fr';var inner=el('div','');inner.appendChild(el('label','f','Descripción de cada categoría (texto gris bajo su título; déjala vacía si no quieres descripción)'));cs.forEach(function(cat){var g=el('div','');g.style.marginTop='10px';g.appendChild(el('label','f',cat));var ta=document.createElement('textarea');ta.rows=2;ta.setAttribute('aria-label','Descripción de '+cat);var row=null;d.filas.forEach(function(f){if(!row&&(f[ix.c]||'').trim()===cat&&isDesc(f,ix))row=f});ta.value=row?row[ix.d]:'';ta.addEventListener('change',function(){var t=ta.value.trim();var cur=null;d.filas.forEach(function(f){if(!cur&&(f[ix.c]||'').trim()===cat&&!(f[ix.n]||'').trim()&&f!==null&&(isDesc(f,ix)))cur=f});if(cur){if(t){cur[ix.d]=ta.value}else{d.filas.splice(d.filas.indexOf(cur),1)}}else if(t){var nf=d.enc.map(function(){return ''});nf[ix.c]=cat;nf[ix.d]=ta.value;var at=-1;d.filas.forEach(function(f,k){if(at<0&&(f[ix.c]||'').trim()===cat)at=k});d.filas.splice(at<0?d.filas.length:at,0,nf)}mark();draw()});g.appendChild(ta);inner.appendChild(g)});w.appendChild(inner);box.appendChild(w)}
+ var admChef=null;
  function draw(){
+  if(admChef){try{admChef.destruir()}catch(e){}admChef=null}
   var h=HOJAS[cur],d=data[h.n];$('hint').textContent=h.h;var box=$('rows');box.innerHTML='';
   $('add').style.display=h.special?'none':'';
   if(h.special){drawSpecial(d,box);return}
@@ -187,7 +191,19 @@ label.f{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.
    var row=el('div','row'),w=el('div','');row.style.gridTemplateColumns='1fr';
    w.appendChild(el('label','f',it[1]));var fld=imgField(f,vi,el('span','',it[1]),it[2]);w.appendChild(fld);
    var q=el('button','btn ghost small','Quitar imagen');q.type='button';q.style.marginTop='8px';q.addEventListener('click',function(){f[vi]='';mark();draw()});
-   w.appendChild(q);row.appendChild(w);box.appendChild(row)})}
+   w.appendChild(q);row.appendChild(w);box.appendChild(row)});
+  if(window.Rapero){
+   var uf=null;d.filas.forEach(function(x){if(String(x[ki]).trim().toLowerCase()==='uniforme')uf=x});
+   if(!uf){uf=d.enc.map(function(){return ''});uf[ki]='uniforme';d.filas.push(uf)}
+   var NOM={clasico:'Clásico',prototipo:'Prototipo',negro:'Negro',azul:'Azul',verde:'Verde',mostaza:'Mostaza',vino:'Vino',naranja:'Naranja',barrio:'Barrio'};
+   var cur0=String(uf[vi]||'').trim().toLowerCase();if(Rapero.uniformes.indexOf(cur0)<0)cur0='clasico';
+   var urow=el('div','row'),uw=el('div','');urow.style.gridTemplateColumns='1fr';
+   uw.appendChild(el('label','f','Uniforme del chef'));
+   var wrap=el('div','uni'),pv=el('div','unipv');pv.setAttribute('aria-hidden','true');var opts=el('div','unib');
+   wrap.appendChild(pv);wrap.appendChild(opts);uw.appendChild(wrap);urow.appendChild(uw);box.appendChild(urow);
+   admChef=Rapero.montar(pv,{bpm:92,uniforme:cur0});admChef.musica(true);
+   Rapero.uniformes.forEach(function(n){var b=el('button','btn ghost small',NOM[n]||n);b.type='button';b.setAttribute('aria-pressed',String(n===cur0));
+    b.addEventListener('click',function(){uf[vi]=n;admChef.uniforme(n);[].forEach.call(opts.children,function(o){o.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');mark()});opts.appendChild(b)})}}
  function mv(i,dx){var a=data[HOJAS[cur].n].filas;var j=i+dx;if(HOJAS[cur].n==='MENÚ'){var ix={c:data['MENÚ'].enc.indexOf('categoria'),n:data['MENÚ'].enc.indexOf('nombre'),d:data['MENÚ'].enc.indexOf('descripcion')};while(j>=0&&j<a.length&&ix.c>=0&&isDesc(a[j],ix))j+=dx}if(j<0||j>=a.length)return;var t=a[i];a[i]=a[j];a[j]=t;mark();draw()}
  $('add').addEventListener('click',function(){var d=data[HOJAS[cur].n];var f=d.enc.map(function(){return ''});var h=HOJAS[cur].n;if(h==='MENÚ'&&d.filas.length){f[d.enc.indexOf('categoria')]=d.filas[d.filas.length-1][d.enc.indexOf('categoria')]||''}d.filas.push(f);mark();draw();var r=$('rows').lastElementChild;if(r){r.scrollIntoView({behavior:'smooth',block:'center'});var i=r.querySelector('input,textarea');if(i)i.focus({preventScroll:true})}});
 
