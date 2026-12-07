@@ -265,9 +265,10 @@ background:#150b19 url(disco.png) center/100% 100% no-repeat;will-change:transfo
  <section class="panel" id="contacto" aria-label="Contacto"><h2>Contacto</h2><p class="sub">Ven a comer, pide para llevar o escríbenos.</p><p><span>Dirección</span>Calle Ejemplo 123, Zapopan, Jalisco</p><p><span>Teléfono</span><a href="tel:+523300000000">33 0000 0000</a></p><p><span>Horario</span>Martes a domingo, 1:00 p. m. a 11:00 p. m.</p><p><span>Instagram</span>@beatandbun</p></section>
 </main>
 
-<script src="chef.js"></script>
+<script defer src="chef.js"></script>
 <script>
- window.__chef=window.Rapero?Rapero.montar(document.getElementById('rapper'),{bpm:92}):null;
+ window.__chefSync=function(id){var c=window.__chef;if(!c)return;c.menu(id==='menu');c.contacto(id==='contacto');c.promo(id==='promos'?'cupones':false);c.paquetes(id==='paquetes')};
+ document.addEventListener('DOMContentLoaded',function(){if(!window.Rapero)return;window.__chef=Rapero.montar(document.getElementById('rapper'),{bpm:92});var on=document.querySelector('.panel.on');window.__chefSync(on?on.id:'')});
 (function(){
  var stage=document.getElementById('stage'),btns=document.querySelectorAll('nav button[data-p]'),panels=document.querySelectorAll('.panel');
  panels.forEach(function(p){p.addEventListener('scroll',function(){var d=document.querySelector('.deck');if(d)d.style.setProperty('--sy',p.scrollTop+'px')},{passive:true})});
@@ -277,7 +278,7 @@ background:#150b19 url(disco.png) center/100% 100% no-repeat;will-change:transfo
   document.body.classList.toggle('menu-open',!!id);
   panels.forEach(function(p){p.classList.toggle('on',p.id===id)});
   btns.forEach(function(b){b.setAttribute('aria-current',String(b.dataset.p===id))});
-  if(window.__chef){window.__chef.menu(id==='menu');window.__chef.contacto(id==='contacto')}
+  window.__chefSync(id);
   if(id==='menu')[].forEach.call(document.querySelectorAll('#menu h3.shut'),function(h){h.click()});
   panels.forEach(function(p){p.scrollTop=0});var dk=document.querySelector('.deck');if(dk)dk.style.setProperty('--sy','0px');
  }
