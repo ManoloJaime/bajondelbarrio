@@ -12,7 +12,7 @@
    Opciones al montar: Rapero.montar(contenedor, { bpm: 92, uniforme: 'clasico' })
    Rapero.uniformes        // lista de nombres disponibles
    Rapero.paletas          // copia de las paletas actuales; Rapero.originales = las de fábrica
-   Rapero.registrar(nombre, paleta) / Rapero.registrarFilas(filas)  // aplican uniformes guardados en la hoja UNIFORMES
+   Rapero.registrar(nombre, paleta) / Rapero.registrarFilas(filas)  // aplican uniformes guardados en la hoja UNIFORMES; Rapero.quitar(nombre) los revierte
    La ropa lleva data-u="<prenda>-<tono>": prendas delantal, filipina, pantalon, gorro, zapato, detalle
    (puños, mangas y botones), más telefono y plato; tonos base, sombra, luz, linea (contorno), suela (zapato)
    y oscuro (teléfono).
@@ -1727,8 +1727,16 @@
   function registrarFilas(filas) {
     (filas || []).forEach((f) => { try { registrar(f[0], JSON.parse(f[1])); } catch (e) { /* fila inválida: se ignora */ } });
   }
+  // Quita un uniforme guardado: los integrados vuelven a su versión de fábrica; los creados se eliminan.
+  function quitar(nombre) {
+    const n = String(nombre || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (!n) return false;
+    if (ORIGINALES[n]) UNIFORMES[n] = clonar(ORIGINALES[n]);
+    else { delete UNIFORMES[n]; const i = api.uniformes.indexOf(n); if (i >= 0) api.uniformes.splice(i, 1); }
+    return true;
+  }
   const api = {
-    montar, registrar, registrarFilas,
+    montar, registrar, registrarFilas, quitar,
     uniformes: Object.keys(UNIFORMES),
     originales: ORIGINALES,
     get paletas() { return clonar(UNIFORMES); },
