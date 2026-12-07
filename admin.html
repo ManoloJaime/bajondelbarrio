@@ -219,9 +219,9 @@ label.f{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.
    function lab(n){return NOM[n]||(n.charAt(0).toUpperCase()+n.slice(1))}
    Rapero.uniformes.forEach(function(n){var b=el('button','btn ghost small',lab(n));b.type='button';b.dataset.u=n;b.setAttribute('aria-pressed',String(n===cur0));
     b.addEventListener('click',function(){uf[vi]=n;admChef.uniforme(n);[].forEach.call(opts.querySelectorAll('button[data-u]'),function(o){o.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');mark()});
-    var sv=uniRows.some(function(f){return f[0].toLowerCase()===n});
-    if(!sv){opts.appendChild(b);return}
-    var orig=!!Rapero.originales[n],g=el('span','unic'),t=el('button','btn ghost small tr');t.type='button';t.innerHTML=TR;
+    var sv=uniRows.some(function(f){return f[0].toLowerCase()===n}),orig=!!Rapero.originales[n];
+    if(!sv||orig){opts.appendChild(b);return}
+    var g=el('span','unic'),t=el('button','btn ghost small tr');t.type='button';t.innerHTML=TR;
     t.title=orig?'Restablecer '+lab(n)+' a su versión original':'Eliminar '+lab(n);t.setAttribute('aria-label',t.title);
     t.addEventListener('click',function(){
      var msg=orig?'¿Restablecer «'+lab(n)+'» a su versión original? Se pierden tus cambios guardados.':'¿Eliminar el uniforme «'+lab(n)+'»? Se borra de la hoja y no se puede deshacer.';
