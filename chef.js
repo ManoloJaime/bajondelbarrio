@@ -22,13 +22,13 @@
   const UNIFORMES = {
     clasico: {
       delantal: { base: '#231f20', sombra: '#110f10', luz: '#535051', linea: '#000000' },
-      filipina: { base: '#d71f28', sombra: '#510d15', luz: '#e05057', linea: '#510d15' },
-      pantalon: { base: '#510d15', sombra: '#7f1323', luz: '#774248', linea: '#510d15' },
-      gorro:    { base: '#d71f28', sombra: '#510d15', luz: '#e05057', linea: '#510d15' },
+      filipina: { base: '#d71f28', sombra: '#aa0c18', luz: '#e05057', linea: '#510d15' },
+      pantalon: { base: '#9b1b28', sombra: '#7f1323', luz: '#774248', linea: '#510d15' },
+      gorro:    { base: '#d71f28', sombra: '#aa0c18', luz: '#e05057', linea: '#510d15' },
       zapato:   { base: '#231f20', sombra: '#110f10', luz: '#535051', linea: '#000000', suela: '#231f20' },
-      detalle:  { base: '#510d15', sombra: '#7f1323', luz: '#774248', linea: '#510d15' },
+      detalle:  { base: '#9b1b28', sombra: '#7f1323', luz: '#774248', linea: '#510d15' },
       telefono: { base: '#62b22f', sombra: '#418216', oscuro: '#1f4208', luz: '#85c35d', linea: '#1f4208' },
-      plato:    { base: '#42403f', sombra: '#42403f', linea: '#42403f' },
+      plato:    { base: '#e5e5da', sombra: '#bcbbac', linea: '#42403f' },
     },
     negro: {
       delantal: { base: '#2a2a30', sombra: '#1b1b1f', luz: '#3a3a42', linea: '#000' },
