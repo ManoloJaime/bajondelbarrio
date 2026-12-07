@@ -32,6 +32,15 @@ button,.btn{font:inherit;color:var(--white);cursor:pointer}
 label.f{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 input[type=text],select{padding:8px 10px;border-radius:8px;border:2px solid var(--line);background:#0e0a09;color:var(--white);font:inherit;font-size:.95rem}
 input[type=text]:focus,select:focus{border-color:var(--red);outline:0}
+.dlg{max-width:420px;width:calc(100% - 32px);background:var(--card);color:var(--white);border:2px solid var(--red);border-radius:14px;padding:18px}
+.dlg::backdrop{background:rgba(0,0,0,.7)}
+.dlg h2{margin-bottom:8px}
+.warn{background:rgba(255,201,77,.1);border:2px solid #ffc94d;border-radius:10px;padding:10px 12px;font-size:.9rem;line-height:1.45;margin:0 0 10px}
+.info{background:rgba(143,227,154,.08);border:2px solid #4c8a55;border-radius:10px;padding:10px 12px;font-size:.9rem;line-height:1.45;margin:0 0 10px}
+.dlg input[type=password]{width:100%;padding:8px 10px;border-radius:8px;border:2px solid var(--line);background:#0e0a09;color:var(--white);font:inherit}
+.dlg input[type=password]:focus{border-color:var(--red);outline:0}
+.btn:disabled{opacity:.85;cursor:progress}
+#msg.bad{color:#ffc94d}
 .gate{max-width:380px;margin:12vh auto 0}
 [hidden]{display:none!important}
 .btn:disabled{opacity:.85;cursor:progress}
@@ -90,14 +99,25 @@ p.h{color:var(--muted);font-size:.9rem;margin:0 0 8px;line-height:1.45}
   </div>
   <div id="prendas"></div>
   <div class="card">
-   <h2>Código para chef.js</h2>
-   <p class="h">Copia este bloque y pégalo dentro de <code>UNIFORMES</code> en chef.js (o envíamelo y yo lo agrego). Después aparecerá como botón en la pestaña Apariencia del panel.</p>
+   <h2>Guardar</h2>
+   <p class="h">"Guardar uniforme" lo envía a tu hoja de Google: aparece como botón en Apariencia y la página lo usa en menos de un minuto. Si el nombre ya existe (por ejemplo Clásico), se reemplazan sus colores. El bloque de abajo es solo un respaldo en código.</p>
    <textarea id="out" class="out" readonly aria-label="Código del uniforme"></textarea>
-   <div class="row"><button type="button" class="btn" id="copy">Copiar código</button><button type="button" class="btn ghost" id="reset">Volver al uniforme inicial</button></div>
+   <div class="row"><button type="button" class="btn" id="save">Guardar uniforme</button><button type="button" class="btn ghost" id="copy">Copiar código</button><button type="button" class="btn ghost" id="reset">Volver al uniforme inicial</button></div>
    <div id="msg" role="status"></div>
   </div>
  </section>
 </main>
+<dialog id="dlg" class="dlg" aria-labelledby="dt">
+ <form id="df" method="dialog" autocomplete="off">
+  <h2 id="dt">Guardar uniforme</h2>
+  <div id="dmsg"></div>
+  <label class="f" for="dp">Vuelve a escribir la clave para confirmar</label>
+  <input type="password" id="dp" autocomplete="current-password">
+  <div id="dw" role="status" aria-live="polite" style="min-height:1.2em;margin-top:8px;font-size:.9rem;color:var(--muted)"></div>
+  <div id="de" role="alert" style="color:#ffc94d;font-size:.9rem;min-height:1.2em"></div>
+  <div class="row"><button class="btn" id="dok" type="submit">Confirmar y guardar</button><button class="btn ghost" id="dno" type="button">Cancelar</button></div>
+ </form>
+</dialog>
 </div>
 <script src="../../chef.js"></script>
 <script>
@@ -106,19 +126,20 @@ p.h{color:var(--muted);font-size:.9rem;margin:0 0 8px;line-height:1.45}
  var G=function(i){return document.getElementById(i)},started=false;
  /* Comprueba la clave con el Apps Script: con clave incorrecta responde error "clave"; con la correcta, cualquier otra respuesta. */
  function check(p){return fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({accion:'ping',pass:p})}).then(function(r){return r.json()}).then(function(r){return r&&r.error==='clave'?'bad':'ok'}).catch(function(){return 'net'})}
- function open_(){G('chk').hidden=true;G('gate').hidden=true;G('app').hidden=false;if(!started){started=true;start()}}
+ function open_(p){if(p)window.__bbpass=p;G('chk').hidden=true;G('gate').hidden=true;G('app').hidden=false;if(!started){started=true;start()}}
  function ask(msg){G('chk').hidden=true;G('gate').hidden=false;G('app').hidden=true;G('ge').textContent=msg||'';G('gp').focus()}
  var saved='';try{saved=sessionStorage.getItem('bdb')||''}catch(e){}
- if(saved){check(saved).then(function(r){if(r==='ok')open_();else{try{if(r==='bad')sessionStorage.removeItem('bdb')}catch(e){}ask(r==='net'?'No hay conexión con el servidor. Intenta de nuevo.':'')}})}else ask('');
+ if(saved){check(saved).then(function(r){if(r==='ok')open_(saved);else{try{if(r==='bad')sessionStorage.removeItem('bdb')}catch(e){}ask(r==='net'?'No hay conexión con el servidor. Intenta de nuevo.':'')}})}else ask('');
  G('gf').addEventListener('submit',function(e){e.preventDefault();var p=G('gp').value;if(!p)return;G('gb').disabled=true;G('gb').innerHTML='<span class="spin" aria-hidden="true"></span>Verificando…';G('gw').textContent='Verificando tu clave…';G('ge').textContent='';
-  check(p).then(function(r){G('gb').disabled=false;G('gb').textContent='Entrar';G('gw').textContent='';if(r==='ok'){try{sessionStorage.setItem('bdb',p)}catch(e){}G('gp').value='';open_()}else G('ge').textContent=r==='bad'?'Clave incorrecta.':'No hay conexión con el servidor. Intenta de nuevo.'})});
+  check(p).then(function(r){G('gb').disabled=false;G('gb').textContent='Entrar';G('gw').textContent='';if(r==='ok'){try{sessionStorage.setItem('bdb',p)}catch(e){}G('gp').value='';open_(p)}else G('ge').textContent=r==='bad'?'Clave incorrecta.':'No hay conexión con el servidor. Intenta de nuevo.'})});
  function start(){
  var $=function(i){return document.getElementById(i)};
  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
  var PRENDAS=[['delantal','Delantal'],['filipina','Filipina (chaqueta)'],['pantalon','Pantalón'],['gorro','Gorro'],['zapato','Zapatos'],['detalle','Detalles (puños, mangas, botones)'],['telefono','Teléfono (Contacto)'],['plato','Plato (Menú)']];
  var TONOS={base:'Base',sombra:'Sombra',luz:'Luz',oscuro:'Oscuro',linea:'Línea',suela:'Suela'};
  if(!window.Rapero){document.body.innerHTML='<p style="padding:20px">No se encontró chef.js. Debe estar en la carpeta principal del sitio.</p>';return}
- var P=window.Rapero.paletas,pal={},chef=null,cur=null;
+ var P=window.Rapero.paletas,pal={},chef=null,cur=null,PASS=window.__bbpass||'';
+ try{Rapero.registrarFilas(JSON.parse(localStorage.getItem('bb-uniformes')||'[]'));P=window.Rapero.paletas}catch(e){}
  function hex6(h){h=String(h||'').trim().toLowerCase().replace(/^#/,'');if(/^[0-9a-f]{3}$/.test(h))h=h.replace(/./g,function(c){return c+c});return /^[0-9a-f]{6}$/.test(h)?'#'+h:null}
  function rgb(h){h=h.slice(1);return [0,2,4].map(function(i){return parseInt(h.substr(i,2),16)})}
  function toHex(a){return '#'+a.map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return (v<16?'0':'')+v.toString(16)}).join('')}
@@ -126,13 +147,14 @@ p.h{color:var(--muted);font-size:.9rem;margin:0 0 8px;line-height:1.45}
  function derive(base){return {sombra:mix(base,0,.28),luz:mix(base,255,.22),linea:mix(base,0,.72)}}
  var inputs={};
  function copy(o){return JSON.parse(JSON.stringify(o))}
- function load(n){cur=n;pal=copy(P[n]);for(var p in pal)for(var t in pal[p]){var h=hex6(pal[p][t]);if(h)pal[p][t]=h}sync()}
+ function load(n){cur=n;P=window.Rapero.paletas;pal=copy(P[n]);for(var p in pal)for(var t in pal[p]){var h=hex6(pal[p][t]);if(h)pal[p][t]=h}sync()}
  function sync(){
   for(var p in inputs)for(var t in inputs[p]){var v=pal[p][t];inputs[p][t].c.value=v;inputs[p][t].x.value=v;inputs[p][t].x.classList.remove('bad')}
   apply()}
  function apply(){if(chef)chef.uniforme(pal);$('out').value=code()}
+ function nm(){return ($('nombre').value||'').toLowerCase().replace(/[^a-z0-9_]/g,'')}
  function code(){
-  var n=($('nombre').value||'nuevo').toLowerCase().replace(/[^a-z0-9_]/g,'')||'nuevo';
+  var n=nm()||'nuevo';
   var l=['    '+n+': {'];
   PRENDAS.forEach(function(p){var o=pal[p[0]],ks=Object.keys(o);l.push('      '+p[0]+': { '+ks.map(function(k){return k+": '"+o[k]+"'"}).join(', ')+' },')});
   l.push('    },');return l.join('\n')}
@@ -151,20 +173,60 @@ p.h{color:var(--muted);font-size:.9rem;margin:0 0 8px;line-height:1.45}
   if(P.clasico[k].sombra&&P.clasico[k].luz){var b=el('button','chip small','Calcular tonos desde la base');b.type='button';
    b.addEventListener('click',function(){var d=derive(pal[k].base);['sombra','luz','linea'].forEach(function(t){if(pal[k][t]!==undefined)pal[k][t]=d[t]});if(k==='telefono'&&pal[k].oscuro)pal[k].oscuro=mix(pal[k].base,0,.45);sync()});h.appendChild(b)}
   c.appendChild(h);c.appendChild(g);box.appendChild(c)});
- var sel=$('base');window.Rapero.uniformes.forEach(function(n){var o=el('option','',n.charAt(0).toUpperCase()+n.slice(1));o.value=n;sel.appendChild(o)});
- sel.addEventListener('change',function(){load(sel.value)});
+ var sel=$('base');
+ function cap(n){return n==='clasico'?'Clásico':n.charAt(0).toUpperCase()+n.slice(1)}
+ function fillSel(keep){sel.innerHTML='';window.Rapero.uniformes.forEach(function(n){var o=el('option','',cap(n));o.value=n;sel.appendChild(o)});if(keep&&window.Rapero.uniformes.indexOf(keep)>=0)sel.value=keep}
+ fillSel();
+ sel.addEventListener('change',function(){load(sel.value);$('nombre').value=sel.value;$('out').value=code()});
  $('nombre').addEventListener('input',function(){$('out').value=code()});
  $('reset').addEventListener('click',function(){load(sel.value)});
  $('copy').addEventListener('click',function(){var t=$('out').value,m=$('msg');
   function ok(){m.textContent='Código copiado.'}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){$('out').select();document.execCommand('copy');ok()});
   else{$('out').select();document.execCommand('copy');ok()}});
+
+ /* ---------- Guardar en la hoja UNIFORMES ---------- */
+ function api(body){return fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json()})}
+ var dlg=$('dlg'),saving=false;
+ function note(t,bad){var m=$('msg');m.textContent=t;m.className=bad?'bad':''}
+ function lbl(n){return '«'+cap(n)+'»'}
+ function refresh(){
+  api({accion:'leer',pass:PASS}).then(function(r){
+   if(r&&r.ok&&r.hojas&&r.hojas.UNIFORMES&&r.hojas.UNIFORMES.filas){Rapero.registrarFilas(r.hojas.UNIFORMES.filas);try{localStorage.setItem('bb-uniformes',JSON.stringify(r.hojas.UNIFORMES.filas))}catch(e){}var k=sel.value;fillSel(k)}
+  }).catch(function(){})}
+ $('save').addEventListener('click',function(){
+  var n=nm();if(!n){note('Escribe un nombre para el uniforme (letras y números, sin espacios).',true);$('nombre').focus();return}
+  note('');var existe=Rapero.uniformes.indexOf(n)>=0,box=$('dmsg');box.innerHTML='';
+  var p=el('p',existe?'warn':'info');
+  p.textContent=existe?'El uniforme '+lbl(n)+' ya existe. Si confirmas, se reemplazan sus colores en toda la página y no se puede deshacer desde aquí.':'Se creará el uniforme nuevo '+lbl(n)+' y aparecerá como botón en Apariencia.';
+  box.appendChild(p);$('dp').value='';$('de').textContent='';$('dw').textContent='';
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+  $('dp').focus()});
+ $('dno').addEventListener('click',function(){if(!saving)dlg.close()});
+ dlg.addEventListener('cancel',function(e){if(saving)e.preventDefault()});
+ $('df').addEventListener('submit',function(e){
+  e.preventDefault();if(saving)return;var pw=$('dp').value;if(!pw){$('de').textContent='Escribe la clave.';return}
+  var n=nm(),json=JSON.stringify(pal),ok=$('dok');
+  saving=true;ok.disabled=true;$('dno').disabled=true;ok.innerHTML='<span class="spin" aria-hidden="true"></span>Guardando…';$('dw').textContent='Verificando tu clave y guardando…';$('de').textContent='';
+  function fin(){saving=false;ok.disabled=false;$('dno').disabled=false;ok.textContent='Confirmar y guardar';$('dw').textContent=''}
+  api({accion:'leer',pass:pw}).then(function(r){
+   if(!r||!r.ok){fin();$('de').textContent=r&&r.error==='clave'?'Clave incorrecta.':'No se pudo guardar: '+(r&&r.error||'sin respuesta');return}
+   var filas=(r.hojas&&r.hojas.UNIFORMES&&r.hojas.UNIFORMES.filas||[]).filter(function(f){return f&&f[0]}).map(function(f){return [String(f[0]),String(f[1]||'')]});
+   var hit=false;filas.forEach(function(f){if(f[0].toLowerCase()===n){f[1]=json;hit=true}});if(!hit)filas.push([n,json]);
+   return api({accion:'guardar',hoja:'UNIFORMES',encabezados:['nombre','paleta'],filas:filas,pass:pw}).then(function(g){
+    fin();
+    if(!g||!g.ok){var er=(g&&g.error)||'sin respuesta';$('de').textContent=/no permitida/i.test(er)?'Tu Apps Script no está actualizado: pega el código nuevo de codigo-apps-script.txt y crea una nueva versión de la implementación.':'No se pudo guardar: '+er;return}
+    PASS=pw;try{sessionStorage.setItem('bdb',pw)}catch(e){}
+    try{localStorage.setItem('bb-uniformes',JSON.stringify(filas))}catch(e){}
+    Rapero.registrarFilas([[n,json]]);fillSel(n);P=Rapero.paletas;
+    dlg.close();note('Uniforme '+lbl(n)+' guardado. La página lo mostrará en menos de un minuto.')})
+  }).catch(function(){fin();$('de').textContent='No hay conexión con el servidor. Intenta de nuevo.'})});
  chef=Rapero.montar($('chef'),{bpm:92,uniforme:'clasico'});
  var ST=[['Reposo',function(){}],['Música',function(){chef.musica(true)}],['Menú',function(){chef.menu(true)}],['Contacto',function(){chef.contacto(true)}],['Promos',function(){chef.promo('cupones')}],['Paquetes',function(){chef.paquetes(true)}]];
  var sb=$('states');
  function setSt(i){chef.musica(false);chef.menu(false);chef.contacto(false);chef.promo(false);chef.paquetes(false);ST[i][1]();[].forEach.call(sb.children,function(b,j){b.setAttribute('aria-pressed',String(j===i))})}
  ST.forEach(function(s,i){var b=el('button','chip',s[0]);b.type='button';b.setAttribute('aria-pressed','false');b.addEventListener('click',function(){setSt(i)});sb.appendChild(b)});
- sel.value='clasico';load('clasico');setSt(0);
+ sel.value='clasico';load('clasico');$('nombre').value='clasico';$('out').value=code();setSt(0);refresh();
  }
 })();
 </script>

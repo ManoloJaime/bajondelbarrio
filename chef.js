@@ -11,7 +11,8 @@
      r.uniforme('negro');    // cambia los colores de la ropa (ver Rapero.uniformes); nombre desconocido → 'clasico'
    Opciones al montar: Rapero.montar(contenedor, { bpm: 92, uniforme: 'clasico' })
    Rapero.uniformes        // lista de nombres disponibles
-   Rapero.paletas          // copia de todas las paletas (la usa editor-uniforme.html)
+   Rapero.paletas          // copia de las paletas actuales; Rapero.originales = las de fábrica
+   Rapero.registrar(nombre, paleta) / Rapero.registrarFilas(filas)  // aplican uniformes guardados en la hoja UNIFORMES
    La ropa lleva data-u="<prenda>-<tono>": prendas delantal, filipina, pantalon, gorro, zapato, detalle
    (puños, mangas y botones), más telefono y plato; tonos base, sombra, luz, linea (contorno), suela (zapato)
    y oscuro (teléfono).
@@ -1706,5 +1707,31 @@
     };
   }
 
-  window.Rapero = { montar, uniformes: Object.keys(UNIFORMES), paletas: JSON.parse(JSON.stringify(UNIFORMES)) };
+  // Uniformes guardados desde el editor (hoja UNIFORMES): se mezclan sobre los integrados, o crean uniformes nuevos.
+  const clonar = (o) => JSON.parse(JSON.stringify(o));
+  const ORIGINALES = clonar(UNIFORMES);
+  const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+  function registrar(nombre, pal) {
+    const n = String(nombre || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (!n || !pal || typeof pal !== 'object') return false;
+    const dest = UNIFORMES[n] || (UNIFORMES[n] = clonar(UNIFORMES.clasico));
+    Object.keys(dest).forEach((prenda) => {
+      const src = pal[prenda];
+      if (!src || typeof src !== 'object') return;
+      Object.keys(dest[prenda]).forEach((tono) => { if (HEX.test(src[tono])) dest[prenda][tono] = src[tono]; });
+    });
+    if (api.uniformes.indexOf(n) < 0) api.uniformes.push(n);
+    return true;
+  }
+  // filas = [[nombre, '{"delantal":{"base":"#..."}}'], ...] tal como vienen de la hoja UNIFORMES
+  function registrarFilas(filas) {
+    (filas || []).forEach((f) => { try { registrar(f[0], JSON.parse(f[1])); } catch (e) { /* fila inválida: se ignora */ } });
+  }
+  const api = {
+    montar, registrar, registrarFilas,
+    uniformes: Object.keys(UNIFORMES),
+    originales: ORIGINALES,
+    get paletas() { return clonar(UNIFORMES); },
+  };
+  window.Rapero = api;
 })();
