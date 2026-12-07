@@ -11,6 +11,7 @@
      r.uniforme('negro');    // cambia los colores de la ropa (ver Rapero.uniformes); nombre desconocido → 'clasico'
    Opciones al montar: Rapero.montar(contenedor, { bpm: 92, uniforme: 'clasico' })
    Rapero.uniformes        // lista de nombres disponibles
+   Rapero.paletas          // copia de todas las paletas (la usa editor-uniforme.html)
    La ropa lleva data-u="<prenda>-<tono>": prendas delantal, filipina, pantalon, gorro, zapato, detalle
    (puños, mangas y botones), más telefono y plato; tonos base, sombra, luz, linea (contorno), suela (zapato)
    y oscuro (teléfono).
@@ -1392,7 +1393,9 @@
       return { g, prenda, tono };
     });
     function vestir(nombre) {
-      const pal = Object.prototype.hasOwnProperty.call(UNIFORMES, nombre) ? UNIFORMES[nombre] : UNIFORMES.clasico;
+      // nombre de uniforme, o un objeto de paleta { prenda: { tono: '#rrggbb' } } (lo que no se indique queda como estaba)
+      const pal = nombre && typeof nombre === 'object' ? nombre
+        : Object.prototype.hasOwnProperty.call(UNIFORMES, nombre) ? UNIFORMES[nombre] : UNIFORMES.clasico;
       ropa.forEach(({ g, prenda, tono }) => {
         const c = pal[prenda] && pal[prenda][tono];
         if (c) g.setAttribute('fill', c);
@@ -1698,10 +1701,10 @@
       intensidad(v) { estado.intensidad = Math.max(0, Math.min(1, +v || 0)); return this; },
       bpm(v) { estado.bpm = +v || estado.bpm; return this; },
       avanzar(seg) { for (let i = 0; i < seg * 60; i++) paso(1 / 60); return this; },
-      uniforme(nombre) { vestir(nombre); return this; },
+      uniforme(nombre) { vestir(nombre); return this; },   // nombre o paleta personalizada (objeto)
       destruir() { vivo = false; contenedor.innerHTML = ''; return this; },
     };
   }
 
-  window.Rapero = { montar, uniformes: Object.keys(UNIFORMES) };
+  window.Rapero = { montar, uniformes: Object.keys(UNIFORMES), paletas: JSON.parse(JSON.stringify(UNIFORMES)) };
 })();
