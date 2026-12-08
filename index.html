@@ -12,6 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://script.google.com">
+<link rel="preload" as="image" href="bg.webp" media="(min-width:761px)">
+<link rel="preload" as="image" href="bg-sm.webp" media="(max-width:760px)">
 <link rel="preload" as="image" href="disco.webp" imagesrcset="disco.webp 1x, disco-2x.webp 2x" fetchpriority="high">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;600&display=swap">
 <style>
@@ -19,10 +21,10 @@
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*::before,*::after{box-sizing:inherit}
 html,body{height:100%;margin:0}
-:root{--vh:1vh}
+:root{--vh:1vh;--bg:url(bg.webp)}@media (max-width:760px){:root{--bg:url(bg-sm.webp)}}
 @media (min-width:961px){:root{--vh:9px}.stage{min-height:max(1100px,50vw)}}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-html{background:var(--black)}html::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:var(--fx,linear-gradient(transparent,transparent)),radial-gradient(ellipse at 30% 40%,var(--brown2),var(--black) 70%);background-size:cover;background-position:center;background-repeat:no-repeat}body{background:none;color:var(--white);font-family:'Work Sans',system-ui,sans-serif;overflow:hidden}
+html{background:var(--black)}html::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:var(--fx,radial-gradient(ellipse at 30% 40%,rgba(92,42,20,.45),rgba(10,10,10,0) 70%),var(--bg)),radial-gradient(ellipse at 30% 40%,var(--brown2),var(--black) 70%);background-size:cover;background-position:center;background-repeat:no-repeat}body{background:none;color:var(--white);font-family:'Work Sans',system-ui,sans-serif;overflow:hidden}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--black)}
 h1,h2,h3{font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;letter-spacing:.02em;margin:0}
 nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,4vw,40px);z-index:5}
