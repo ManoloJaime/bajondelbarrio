@@ -49,8 +49,8 @@ background:#150b19 url(disco.png) center/100% 100% no-repeat;background:#150b19 
 .panel.on{opacity:1;pointer-events:auto;transform:none}
 .panel h2{font-size:clamp(2.2rem,5vw,3.6rem);color:var(--red);margin-bottom:6px}
 /* Títulos con banda de aerosol (grafiti) */
-.panel h2.aerosol-titulo{position:relative;isolation:isolate;width:fit-content;max-width:100%;padding:.2em .6em;margin:0 0 14px .45em;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.45)}
-.aerosol-fondo{position:absolute;left:-12%;top:-45%;width:124%;height:190%;z-index:-1;pointer-events:none;overflow:visible}
+.panel h2.aerosol-titulo{position:relative;isolation:isolate;width:fit-content;max-width:100%;padding:.2em .6em;margin:0 0 24px .7em;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.45)}
+.aerosol-fondo{position:absolute;left:-8%;top:-20%;width:116%;height:140%;z-index:-1;pointer-events:none;overflow:visible}
 .aerosol-fondo .linea{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .panel .sub{margin:0 0 22px;opacity:.75;max-width:46ch}
 #menu h3{font-size:2rem;margin:34px 0 6px;padding-bottom:6px;border-bottom:2px solid var(--brown)}#menu h3.cj{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;user-select:none;-webkit-tap-highlight-color:transparent}#menu h3.cj::after{content:'';flex:none;width:12px;height:12px;border-right:3px solid var(--red);border-bottom:3px solid var(--red);transform:rotate(45deg) translate(-3px,-3px);transition:transform .3s}#menu h3.cj.shut::after{transform:rotate(-45deg)}#menu h3.cj:hover{color:#fff}#menu h3.cj:focus-visible{outline:2px solid var(--red);outline-offset:3px}#menu .cw{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s ease}#menu .cw.shut{grid-template-rows:0fr}#menu .cin{overflow:hidden;min-height:0}#menu h3+.item,#menu .cdesc+.item{margin-top:14px}#menu .item{margin-left:28px}@media (max-width:760px){#menu .item{margin-left:14px}.item .ti{width:72px;height:72px}}#menu .cdesc{margin:8px 0 0;color:#c9c9c9;font-size:.95rem;line-height:1.45}.panel h3{font-size:1.2rem;margin:22px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--brown)}
@@ -297,31 +297,31 @@ background:#150b19 url(disco.png) center/100% 100% no-repeat;background:#150b19 
    [n1,n2].forEach(function(p){animar(p,[{strokeDashoffset:1},{strokeDashoffset:0}],dur,delay,'cubic-bezier(.35,.1,.45,1)')});
    return {y:y,ancho:ancho,x0:x0,x1:x1,delay:delay,dur:dur,izq:izq}}
   function cuando(p,x){var t=(x-p.x0)/(p.x1-p.x0);if(p.izq)t=1-t;return p.delay+p.dur*Math.max(0,Math.min(1,t))}
-  function puntitos(capa,color,p,n){for(var i=0;i<n;i++){var x=r(p.x0-15,p.x1+15),lado=Math.random()<.5?-1:1,dist=p.ancho/2+Math.pow(Math.random(),2.2)*30,y=p.y+lado*dist+r(-3,3);
+  function puntitos(capa,color,p,n){for(var i=0;i<n;i++){var x=r(p.x0-15,p.x1+15),lado=Math.random()<.5?-1:1,dist=p.ancho/2+Math.pow(Math.random(),2.2)*16,y=p.y+lado*dist+r(-3,3);
    var c=el('circle',{cx:f(x),cy:f(y),r:f(Math.random()<.9?r(.4,1.3):r(1.5,2.6)),fill:color},capa);animar(c,[{opacity:0},{opacity:1}],80,cuando(p,x)+r(0,50),'linear')}}
-  function racimos(capa,color,p){for(var k=0,n=ri(4,8);k<n;k++){var cx=r(p.x0,p.x1),cy=p.y+(Math.random()<.6?-1:1)*(p.ancho/2+r(18,38)),cu=cuando(p,cx)+r(0,90);
+  function racimos(capa,color,p){for(var k=0,n=ri(4,8);k<n;k++){var cx=r(p.x0,p.x1),cy=p.y+(Math.random()<.6?-1:1)*(p.ancho/2+r(10,20)),cu=cuando(p,cx)+r(0,90);
    for(var j=0,m=ri(3,8);j<m;j++){var c=el('circle',{cx:f(cx+r(-7,7)),cy:f(cy+r(-5,5)),r:f(r(.5,1.6)),fill:color},capa);animar(c,[{opacity:0},{opacity:1}],100,cu,'linear')}}}
-  function escurrido(capa,color,x,y,delay){var ancho=r(2.2,4.2),alto=r(18,62),g=el('g',{},capa);
+  function escurrido(capa,color,x,y,delay){var ancho=r(2.2,4.2),alto=r(10,30),g=el('g',{},capa);
    el('rect',{x:f(x-ancho/2),y:f(y),width:f(ancho),height:f(alto),rx:f(ancho/2),fill:color},g);el('ellipse',{cx:f(x),cy:f(y+alto),rx:f(ancho*.85),ry:f(ancho*1.25),fill:color},g);
    g.style.transformBox='fill-box';g.style.transformOrigin='top';animar(g,[{transform:'scaleY(0)'},{transform:'scaleY(0.25)',offset:.2},{transform:'scaleY(1)'}],r(900,1500),delay,'cubic-bezier(.5,0,.9,.7)')}
   function generar(svg,color){while(svg.firstChild)svg.removeChild(svg.firstChild);var g=el('g',{},svg);
    var ang=r(.8,2)*(Math.random()<.5?-1:1),rad=ang*Math.PI/180,cx0=W/2,cy0=H/2;
    function rot(x,y){var dx=x-cx0,dy=y-cy0;return [cx0+dx*Math.cos(rad)-dy*Math.sin(rad),cy0+dx*Math.sin(rad)+dy*Math.cos(rad)]}
    var inc=el('g',{transform:'rotate('+f(ang)+' '+cx0+' '+cy0+')'},g),banda=el('g',{filter:'url(#aerosol-borde)'},inc),sueltos=el('g',{},inc),gotas=el('g',{},g);
-   var p1=pasada(banda,color,r(20,55),r(545,580),r(52,60),r(38,46),r(0,80),r(380,520),false);
-   var p2=pasada(banda,color,r(15,70),r(520,585),r(78,86),r(34,44),p1.delay+r(120,220),r(350,480),Math.random()<.5);
-   if(Math.random()<.5){var iz=Math.random()<.5;pasada(banda,color,iz?r(15,40):r(420,470),iz?r(130,190):r(560,590),r(62,76),r(30,40),p2.delay+r(100,250),200,!iz)}
+   var p1=pasada(banda,color,r(20,55),r(545,580),r(52,60),r(30,36),r(0,80),r(380,520),false);
+   var p2=pasada(banda,color,r(15,70),r(520,585),r(78,86),r(27,34),p1.delay+r(120,220),r(350,480),Math.random()<.5);
+   if(Math.random()<.5){var iz=Math.random()<.5;pasada(banda,color,iz?r(15,40):r(420,470),iz?r(130,190):r(560,590),r(62,76),r(24,30),p2.delay+r(100,250),200,!iz)}
    puntitos(sueltos,color,p1,ri(120,180));puntitos(sueltos,color,p2,ri(120,180));racimos(sueltos,color,Math.random()<.5?p1:p2);
    var bA=Math.max(p1.y+p1.ancho/2,p2.y+p2.ancho/2)-6;
    for(var i=0,n=ri(4,7);i<n;i++){var x=r(Math.max(p1.x0,p2.x0)+5,Math.min(p1.x1,p2.x1)-5),pa=rot(x,bA+r(-4,3));escurrido(gotas,color,pa[0],pa[1],cuando(p2,x)+r(100,400))}
    if(Math.random()<.4){var xs=r(p1.x0+20,p1.x1-20),pb=rot(xs,p1.y+p1.ancho/2-4);escurrido(gotas,color,pb[0],pb[1],cuando(p1,xs)+r(150,450))}
-   animar(g,[{opacity:1},{opacity:0}],500,CICLO-500,'ease-in')}
+   }
   filtros();
   [].forEach.call(document.querySelectorAll('.panel > h2'),function(h){h.classList.add('aerosol-titulo');
    var svg=el('svg',{'class':'aerosol-fondo',viewBox:'0 0 '+W+' '+H,preserveAspectRatio:'none','aria-hidden':'true'});h.insertBefore(svg,h.firstChild)});
   function cerrar(){if(act){clearTimeout(act.t);clearInterval(act.i);act=null}}
   return {abrir:function(id){cerrar();var h=id&&document.querySelector('#'+id+' > h2'),svg=h&&h.querySelector('.aerosol-fondo');if(!svg)return;
-   act={t:setTimeout(function(){generar(svg,COLOR);if(!quieto)act.i=setInterval(function(){if(!document.hidden)generar(svg,COLOR)},CICLO)},260)}},cerrar:cerrar}
+   act={t:setTimeout(function(){generar(svg,COLOR)},260)}},cerrar:cerrar}
  })();
  var goneT=0;
  function show(id){
