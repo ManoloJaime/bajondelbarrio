@@ -9,6 +9,10 @@
 <link rel="alternate icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preload" as="image" href="disco.webp" imagesrcset="disco.webp 1x, disco-2x.webp 2x" fetchpriority="high">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;600&display=swap">
 <style>
 :root{--red:#D80E21;--white:#f7f3ee;--black:#0a0a0a;--brown:#4a2c1a;--brown2:#2a1710;color-scheme:dark;
@@ -33,7 +37,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--white);outline-offs
 .stage{position:relative;height:100%}
 .deck{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);width:min(calc(60*var(--vh)),86vw,420px);transition:left .7s cubic-bezier(.7,0,.2,1),top .7s cubic-bezier(.7,0,.2,1),width .7s}
 .vinyl{position:relative;aspect-ratio:1;border-radius:50%;cursor:pointer;border:0;padding:0;display:block;width:100%;
-background:#150b19 url(disco.png) center/100% 100% no-repeat;will-change:transform;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 90px rgba(124,6,20,.6);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;container-type:inline-size}
+background:#150b19 url(disco.png) center/100% 100% no-repeat;background:#150b19 -webkit-image-set(url(disco.webp) 1x,url(disco-2x.webp) 2x) center/100% 100% no-repeat;background:#150b19 image-set(url(disco.webp) 1x,url(disco-2x.webp) 2x) center/100% 100% no-repeat;will-change:transform;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 90px rgba(124,6,20,.6);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;container-type:inline-size}
 .vinyl.grabbing{cursor:grabbing}
 .label{position:absolute;inset:33.3%;border-radius:50%;display:none;align-items:flex-end;justify-content:center;padding-bottom:3.2%;text-align:center;font-family:Anton,Impact,sans-serif;font-size:clamp(.6rem,2.2vw,1rem);font-size:3.6cqw;line-height:1.1;color:var(--white)}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -297,7 +301,7 @@ background:#150b19 url(disco.png) center/100% 100% no-repeat;will-change:transfo
  function ptr(e){var r=v.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI}
  function sound(s){if(!ac||!gain)return;var a=Math.min(Math.abs(s)/900,1);gain.gain.setTargetAtTime(drag?a*.25*MV():0,ac.currentTime,.03);filt.frequency.setTargetAtTime(500+Math.min(Math.abs(s),1500)*3,ac.currentTime,.03);if(osc&&og){osc.frequency.setTargetAtTime(90+Math.min(Math.abs(s),1500)*.6,ac.currentTime,.02);og.gain.setTargetAtTime(drag?a*.1*MV():0,ac.currentTime,.03)}}
  var sx=0,sy=0,far=0,tapped=false;
- v.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;far=0;tapped=false;drag=true;moved=0;lastA=ptr(e);last=performance.now();try{v.setPointerCapture(e.pointerId)}catch(x){}v.classList.add('grabbing');audio();if(ac&&ac.state==='suspended')ac.resume()});
+ v.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;far=0;tapped=false;drag=true;wake();moved=0;lastA=ptr(e);last=performance.now();try{v.setPointerCapture(e.pointerId)}catch(x){}v.classList.add('grabbing');audio();if(ac&&ac.state==='suspended')ac.resume()});
  v.addEventListener('pointermove',function(e){if(!drag)return;far=Math.max(far,Math.hypot(e.clientX-sx,e.clientY-sy));var a=ptr(e),da=a-lastA;if(da>180)da-=360;if(da<-180)da+=360;lastA=a;var now=performance.now(),dt=Math.max(now-last,1)/1000;last=now;ang+=da;moved+=Math.abs(da);energy+=Math.abs(da)/360*3;vel=vel*.6+(da/dt)*.4;if(au.src&&!au.paused){au.playbackRate=Math.max(.1,Math.min(3,Math.abs(vel)/72));au.currentTime=Math.max(0,au.currentTime+da/360*1.8)}sound(vel)});
  function end(e){if(!drag)return;drag=false;v.classList.remove('grabbing');sound(0);au.playbackRate=1;tapped=!!(e&&e.type==='pointerup'&&far<12)}
  v.addEventListener('pointerup',end);v.addEventListener('pointercancel',end);
@@ -309,11 +313,13 @@ background:#150b19 url(disco.png) center/100% 100% no-repeat;will-change:transfo
  function temaAct(){var t=window.__tema;if(t===undefined){try{t=localStorage.getItem('bb-tema')}catch(e){}}return t==='navidad'||t==='patrio'?t:''}
  function fit(){if(!cv)return;cv.width=innerWidth*DPR;cv.height=innerHeight*DPR}
  fit();addEventListener('resize',fit);
- (function rain(t){var dt=Math.min((t-last2)/1000,.05);last2=t;
+ var rainOn=false;
+ function wake(){if(!rainOn){rainOn=true;last2=performance.now();requestAnimationFrame(rain)}}
+ function rain(t){var dt=Math.min((t-last2)/1000,.05);last2=t;
   if(window.__chef)window.__chef.intensidad(drag?Math.min(1,energy/2.5):0);
   if(cx){if(base>0){if(drag)energy*=Math.pow(.5,dt/3);else energy=0;acc+=Math.min(70,energy*6)*dt;if(acc>5)acc=5}else{energy=0;acc=0}
    var TM=temaAct();
-   while(acc>=1&&P.length<(TM?60:40)){acc--;var R=Math.random;
+   while(acc>=1&&P.length<(innerWidth<761?25:TM?60:40)){acc--;var R=Math.random;
     if(TM==='navidad')P.push({t0:t,k:'n',x:R()*innerWidth,y:-30,vy:60+R()*110,s:8+R()*14,r:R()*6.28,vr:(R()-.5)*1.5,sw:10+R()*25,ph:R()*6.28,a:.6+R()*.4});
     else if(TM==='patrio'){var cl=COL[R()*3|0];P.push(R()<.3?{t0:t,k:'s',c:cl,x:R()*innerWidth,y:-40,vy:90+R()*130,s:34,r:R()*6.28,vr:(R()-.5)*3,sw:R()*20,ph:R()*6.28,a:1}:{t0:t,k:'c',c:cl,x:R()*innerWidth,y:-20,vy:110+R()*160,s:10,w:6+R()*6,r:R()*6.28,vr:(R()-.5)*8,sw:R()*30,ph:R()*6.28,a:1})}
     else P.push({t0:t,x:R()*innerWidth,y:-40,vy:140+R()*220,s:22+R()*26,r:R()*6.28,vr:(R()-.5)*4,a:1,f:FOODS[R()<.5?0:1]})}
@@ -326,7 +332,7 @@ background:#150b19 url(disco.png) center/100% 100% no-repeat;will-change:transfo
     else if(p.k==='s'){cx.strokeStyle=p.c;cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(-p.s,0);for(var q=1;q<=16;q++)cx.lineTo(-p.s+q*p.s/8,Math.sin(q*.65+p.r*2)*7);cx.stroke()}
     else{cx.font=p.s+'px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(p.f,0,0)}
     cx.restore()}}
-  requestAnimationFrame(rain)})(last2);
+  if(drag||P.length||acc>0)requestAnimationFrame(rain);else{rainOn=false;if(cx)cx.clearRect(0,0,innerWidth,innerHeight)}}
 
  /* Reproductor de canciones */
  var T=[],cur=0,ready=false,pp=document.getElementById('pp'),tt=document.getElementById('tt'),th=document.getElementById('thumb'),sp=document.getElementById('sp'),ar=document.getElementById('ar');
@@ -397,9 +403,11 @@ background:#150b19 url(disco.png) center/100% 100% no-repeat;will-change:transfo
    var vi=H.indexOf('visible');return {H:H,rows:rows.filter(function(r){return vi<0||['no','oculto','0','false','n'].indexOf(norm(plain(r[vi])))<0}).map(function(r){var o={},h={};H.forEach(function(k,i){var c=r[i];o[k]=plain(c).trim();h[k]=rich(c).trim()});o.__h=h;return o})}}
   function mimg(v){v=(v||'').trim();if(!/^([\w\-. ]+\.(png|jpe?g|webp|gif)|https:\/\/\S+)$/i.test(v))return '';var u=/^https:/i.test(v)?v:encodeURI(v);return '<img class="ti" alt="" loading="lazy" decoding="async" src="'+u.replace(/"/g,'%22')+'" onerror="this.remove()">'}
   function rt(r,k){return r.__h&&r.__h[k]!==undefined?r.__h[k]:esc(r[k]||'')}
-  var SC=null;
+  var SC=null,CK='bb-hoja',TTL=5*60*1000;
   function tabS(name){if(!SCRIPT_URL)return Promise.resolve(null);
-   SC=SC||fetch(SCRIPT_URL+(SCRIPT_URL.indexOf('?')>-1?'&':'?')+'t='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return null});
+   SC=SC||(function(){var c=null;try{c=JSON.parse(localStorage.getItem(CK)||'null')}catch(e){}
+    if(c&&c.j&&Date.now()-c.t<TTL)return Promise.resolve(c.j);
+    return fetch(SCRIPT_URL+(SCRIPT_URL.indexOf('?')>-1?'&':'?')+'t='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),j:j}))}catch(e){}return j}).catch(function(){return c&&c.j||null})})();
    return SC.then(function(j){var d=j&&j[name];return d&&d.length?build(d[0],d.slice(1)):null})}
   function tabG(name){if(!ID)return Promise.resolve(null);
    return fetch('https://docs.google.com/spreadsheets/d/'+ID+'/gviz/tq?tqx=out:csv&headers=1&sheet='+encodeURIComponent(name)+'&t='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var R=parseCSV(t);return R.length?build(R[0],R.slice(1)):null}).catch(function(){return null})}

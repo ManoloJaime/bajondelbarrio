@@ -302,7 +302,7 @@ label.f{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.
   var chain=Promise.resolve(),fail=null;
   names.forEach(function(n){chain=chain.then(function(){if(fail)return;
    var d=data[n];var filas=d.filas.filter(function(f){return f.some(function(x){return String(x).trim()!==''})});
-   return api({accion:'guardar',hoja:n,encabezados:d.enc,filas:filas}).then(function(r){if(!r||!r.ok)fail=(r&&r.error)||'sin respuesta';else{delete dirty[n];d.filas=filas}})})});
+   return api({accion:'guardar',hoja:n,encabezados:d.enc,filas:filas}).then(function(r){if(!r||!r.ok)fail=(r&&r.error)||'sin respuesta';else{delete dirty[n];d.filas=filas;try{localStorage.removeItem('bb-hoja')}catch(e){}}})})});
   chain.then(function(){busy=false;tabs();draw();if(fail){status(/no permitida/i.test(fail)?'Tu Apps Script no está actualizado: pega el código nuevo y crea una nueva versión de la implementación.':'No se pudo guardar: '+fail,'bad');$('save').disabled=false}else{status('Guardado. La página se actualiza en menos de un minuto.','ok');$('save').disabled=true}})
    .catch(function(){busy=false;status('Error de conexión. Intenta de nuevo.','bad');$('save').disabled=false});
  });
