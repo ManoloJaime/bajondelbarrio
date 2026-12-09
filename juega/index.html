@@ -82,16 +82,22 @@ const MALOS = ['calcetin','chancla','lata','espina'];
 const GRITO = {calcetin:'¡CALCETÍN!', chancla:'¡CHANCLA!', lata:'¡LATA!', espina:'¡ESPINAS!'};
 
 // ---------- Sprites (dibujos propios) ----------
-// Hoja en tira: cuadros de 128×128 uno junto al otro. Se usan mientras el ingrediente cae;
-// ya puesto en la torre se sigue dibujando la capa hecha con código.
+// Salen de la plantilla de Illustrator (sprites/fuente/plantilla.svg), cortada con sprites/cortar.py
+// en una tira por ingrediente: 5 cuadros de 128×128 → 1-4 cayendo, 5 en la torre (o "al atraparlo" en los malos).
+// caida/torre dicen qué partes ya están dibujadas; lo que falte se sigue dibujando con código.
 const SPRITES = {
-  queso: {src:'sprites/queso.svg', cuadros:4, fps:8, tam:.8}   // tam = tamaño comparado con el ancho de la torre
+  queso: {src:'sprites/queso.svg', caida:true, torre:true},
+  panAbajo: {src:'sprites/pan_abajo.svg', caida:false, torre:true}
 };
+const SP_FPS = 8;   // velocidad del giro al caer
 Object.values(SPRITES).forEach(sp => {
   sp.img = new Image();
   sp.img.onload = () => { sp.listo = true; };
   sp.img.src = sp.src;
 });
+const spListo = (t, parte) => { const sp = SPRITES[t]; return sp && sp.listo && sp[parte] ? sp : null; };
+// En la plantilla la capa mide 112 de ancho (124 los panes) y se apoya en la línea y = 96 del cuadro.
+const unidad = (t, w) => w/(t.startsWith('pan') ? 124 : 112);
 
 // ---------- Estado ----------
 let W, H, DPR, S, trayY, plateW, limiteY, tostX, tostBase, fondo = null;
@@ -299,13 +305,14 @@ function soltar(){
   const x = m + Math.random()*(W - 2*m);
   const v = (1.9 + E.nivel*.32 + Math.random()*.9)*S;
   if (malo){
-    const z = 46*S;
-    E.items.push({tipo:pick(MALOS), malo:true, x, y:-z, w:z, h:z, vx:0, vy:v*1.05, rot:0, vr:(Math.random()-.5)*.08});
+    const tipo = pick(MALOS), sp = spListo(tipo, 'caida');
+    const z = sp ? 46*S*128/112 : 46*S;
+    E.items.push({tipo, malo:true, sprite:sp, cuadro0:Math.random()*4|0, x, y:-z, w:z, h:z, vx:0, vy:v*1.05, rot:0, vr:sp ? 0 : (Math.random()-.5)*.08});
   } else {
-    const tipo = pick(BUENOS), sp = SPRITES[tipo];
-    if (sp && sp.listo){
-      const z = plateW*sp.tam;
-      E.items.push({tipo, sprite:sp, cuadro0:Math.random()*sp.cuadros|0, malo:false, x, y:-z, w:z, h:z, vx:0, vy:v, rot:0, vr:0});
+    const tipo = pick(BUENOS), sp = spListo(tipo, 'caida');
+    if (sp){
+      const z = 128*unidad(tipo, anchoDe(tipo));   // mismo tamaño que tendrá en la torre
+      E.items.push({tipo, sprite:sp, cuadro0:Math.random()*4|0, malo:false, x, y:-z, w:z, h:z, vx:0, vy:v, rot:0, vr:0});
     } else {
       E.items.push({tipo, malo:false, x, y:-20, w:anchoDe(tipo), h:altoDe(tipo), vx:0, vy:v, rot:(Math.random()-.5)*.3, vr:0});
     }
@@ -436,6 +443,12 @@ function rr(x, y, w, h, r){
 }
 
 function dibCapa(t, w, h){
+  const sp = spListo(t, 'torre');
+  if (sp){   // dibujo propio: cuadro 5 de la tira, apoyado en su línea roja
+    const fw = sp.img.width/5, u = unidad(t, w);
+    ctx.drawImage(sp.img, 4*fw, 0, fw, sp.img.height, -64*u, -96*u, 128*u, 128*u);
+    return;
+  }
   const L = -w/2, R = w/2;
   ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   switch(t){
@@ -598,9 +611,9 @@ function dibMalo(t, z){
 function dibItem(it){
   ctx.save();
   if (it.sprite){
-    const sp = it.sprite, n = sp.cuadros;
-    const c = (it.cuadro0 + Math.floor(E.t*sp.fps/60)) % n;
-    const fw = sp.img.width/n, fh = sp.img.height;
+    const sp = it.sprite;
+    const c = (it.cuadro0 + Math.floor(E.t*SP_FPS/60)) % 4;
+    const fw = sp.img.width/5, fh = sp.img.height;
     ctx.translate(it.x, it.y); ctx.rotate(it.rot);
     ctx.drawImage(sp.img, c*fw, 0, fw, fh, -it.w/2, -it.h/2, it.w, it.h);
   } else if (it.malo){

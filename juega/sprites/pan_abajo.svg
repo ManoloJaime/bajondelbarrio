@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="256" viewBox="40 2174 640 128"><defs><style xmlns="http://www.w3.org/2000/svg">
+      .st0 {
+        fill: #fec217;
+      }
+
+      .st0, .st1 {
+        stroke: #7f5020;
+      }
+
+      .st0, .st1, .st2 {
+        stroke-linejoin: round;
+        stroke-width: 4px;
+      }
+
+      .st1 {
+        fill: #d59f29;
+      }
+
+      .st2 {
+        fill: #ce7c45;
+        stroke: #68330b;
+      }
+    </style></defs><path xmlns="http://www.w3.org/2000/svg" class="st2" d="M562.72,2248.87h106.55v11.96c0,3.53-2.87,6.4-6.4,6.4h-93.75c-3.53,0-6.4-2.87-6.4-6.4v-11.96h0Z"/></svg>
