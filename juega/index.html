@@ -102,11 +102,12 @@ const GRITO = {calcetin:'¡CALCETÍN!', chancla:'¡CHANCLA!', lata:'¡LATA!', es
 // en una tira por ingrediente: 5 cuadros de 128×128 → 1-4 cayendo, 5 en la torre (o "al atraparlo" en los malos).
 // caida = cuántos cuadros de caída hay (0 a 4); torre = si ya está dibujada la capa. Lo que falte se dibuja con código.
 const SPRITES = {
+  panArriba: {src:'sprites/pan_arriba.svg', caida:4, torre:false},
   carne: {src:'sprites/carne.svg', caida:4, torre:true},
   queso: {src:'sprites/queso.svg', caida:4, torre:true},
   lechuga: {src:'sprites/lechuga.svg', caida:2, torre:true},
-  jitomate: {src:'sprites/jitomate.svg', caida:4, torre:false},
-  cebolla: {src:'sprites/cebolla.svg', caida:4, torre:false},
+  jitomate: {src:'sprites/jitomate.svg', caida:4, torre:true},
+  cebolla: {src:'sprites/cebolla.svg', caida:4, torre:true},
   tocino: {src:'sprites/tocino.svg', caida:2, torre:true},
   mostaza: {src:'sprites/mostaza.svg', caida:2, torre:true},
   catsup: {src:'sprites/catsup.svg', caida:2, torre:true},
@@ -358,6 +359,14 @@ function soltar(){
   }
 }
 
+// Al reaparecer cayendo, el pan usa tus cuadros de caída si ya están dibujados
+function ponerSpritePan(it){
+  const sp = spListo('panArriba', 'caida');
+  if (!sp) return;
+  const z = 128*unidad('panArriba', anchoDe('panArriba'));
+  Object.assign(it, {sprite:sp, cuadro0:Math.random()*8|0, w:z, h:z, rot:0, vr:0});
+}
+
 function lanzarPan(){
   // El pan sale del tostador en vertical hacia arriba, desaparece de la cámara y reaparece cayendo en línea recta.
   const x0 = tostX, y0 = tostBase - 52*S;
@@ -420,7 +429,7 @@ function paso(){
     const it = E.items[i];
     if (it.pan && it.subiendo){
       // sube y sale por arriba; fuera de cámara espera un instante y reaparece cayendo vertical
-      if (it.esp){ if (--it.esp === 0){ it.subiendo = false; it.x = plateW*.6 + Math.random()*(W - plateW*1.2); it.y = -it.h*2; it.vx = 0; it.g = 0; it.vy = (2.7 + E.nivel*.3)*S; } continue; }
+      if (it.esp){ if (--it.esp === 0){ ponerSpritePan(it); it.subiendo = false; it.x = plateW*.6 + Math.random()*(W - plateW*1.2); it.y = -it.h*2; it.vx = 0; it.g = 0; it.vy = (2.7 + E.nivel*.3)*S; } continue; }
       it.vy += it.g; it.y += it.vy;
       if (it.y + it.h < 0){ it.esp = 75; it.y = -300; it.vy = 0; }
       continue;
