@@ -296,14 +296,9 @@ function soltar(){
 }
 
 function lanzarPan(){
+  // El pan sale del tostador en vertical hacia arriba, desaparece de la cámara y reaparece cayendo en línea recta.
   const x0 = tostX, y0 = tostBase - 52*S;
-  const m = plateW*.6;
-  const tx = m + Math.random()*(W - 2*m);
-  const g = .16*S, vy0 = -6.5*S;
-  const yc = trayY - alturaPila() - 15*S;
-  const t = (-vy0 + Math.sqrt(vy0*vy0 - 2*g*(y0 - yc)))/g;
-  const vx = (tx - x0)/t;
-  E.items.push({tipo:'panArriba', pan:true, malo:false, x:x0, y:y0, w:anchoDe('panArriba'), h:altoDe('panArriba'), vx, vy:vy0, g, rot:0, vr:vx*.006});
+  E.items.push({tipo:'panArriba', pan:true, malo:false, x:x0, y:y0, w:anchoDe('panArriba'), h:altoDe('panArriba'), vx:0, vy:-4*S, g:-.25*S, rot:0, vr:0, subiendo:true});
   E.panAire = true; E.pop = 24;
   sonido('pop');
   texto('¡PAN!', x0 - 30*S, y0 - 14*S, '#ffc400');
@@ -358,6 +353,13 @@ function paso(){
 
   for (let i = E.items.length-1; i >= 0; i--){
     const it = E.items[i];
+    if (it.pan && it.subiendo){
+      // sube y sale por arriba; fuera de cámara espera un instante y reaparece cayendo vertical
+      if (it.esp){ if (--it.esp === 0){ it.subiendo = false; it.x = plateW*.6 + Math.random()*(W - plateW*1.2); it.y = -it.h*2; it.vx = 0; it.g = 0; it.vy = (2.7 + E.nivel*.3)*S; } continue; }
+      it.vy += it.g; it.y += it.vy;
+      if (it.y + it.h < 0){ it.esp = 22; it.y = -300; it.vy = 0; }
+      continue;
+    }
     if (it.g) it.vy += it.g;
     it.x += it.vx; it.y += it.vy; it.rot += it.vr;
     if (!it.fuera && it.vy > 0 && it.y + it.h/2 >= topY){
