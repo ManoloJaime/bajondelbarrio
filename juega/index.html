@@ -45,6 +45,10 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 .top td:nth-child(3){text-align:right}
 .top td:last-child{font-family:'Work Sans',sans-serif;font-size:12px;color:#777;text-align:right;width:62px;white-space:nowrap;letter-spacing:0}
 .top tr.yo td{background:#ffe9a8}
+.cargando{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0 10px;color:#555;font-size:13px;font-weight:600}
+.cargando span{font-size:40px;line-height:1;animation:brinca .9s ease-in-out infinite}
+@keyframes brinca{0%,100%{transform:translateY(0) rotate(-12deg)}50%{transform:translateY(-10px) rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){.cargando span{animation:none}}
 .ini{display:flex;justify-content:center;gap:12px;margin:10px 0 4px}
 .ini div{display:flex;flex-direction:column;align-items:center}
 .ini button{background:#111;color:#fff;border:0;border-radius:10px;width:56px;height:38px;font-size:16px;cursor:pointer;touch-action:manipulation}
@@ -280,13 +284,19 @@ function finJuego(){
   const nuevo = E.puntos > record;
   if (nuevo){ record = E.puntos; try { localStorage.setItem('bajonTorreRecord', record); } catch(e) {} }
   hud();
+  const pts = E.puntos, nv = E.nivel;
   setTimeout(() => {
-    if (entraAlTop(E.puntos)) return pedirIniciales(E.puntos, E.nivel);
     mostrar(`<h2>¡GUÁCALA!</h2>
       <p>Tres porquerías en la hamburguesa. Se acabó el turno.</p>
-      <p class="grande">${E.puntos}</p>
+      <p class="grande">${pts}</p>
       <p>${nuevo ? '🏆 ¡Nuevo récord!' : 'Tu récord: ' + record}</p>
-      <div id="tablaTop">${tablaTop()}</div>`, 'OTRA VEZ', nuevoJuego);
+      <div id="tablaTop">${CARGANDO}</div>`, 'OTRA VEZ', nuevoJuego);
+    // se consulta el top actualizado antes de decidir si pide iniciales
+    cargarTop().then(() => {
+      const c = $('tablaTop');
+      if (E.estado !== 'fin' || !c) return;   // ya empezó otra partida
+      if (entraAlTop(pts)) pedirIniciales(pts, nv); else c.innerHTML = tablaTop();
+    });
   }, 900);
 }
 function pausar(){
@@ -925,9 +935,28 @@ async function servidor(envio){
     return d.top;
   } finally { clearTimeout(tm); }
 }
+const CARGANDO = '<div class="cargando" role="status"><span aria-hidden="true">🍔</span>Cargando puntajes…</div>';
 function cargarTop(){
-  return servidor(null).then(t => { TOP.lista = t; TOP.global = true; })
-    .catch(() => { TOP.lista = topLocal(); TOP.global = false; });
+  // si ya hay una consulta en curso, se reutiliza
+  if (!TOP.promesa){
+    TOP.promesa = servidor(null).then(t => { TOP.lista = t; TOP.global = true; })
+      .catch(() => { TOP.lista = topLocal(); TOP.global = false; })
+      .finally(() => { TOP.promesa = null; });
+  }
+  return TOP.promesa;
+}
+// Tipo de aparato para la hoja de puntajes (no se muestra en el juego)
+function dispositivo(){
+  const ua = navigator.userAgent;
+  const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const tipo = ipad || /Tablet|Android(?!.*Mobile)/i.test(ua) ? 'Tablet'
+    : /Mobi|iPhone|iPod|Android/i.test(ua) ? 'Celular'
+    : matchMedia('(pointer: coarse)').matches ? 'Tablet' : 'Computadora';
+  const so = ipad || /iPhone|iPod/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows'
+    : /CrOS/.test(ua) ? 'ChromeOS' : /Mac OS X/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Otro';
+  const nav = /Edg/.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet'
+    : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Otro';
+  return `${tipo} · ${so} · ${nav}`;
 }
 function entraAlTop(p){
   const t = TOP.lista;
@@ -945,7 +974,7 @@ function tablaTop(yo){
   return `<table class="top">${tr}</table><p class="tip">${TOP.global ? 'Top 10 de todos los jugadores' : 'Top 10 en este aparato'}</p>`;
 }
 function pantallaTop(){
-  mostrar('<h2>TOP 10</h2><div id="tablaTop">' + tablaTop() + '</div>', 'VOLVER', pantallaInicio);
+  mostrar('<h2>TOP 10</h2><div id="tablaTop">' + CARGANDO + '</div>', 'VOLVER', pantallaInicio);
   cargarTop().then(() => { const c = $('tablaTop'); if (c) c.innerHTML = tablaTop(); });
 }
 function pedirIniciales(p, l){
@@ -973,10 +1002,10 @@ function pedirIniciales(p, l){
   };
   async function guardar(){
     teclasIni = null;
-    const r = {n:ini.join(''), p, l};
+    const r = {n:ini.join(''), p, l, d:dispositivo()};
     TOP.ultimo = r.n; try { localStorage.setItem('bajonTorreIniciales', r.n); } catch(e) {}
     accion = null;
-    $('tarjeta').innerHTML = '<h2>GUARDANDO…</h2><p>Subiendo tu puntaje.</p>';
+    $('tarjeta').innerHTML = '<h2>GUARDANDO…</h2>' + CARGANDO.replace('Cargando puntajes…', 'Subiendo tu puntaje…');
     let aviso = '';
     try { TOP.lista = await servidor(r); TOP.global = true; }
     catch(e){ TOP.lista = guardarLocal(r); TOP.global = false; if (TOP_URL) aviso = '<p class="tip">No hubo conexión: se guardó solo en este aparato.</p>'; }
