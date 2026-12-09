@@ -81,6 +81,18 @@ const BUENOS = ['carne','carne','queso','queso','lechuga','jitomate','cebolla','
 const MALOS = ['calcetin','chancla','lata','espina'];
 const GRITO = {calcetin:'¡CALCETÍN!', chancla:'¡CHANCLA!', lata:'¡LATA!', espina:'¡ESPINAS!'};
 
+// ---------- Sprites (dibujos propios) ----------
+// Hoja en tira: cuadros de 128×128 uno junto al otro. Se usan mientras el ingrediente cae;
+// ya puesto en la torre se sigue dibujando la capa hecha con código.
+const SPRITES = {
+  queso: {src:'sprites/queso.svg', cuadros:4, fps:8, tam:.8}   // tam = tamaño comparado con el ancho de la torre
+};
+Object.values(SPRITES).forEach(sp => {
+  sp.img = new Image();
+  sp.img.onload = () => { sp.listo = true; };
+  sp.img.src = sp.src;
+});
+
 // ---------- Estado ----------
 let W, H, DPR, S, trayY, plateW, limiteY, tostX, tostBase, fondo = null;
 const teclas = {izq:false, der:false};
@@ -290,8 +302,13 @@ function soltar(){
     const z = 46*S;
     E.items.push({tipo:pick(MALOS), malo:true, x, y:-z, w:z, h:z, vx:0, vy:v*1.05, rot:0, vr:(Math.random()-.5)*.08});
   } else {
-    const tipo = pick(BUENOS);
-    E.items.push({tipo, malo:false, x, y:-20, w:anchoDe(tipo), h:altoDe(tipo), vx:0, vy:v, rot:(Math.random()-.5)*.3, vr:0});
+    const tipo = pick(BUENOS), sp = SPRITES[tipo];
+    if (sp && sp.listo){
+      const z = plateW*sp.tam;
+      E.items.push({tipo, sprite:sp, cuadro0:Math.random()*sp.cuadros|0, malo:false, x, y:-z, w:z, h:z, vx:0, vy:v, rot:0, vr:0});
+    } else {
+      E.items.push({tipo, malo:false, x, y:-20, w:anchoDe(tipo), h:altoDe(tipo), vx:0, vy:v, rot:(Math.random()-.5)*.3, vr:0});
+    }
   }
 }
 
@@ -580,7 +597,13 @@ function dibMalo(t, z){
 
 function dibItem(it){
   ctx.save();
-  if (it.malo){
+  if (it.sprite){
+    const sp = it.sprite, n = sp.cuadros;
+    const c = (it.cuadro0 + Math.floor(E.t*sp.fps/60)) % n;
+    const fw = sp.img.width/n, fh = sp.img.height;
+    ctx.translate(it.x, it.y); ctx.rotate(it.rot);
+    ctx.drawImage(sp.img, c*fw, 0, fw, fh, -it.w/2, -it.h/2, it.w, it.h);
+  } else if (it.malo){
     ctx.translate(it.x, it.y); ctx.rotate(it.rot);
     dibMalo(it.tipo, it.w);
   } else {
