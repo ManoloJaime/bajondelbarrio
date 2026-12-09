@@ -17,8 +17,11 @@ html,body{height:100%;background:var(--negro);color:var(--blanco);font-family:'W
 .barra a{color:#fff;text-decoration:none;font-weight:800;font-size:13px;padding:7px 12px;border:2px solid #fff;border-radius:999px;white-space:nowrap}
 .barra h1{font-family:Anton,sans-serif;font-weight:400;letter-spacing:1px;font-size:clamp(16px,4.5vw,24px);text-shadow:3px 3px 0 #000;white-space:nowrap}
 .barra button{background:none;border:2px solid #fff;color:#fff;border-radius:999px;width:38px;height:38px;font-size:16px;cursor:pointer;flex:none}
-#escena{position:absolute;top:56px;left:0;right:0;bottom:0}
-canvas{display:block;width:100%;height:100%;cursor:none}
+#escena{position:absolute;top:56px;left:0;right:0;bottom:0;overflow:hidden}
+canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:none}
+#cvF{pointer-events:none}
+#chef{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+#chef svg{display:block;width:100%;height:100%}
 .hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;z-index:2}
 .chip{background:rgba(0,0,0,.7);border:2px solid #fff;border-radius:12px;padding:5px 8px;font-weight:800;font-size:11px;letter-spacing:.5px;line-height:1.1;text-align:center;min-width:64px}
 .chip b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:21px;letter-spacing:.5px}
@@ -35,6 +38,8 @@ canvas{display:block;width:100%;height:100%;cursor:none}
 .btn{font-family:Anton,sans-serif;font-size:22px;letter-spacing:1px;background:var(--rojo);color:#fff;border:3px solid #000;border-radius:999px;padding:10px 28px;cursor:pointer;box-shadow:4px 4px 0 #000;margin-top:8px}
 .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
 .tip{font-size:12px!important;color:#555}
+@media (max-width:420px){.barra{padding:0 8px;gap:6px}.barra a{padding:6px 9px;font-size:12px}.barra button{width:34px;height:34px;font-size:14px}.barra h1{font-size:15px}}
+@media (max-width:370px){.barra h1{display:none}}
 </style>
 </head>
 <body>
@@ -43,12 +48,15 @@ canvas{display:block;width:100%;height:100%;cursor:none}
   <h1>LA TORRE DEL BAJÓN</h1>
   <div style="display:flex;gap:6px">
     <button id="btnTilt" aria-label="Control por inclinación" hidden>📱</button>
-    <button id="btnSonido" aria-label="Sonido">🔊</button>
+    <button id="btnMusica" aria-label="Música">🎵</button>
+    <button id="btnSonido" aria-label="Efectos de sonido">🔊</button>
   </div>
 </header>
 
 <main id="escena">
   <canvas id="cv"></canvas>
+  <div id="chef" aria-hidden="true"></div>
+  <canvas id="cvF"></canvas>
   <div class="hud">
     <div class="chip">PUNTOS<b id="hPuntos">0</b></div>
     <div class="chip">NIVEL<b id="hNivel">1</b></div>
@@ -58,10 +66,13 @@ canvas{display:block;width:100%;height:100%;cursor:none}
   <div class="overlay" id="ov"><div class="tarjeta" id="tarjeta"></div></div>
 </main>
 
+<script src="../chef.js"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
-const escena = $('escena'), cv = $('cv'), ctx = cv.getContext('2d');
+const escena = $('escena'), cv = $('cv'), cvF = $('cvF');
+const ctxB = cv.getContext('2d'), ctxF = cvF.getContext('2d');
+let ctx = ctxB;   // los dibujos usan ctx: fondo atrás del chef, torre y comida enfrente
 const ROJO = '#D71F27';
 
 // ---------- Ingredientes ----------
@@ -90,8 +101,8 @@ function ajustar(){
   const r = escena.getBoundingClientRect();
   W = Math.max(240, r.width); H = Math.max(320, r.height);
   DPR = Math.min(window.devicePixelRatio || 1, 2);
-  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
-  ctx.setTransform(DPR,0,0,DPR,0,0);
+  [cv, cvF].forEach(c => { c.width = Math.round(W*DPR); c.height = Math.round(H*DPR); });
+  ctxB.setTransform(DPR,0,0,DPR,0,0); ctxF.setTransform(DPR,0,0,DPR,0,0);
   S = clamp(Math.min(W/460, H/700), .65, 1.25);
   plateW = 130*S;
   trayY = H - 170*S;
@@ -101,6 +112,7 @@ function ajustar(){
   if (!E.x) E.x = W/2;
   E.x = clamp(E.x, plateW/2+6, W-plateW/2-6);
   E.capas.forEach(c => c.x = E.x);
+  medirChef();
   hacerFondo();
 }
 
@@ -175,6 +187,7 @@ function mostrar(html, txtBoton, fn){
     audio();
     if (esTactil && !tilt.pedido){ tilt.pedido = true; activarInclinacion(); }
     fn();
+    if (E.estado === 'jugando') musica(true);
   };
   $('accion').onclick = accion;
   $('ov').classList.remove('oculto');
@@ -201,6 +214,8 @@ function nuevoJuego(){
 function empezarNivel(){
   Object.assign(E, {capas:[{tipo:'panAbajo', x:E.x, sq:0}], items:[], spawn:50, tost:60*5, panAire:false, estado:'jugando'});
   tilt.base = tilt.val;
+  M.bpm = Math.min(118, 88 + E.nivel*4);
+  if (CH.r) CH.r.bpm(M.bpm);
   hud(); ocultar();
   texto('NIVEL ' + E.nivel, W/2, H*.4, '#fff', true);
 }
@@ -224,6 +239,7 @@ function terminarNivel(){
 }
 function finJuego(){
   E.estado = 'fin';
+  musica(false);
   sonido('fin');
   const nuevo = E.puntos > record;
   if (nuevo){ record = E.puntos; try { localStorage.setItem('bajonTorreRecord', record); } catch(e) {} }
@@ -238,6 +254,7 @@ function finJuego(){
 function pausar(){
   if (E.estado !== 'jugando') return;
   E.estado = 'pausa';
+  musica(false);
   mostrar('<h2>PAUSA</h2><p>La plancha te espera.</p>', 'CONTINUAR', () => { E.estado = 'jugando'; ocultar(); });
 }
 
@@ -364,7 +381,7 @@ function efectos(){
   E.t++;
   // balanceo de la torre: cada piso sigue al de abajo con retraso
   if (E.capas.length){
-    E.capas[0].x = E.x;
+    E.capas[0].x = E.x + CH.dx;
     for (let i = 1; i < E.capas.length; i++){
       const c = E.capas[i];
       c.x += (E.capas[i-1].x - c.x)*.55;
@@ -372,6 +389,7 @@ function efectos(){
     E.capas.forEach(c => c.sq *= .82);
   }
   if (E.estado !== 'jugando') E.vx *= .8;
+  if (CH.r && E.t % 6 === 0) CH.r.intensidad(E.estado === 'celebrando' ? 1 : Math.min(.9, (E.capas.length - 1)/14));
   for (let i = E.escombros.length-1; i >= 0; i--){
     const e = E.escombros[i];
     e.vy += e.g || .3; e.x += e.vx; e.y += e.vy; e.rot += e.vr || 0;
@@ -674,12 +692,20 @@ function dibLimite(){
 }
 
 function dibujar(){
-  ctx.save();
-  if (E.shake) ctx.translate((Math.random()-.5)*E.shake, (Math.random()-.5)*E.shake*.5);
+  const sx = E.shake ? (Math.random()-.5)*E.shake : 0, sy = E.shake ? (Math.random()-.5)*E.shake*.5 : 0;
+  // atrás del chef
+  ctx = ctxB;
+  ctx.save(); ctx.translate(sx, sy);
   ctx.drawImage(fondo, 0, 0, W, H);
   dibLimite();
   dibTostador();
-  dibChef();
+  if (!CH.ok) dibChef();
+  ctx.restore();
+  // chef del sitio (SVG) y, enfrente, la torre y lo que cae
+  chefSync(sx, sy);
+  ctx = ctxF;
+  ctx.clearRect(0, 0, W, H);
+  ctx.save(); ctx.translate(sx, sy);
   dibPila();
   E.items.forEach(dibItem);
   dibMostrador();
@@ -695,6 +721,126 @@ function dibujar(){
   ctx.restore();
   if (E.flash > 0){ ctx.fillStyle = `rgba(123,192,67,${E.flash/20*.35})`; ctx.fillRect(0, 0, W, H); }
 }
+
+// ---------- Chef del sitio (../chef.js) ----------
+// Usa la pose de "Menú": la torre se arma sobre su plato. Si chef.js no carga, se dibuja el chef sencillo.
+const CHEF_PLATO = .64;   // ancho del plato del chef comparado con el ancho de la torre
+const CH = {r:null, el:null, plato:null, ok:false, offX:0, offY:0, fy:.3, dx:0};
+function montarChef(){
+  if (!window.Rapero) return;
+  try {
+    const ls = k => { try { return localStorage.getItem(k) || ''; } catch(e) { return ''; } };
+    try { Rapero.registrarFilas(JSON.parse(ls('bb-uniformes') || '[]')); } catch(e) {}
+    CH.el = $('chef');
+    CH.r = Rapero.montar(CH.el, {bpm:92, uniforme:ls('bb-uniforme'), disfraz:ls('bb-tema')});
+    const svg = CH.el.querySelector('svg');
+    const burger = svg.querySelector('[data-p="hamburguesa"]');
+    if (burger) burger.style.display = 'none';   // la hamburguesa la arma el jugador
+    CH.plato = svg.querySelector('[data-p="plato"]');
+    CH.r.menu(true).avanzar(2);
+    CH.ok = !!CH.plato;
+  } catch(e) { CH.ok = false; }
+  if (!CH.ok && CH.el) CH.el.innerHTML = '';
+}
+function medirChef(){
+  if (!CH.ok) return;
+  const el = CH.el, A = 1000;
+  el.style.transform = 'translate(0px,0px)';
+  el.style.width = A + 'px'; el.style.height = A*715/540 + 'px';
+  const r = CH.plato.getBoundingClientRect(), e = el.getBoundingClientRect();
+  if (!r.width){ CH.ok = false; el.innerHTML = ''; return; }
+  const w = plateW*CHEF_PLATO/(r.width/A);
+  const k = w/A;
+  el.style.width = w + 'px'; el.style.height = w*715/540 + 'px';
+  CH.offX = (r.left + r.width/2 - e.left)*k;
+  CH.offY = (r.top - e.top + r.height*CH.fy)*k;
+}
+function chefSync(sx, sy){
+  if (!CH.ok){ CH.dx = 0; trayY = H - 170*S; return; }
+  CH.el.style.transform = `translate(${(E.x - CH.offX + sx).toFixed(1)}px,${(H - 170*S - CH.offY + sy).toFixed(1)}px)`;
+  const r = CH.plato.getBoundingClientRect(), e = escena.getBoundingClientRect();
+  CH.dx = r.left + r.width/2 - e.left - sx - E.x;
+  trayY = r.top + r.height*CH.fy - e.top - sy;
+  if (E.capas.length) E.capas[0].x = E.x + CH.dx;
+}
+
+// ---------- Música: beat boom-bap hecho con WebAudio ----------
+const M = {on:true, sonando:false, paso:0, t:0, timer:null, gain:null, ruido:null, bpm:92};
+try { if (localStorage.getItem('bajonTorreMusica') === '0') M.on = false; } catch(e) {}
+const midi = n => 440*Math.pow(2, (n-69)/12);
+const PAT = {   // 32 pasos = 2 compases de semicorcheas
+  bombo:[0,7,10,16,22,26],
+  tarola:[4,12,20,28],
+  bajo:{0:[33,3], 7:[33,1], 10:[36,3], 14:[35,2], 16:[29,3], 23:[29,1], 26:[31,3], 30:[28,2]},
+  acordes:{0:[57,60,64,67], 16:[53,57,60,64]}
+};
+function prepMusica(){
+  if (M.gain) return;
+  M.gain = AC.createGain(); M.gain.gain.value = .5; M.gain.connect(AC.destination);
+  const n = AC.sampleRate*.5, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random()*2 - 1;
+  M.ruido = b;
+}
+function envolvente(g, t, vol, dur){ g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); }
+function bombo(t){
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .18);
+  envolvente(g, t, .9, .45); o.connect(g).connect(M.gain); o.start(t); o.stop(t + .46);
+}
+function ruido(t, dur, tipo, f, vol){
+  const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = M.ruido; fl.type = tipo; fl.frequency.value = f;
+  envolvente(g, t, vol, dur); s.connect(fl).connect(g).connect(M.gain); s.start(t); s.stop(t + dur);
+}
+function tarola(t){
+  ruido(t, .2, 'bandpass', 1800, .45);
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = 190;
+  envolvente(g, t, .25, .12); o.connect(g).connect(M.gain); o.start(t); o.stop(t + .13);
+}
+function bajo(t, n, dur){
+  const o = AC.createOscillator(), fl = AC.createBiquadFilter(), g = AC.createGain();
+  o.type = 'sawtooth'; o.frequency.value = midi(n); fl.type = 'lowpass'; fl.frequency.value = 320;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35, t + .01);
+  g.gain.setValueAtTime(.35, t + dur*.8); g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(fl).connect(g).connect(M.gain); o.start(t); o.stop(t + dur + .02);
+}
+function acorde(t, notas, dur){
+  notas.forEach(n => {
+    const o = AC.createOscillator(), fl = AC.createBiquadFilter(), g = AC.createGain();
+    o.type = 'triangle'; o.frequency.value = midi(n); fl.type = 'lowpass'; fl.frequency.value = 1400;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(fl).connect(g).connect(M.gain); o.start(t); o.stop(t + dur);
+  });
+}
+function programar(){
+  const sp = 60/M.bpm/4;
+  while (M.t < AC.currentTime + .15){
+    const s = M.paso % 32, t = M.t + (s % 2 ? sp*.18 : 0);   // un poco de swing
+    if (PAT.bombo.includes(s)) bombo(t);
+    if (PAT.tarola.includes(s)) tarola(t);
+    if (s % 2 === 0) hat(t, s % 4 === 0 ? .12 : .08); else if (s % 8 === 7) hat(t, .05);
+    const b = PAT.bajo[s]; if (b) bajo(t, b[0], b[1]*sp);
+    const a = PAT.acordes[s]; if (a) acorde(t, a, sp*6);
+    M.t += sp; M.paso++;
+  }
+}
+function hat(t, vol){ ruido(t, .045, 'highpass', 7000, vol); }
+function musica(sonar){
+  sonar = !!(sonar && M.on && AC);
+  if (sonar === M.sonando) return;
+  M.sonando = sonar;
+  if (sonar){ prepMusica(); M.paso = 0; M.t = AC.currentTime + .05; programar(); M.timer = setInterval(programar, 25); }
+  else { clearInterval(M.timer); M.timer = null; }
+  if (CH.r) CH.r.musica(sonar);   // el chef cabecea solo cuando suena
+}
+function botonMusica(){ const b = $('btnMusica'); b.style.opacity = M.on ? 1 : .55; b.setAttribute('aria-pressed', M.on); }
+$('btnMusica').onclick = () => {
+  audio(); M.on = !M.on;
+  try { localStorage.setItem('bajonTorreMusica', M.on ? '1' : '0'); } catch(e) {}
+  botonMusica();
+  musica(E.estado === 'jugando' || E.estado === 'celebrando');
+};
+botonMusica();
 
 // ---------- Bucle ----------
 let ult = performance.now(), acc = 0;
@@ -773,6 +919,7 @@ addEventListener('blur', () => { teclas.izq = teclas.der = false; });
 addEventListener('resize', ajustar);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(hacerFondo);
 
+montarChef();
 ajustar(); hud(); pantallaInicio();
 requestAnimationFrame(loop);
 })();
