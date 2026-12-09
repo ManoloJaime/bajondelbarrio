@@ -76,8 +76,8 @@ let ctx = ctxB;   // los dibujos usan ctx: fondo atrás del chef, torre y comida
 const ROJO = '#D71F27';
 
 // ---------- Ingredientes ----------
-const ALTO = {panAbajo:20, panArriba:30, carne:16, queso:7, lechuga:10, jitomate:11, cebolla:8, tocino:8, jalapeno:8, pepinillo:8};
-const BUENOS = ['carne','carne','queso','queso','lechuga','jitomate','cebolla','tocino','jalapeno','pepinillo'];
+const ALTO = {panAbajo:20, panArriba:30, carne:16, queso:7, lechuga:10, jitomate:11, cebolla:8, tocino:8, mostaza:6, catsup:6};
+const BUENOS = ['carne','carne','queso','queso','lechuga','jitomate','cebolla','tocino','mostaza','catsup'];
 const MALOS = ['calcetin','chancla','lata','espina'];
 const GRITO = {calcetin:'¡CALCETÍN!', chancla:'¡CHANCLA!', lata:'¡LATA!', espina:'¡ESPINAS!'};
 
@@ -88,6 +88,9 @@ const GRITO = {calcetin:'¡CALCETÍN!', chancla:'¡CHANCLA!', lata:'¡LATA!', es
 const SPRITES = {
   queso: {src:'sprites/queso.svg', caida:4, torre:true},
   lechuga: {src:'sprites/lechuga.svg', caida:2, torre:true},
+  tocino: {src:'sprites/tocino.svg', caida:2, torre:true},
+  mostaza: {src:'sprites/mostaza.svg', caida:2, torre:true},
+  catsup: {src:'sprites/catsup.svg', caida:2, torre:true},
   panAbajo: {src:'sprites/pan_abajo.svg', caida:0, torre:true}
 };
 const SP_FPS = 8;   // velocidad del giro al caer
@@ -531,16 +534,14 @@ function dibCapa(t, w, h){
       banda('#000', h + 3*S); banda('#b8372f', h); banda('#f5b8a2', h*.3);
       break;
     }
-    case 'jalapeno':
-    case 'pepinillo': {
-      const [c1, c2] = t === 'jalapeno' ? ['#2f8f2a','#cfe58a'] : ['#6f8f2e','#e3ebb0'];
-      for (let k = 0; k < 4; k++){
-        const cx = L + w*(.14 + .24*k);
-        ctx.fillStyle = c1; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.ellipse(cx, -h/2, w*.11, h*.62, 0, 0, 7); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = c2;
-        ctx.beginPath(); ctx.ellipse(cx, -h/2, w*.07, h*.36, 0, 0, 7); ctx.fill();
-      }
+    case 'mostaza':
+    case 'catsup': {   // respaldo si no carga el sprite: un chorrito ondulado
+      const [c1, c2] = t === 'mostaza' ? ['#eadf7d','#c9b01b'] : ['#d84c4c','#a02e28'];
+      ctx.beginPath(); ctx.moveTo(L, -h/2);
+      for (let k = 1; k <= 8; k++) ctx.quadraticCurveTo(L + w*(k - .5)/8, -h/2 + (k % 2 ? -h*.7 : h*.7), L + w*k/8, -h/2);
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = c2; ctx.lineWidth = h + 2*S; ctx.stroke();
+      ctx.strokeStyle = c1; ctx.lineWidth = h - 1*S; ctx.stroke();
       break;
     }
   }
