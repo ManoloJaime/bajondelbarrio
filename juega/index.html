@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<title>La Torre del Bajón · Bajón del Barrio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--rojo:#D71F27;--negro:#111;--blanco:#fff;--cafe:#6b3e1f;--verde:#7bc043}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--negro);color:var(--blanco);font-family:'Work Sans',sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.barra{height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;background:var(--rojo);border-bottom:4px solid var(--negro);position:relative;z-index:5}
+.barra a{color:#fff;text-decoration:none;font-weight:800;font-size:13px;padding:7px 12px;border:2px solid #fff;border-radius:999px;white-space:nowrap}
+.barra h1{font-family:Anton,sans-serif;font-weight:400;letter-spacing:1px;font-size:clamp(16px,4.5vw,24px);text-shadow:3px 3px 0 #000;white-space:nowrap}
+.barra button{background:none;border:2px solid #fff;color:#fff;border-radius:999px;width:38px;height:38px;font-size:16px;cursor:pointer;flex:none}
+#escena{position:absolute;top:56px;left:0;right:0;bottom:0}
+canvas{display:block;width:100%;height:100%;cursor:none}
+.hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;z-index:2}
+.chip{background:rgba(0,0,0,.7);border:2px solid #fff;border-radius:12px;padding:5px 8px;font-weight:800;font-size:11px;letter-spacing:.5px;line-height:1.1;text-align:center;min-width:64px}
+.chip b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:21px;letter-spacing:.5px}
+.guacala span{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;margin:4px 2px 0}
+.guacala span.on{background:var(--verde);box-shadow:0 0 8px var(--verde)}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);z-index:4;padding:18px;cursor:default}
+.overlay.oculto{display:none}
+.tarjeta{background:#fff;color:#111;border:4px solid #000;border-radius:18px;box-shadow:8px 8px 0 var(--rojo);max-width:430px;width:100%;max-height:100%;overflow:auto;padding:20px 20px 18px;text-align:center}
+.tarjeta h2{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(30px,8vw,40px);line-height:1.05;color:var(--rojo);text-shadow:3px 3px 0 #000;margin-bottom:8px}
+.tarjeta p{font-size:15px;margin:6px 0;line-height:1.4}
+.tarjeta ul{list-style:none;text-align:left;font-size:14px;margin:10px 0 12px;line-height:1.45}
+.tarjeta li{margin:6px 0;padding-left:28px;text-indent:-28px}
+.grande{font-family:Anton,sans-serif;font-size:48px;line-height:1.1}
+.btn{font-family:Anton,sans-serif;font-size:22px;letter-spacing:1px;background:var(--rojo);color:#fff;border:3px solid #000;border-radius:999px;padding:10px 28px;cursor:pointer;box-shadow:4px 4px 0 #000;margin-top:8px}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+.tip{font-size:12px!important;color:#555}
+</style>
+</head>
+<body>
+<header class="barra">
+  <a href="../">← Volver</a>
+  <h1>LA TORRE DEL BAJÓN</h1>
+  <div style="display:flex;gap:6px">
+    <button id="btnTilt" aria-label="Control por inclinación" hidden>📱</button>
+    <button id="btnSonido" aria-label="Sonido">🔊</button>
+  </div>
+</header>
+
+<main id="escena">
+  <canvas id="cv"></canvas>
+  <div class="hud">
+    <div class="chip">PUNTOS<b id="hPuntos">0</b></div>
+    <div class="chip">NIVEL<b id="hNivel">1</b></div>
+    <div class="chip guacala">GUÁCALA<div id="hAsco"><span></span><span></span><span></span></div></div>
+    <div class="chip">RÉCORD<b id="hRecord">0</b></div>
+  </div>
+  <div class="overlay" id="ov"><div class="tarjeta" id="tarjeta"></div></div>
+</main>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const escena = $('escena'), cv = $('cv'), ctx = cv.getContext('2d');
+const ROJO = '#D71F27';
+
+// ---------- Ingredientes ----------
+const ALTO = {panAbajo:20, panArriba:30, carne:16, queso:7, lechuga:10, jitomate:11, cebolla:8, tocino:8, jalapeno:8, pepinillo:8};
+const BUENOS = ['carne','carne','queso','queso','lechuga','jitomate','cebolla','tocino','jalapeno','pepinillo'];
+const MALOS = ['calcetin','chancla','lata','espina'];
+const GRITO = {calcetin:'¡CALCETÍN!', chancla:'¡CHANCLA!', lata:'¡LATA!', espina:'¡ESPINAS!'};
+
+// ---------- Estado ----------
+let W, H, DPR, S, trayY, plateW, limiteY, tostX, tostBase, fondo = null;
+const teclas = {izq:false, der:false};
+const E = {estado:'inicio', nivel:1, puntos:0, asco:0, x:0, vx:0, obj:null,
+  capas:[{tipo:'panAbajo', x:0, sq:0}], items:[], escombros:[], textos:[],
+  spawn:60, tost:300, panAire:false, pop:0, shake:0, flash:0, peligro:0, t:0};
+let record = 0;
+try { record = +localStorage.getItem('bajonTorreRecord') || 0; } catch(e) {}
+
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const altoDe = t => ALTO[t]*S;
+const anchoDe = t => plateW*(t.startsWith('pan') ? .95 : .85);
+const alturaPila = () => E.capas.reduce((s,c) => s + altoDe(c.tipo), 0);
+
+// ---------- Tamaño ----------
+function ajustar(){
+  const r = escena.getBoundingClientRect();
+  W = Math.max(240, r.width); H = Math.max(320, r.height);
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  S = clamp(Math.min(W/460, H/700), .65, 1.25);
+  plateW = 130*S;
+  trayY = H - 170*S;
+  tostX = W - 62*S;
+  tostBase = 70 + 70*S;
+  limiteY = tostBase + 22*S;
+  if (!E.x) E.x = W/2;
+  E.x = clamp(E.x, plateW/2+6, W-plateW/2-6);
+  E.capas.forEach(c => c.x = E.x);
+  hacerFondo();
+}
+
+function hacerFondo(){
+  fondo = document.createElement('canvas');
+  fondo.width = cv.width; fondo.height = cv.height;
+  const g = fondo.getContext('2d');
+  g.setTransform(DPR,0,0,DPR,0,0);
+  const gr = g.createLinearGradient(0,0,0,H);
+  gr.addColorStop(0,'#2a1513'); gr.addColorStop(1,'#120a09');
+  g.fillStyle = gr; g.fillRect(0,0,W,H);
+  // ladrillos
+  const bw = 64*S, bh = 28*S;
+  for (let y=0, f=0; y<H; y+=bh, f++){
+    for (let x=(f%2 ? -bw/2 : 0); x<W; x+=bw){
+      const k = Math.random()*25;
+      g.fillStyle = `rgba(${105+k|0},${38+k/2|0},30,.32)`;
+      g.fillRect(x+1.5, y+1.5, bw-3, bh-3);
+    }
+  }
+  // grafiti de fondo
+  g.save();
+  g.translate(W/2, H*.45); g.rotate(-.12);
+  g.font = `${Math.min(W*.3,180)}px Anton, sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.35)'; g.strokeText('BAJÓN',6,6);
+  g.fillStyle = 'rgba(215,31,39,.17)'; g.fillText('BAJÓN',0,0);
+  g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.08)'; g.strokeText('BAJÓN',0,0);
+  g.restore();
+  // repisa del tostador
+  g.fillStyle = '#5a3418'; g.strokeStyle = '#000'; g.lineWidth = 2;
+  g.fillRect(tostX-62*S, tostBase, 124*S, 9*S); g.strokeRect(tostX-62*S, tostBase, 124*S, 9*S);
+}
+
+// ---------- Sonido ----------
+let AC = null, mute = false;
+function audio(){
+  if (!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} }
+  if (AC && AC.state === 'suspended') AC.resume();
+}
+function tono(f, d, tipo='square', vol=.07, f2){
+  if (!AC || mute) return;
+  const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+  o.type = tipo; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t+d);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t+d);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d);
+}
+function sonido(n){
+  switch(n){
+    case 'ok': tono(480 + Math.min(E.capas.length,24)*22, .09, 'square', .05); break;
+    case 'asco': tono(190, .4, 'sawtooth', .08, 60); break;
+    case 'pop': tono(260, .14, 'triangle', .12, 900); break;
+    case 'derrumbe': tono(420, .55, 'sawtooth', .07, 45); break;
+    case 'nivel': [523,659,784,1046].forEach((f,i) => setTimeout(() => tono(f,.16,'square',.06), i*110)); break;
+    case 'fin': [392,311,262,196].forEach((f,i) => setTimeout(() => tono(f,.28,'triangle',.09), i*180)); break;
+  }
+}
+$('btnSonido').onclick = () => { mute = !mute; $('btnSonido').textContent = mute ? '🔇' : '🔊'; audio(); };
+
+// ---------- HUD y pantallas ----------
+function hud(){
+  $('hPuntos').textContent = E.puntos;
+  $('hNivel').textContent = E.nivel;
+  $('hRecord').textContent = Math.max(record, E.puntos);
+  [...$('hAsco').children].forEach((s,i) => s.classList.toggle('on', i < E.asco));
+}
+let accion = null;
+function mostrar(html, txtBoton, fn){
+  $('tarjeta').innerHTML = html + `<button class="btn" id="accion">${txtBoton}</button>`;
+  accion = () => {
+    audio();
+    if (esTactil && !tilt.pedido){ tilt.pedido = true; activarInclinacion(); }
+    fn();
+  };
+  $('accion').onclick = accion;
+  $('ov').classList.remove('oculto');
+}
+function ocultar(){ $('ov').classList.add('oculto'); accion = null; }
+
+function pantallaInicio(){
+  mostrar(`<h2>LA TORRE<br>DEL BAJÓN</h2>
+    <p>Atrapa los ingredientes y arma la hamburguesa más alta del barrio.</p>
+    <ul>
+      <li>⬅️➡️ Muévete con las flechas, con el mouse o arrastrando el dedo.</li>
+      <li>🍔 Atrapa carne, queso, lechuga, jitomate y todo lo bueno.</li>
+      <li>🧦 Esquiva las porquerías: con 3 guácalas pierdes.</li>
+      <li>🍞 El tostador avienta el pan de arriba: atrápalo para cerrar la orden y pasar de nivel… o déjalo pasar para hacerla más alta y ganar más puntos.</li>
+      <li>📱 En celular o tablet también puedes inclinar el aparato para moverte.</li>
+      <li>⚠️ Con una torre alta, si te mueves muy rápido… ¡se cae!</li>
+    </ul>`, '¡A COCINAR!', nuevoJuego);
+}
+
+function nuevoJuego(){
+  Object.assign(E, {nivel:1, puntos:0, asco:0});
+  empezarNivel();
+}
+function empezarNivel(){
+  Object.assign(E, {capas:[{tipo:'panAbajo', x:E.x, sq:0}], items:[], spawn:50, tost:60*5, panAire:false, estado:'jugando'});
+  tilt.base = tilt.val;
+  hud(); ocultar();
+  texto('NIVEL ' + E.nivel, W/2, H*.4, '#fff', true);
+}
+function terminarNivel(){
+  E.estado = 'celebrando';
+  const pisos = E.capas.length - 2;
+  const bono = pisos*pisos*10;
+  E.puntos += bono; hud();
+  E.items.forEach(it => E.escombros.push({...it, g:.3*S, vr:.1}));
+  E.items = [];
+  texto('¡ORDEN LISTA!', W/2, H*.35, '#ffc400', true);
+  sonido('nivel');
+  setTimeout(() => {
+    mostrar(`<h2>¡ORDEN LISTA!</h2>
+      <p>Nivel ${E.nivel} completo</p>
+      <p>Torre de <b>${pisos}</b> ${pisos===1?'piso':'pisos'}</p>
+      <p class="grande">+${bono}</p>
+      <p class="tip">Bono = pisos × pisos × 10. Entre más alta, más puntos.</p>`,
+      'SIGUIENTE NIVEL', () => { E.nivel++; empezarNivel(); });
+  }, 1100);
+}
+function finJuego(){
+  E.estado = 'fin';
+  sonido('fin');
+  const nuevo = E.puntos > record;
+  if (nuevo){ record = E.puntos; try { localStorage.setItem('bajonTorreRecord', record); } catch(e) {} }
+  hud();
+  setTimeout(() => {
+    mostrar(`<h2>¡GUÁCALA!</h2>
+      <p>Tres porquerías en la hamburguesa. Se acabó el turno.</p>
+      <p class="grande">${E.puntos}</p>
+      <p>${nuevo ? '🏆 ¡Nuevo récord!' : 'Récord: ' + record}</p>`, 'OTRA VEZ', nuevoJuego);
+  }, 900);
+}
+function pausar(){
+  if (E.estado !== 'jugando') return;
+  E.estado = 'pausa';
+  mostrar('<h2>PAUSA</h2><p>La plancha te espera.</p>', 'CONTINUAR', () => { E.estado = 'jugando'; ocultar(); });
+}
+
+function texto(txt, x, y, color, grande){
+  E.textos.push({txt, x:clamp(x, 90, W-90), y, color, grande, vida:70});
+}
+
+// ---------- Lógica ----------
+function mover(){
+  const maxV = 8.5*S;
+  const dir = (teclas.der?1:0) - (teclas.izq?1:0);
+  if (dir){ E.obj = null; if (Math.sign(E.vx) === -dir) E.vx *= .6; E.vx += dir*1.1*S; }
+  else if (E.obj !== null) E.vx = (E.obj - E.x)*.22;
+  else if (tilt.on && tilt.ok){
+    const a = tilt.val - tilt.base, muerta = 2.5;
+    const d = Math.abs(a) < muerta ? 0 : a - Math.sign(a)*muerta;
+    E.vx += (clamp(d/TILT_SENS, -1, 1)*maxV - E.vx)*.25;
+  }
+  else E.vx *= .78;
+  E.vx = clamp(E.vx, -maxV, maxV);
+  E.x += E.vx;
+  const m = plateW/2 + 6;
+  if (E.x < m){ E.x = m; E.vx = 0; }
+  if (E.x > W-m){ E.x = W-m; E.vx = 0; }
+}
+
+function soltar(){
+  const malo = Math.random() < Math.min(.45, .14 + E.nivel*.05);
+  const m = plateW*.5;
+  const x = m + Math.random()*(W - 2*m);
+  const v = (1.9 + E.nivel*.32 + Math.random()*.9)*S;
+  if (malo){
+    const z = 46*S;
+    E.items.push({tipo:pick(MALOS), malo:true, x, y:-z, w:z, h:z, vx:0, vy:v*1.05, rot:0, vr:(Math.random()-.5)*.08});
+  } else {
+    const tipo = pick(BUENOS);
+    E.items.push({tipo, malo:false, x, y:-20, w:anchoDe(tipo), h:altoDe(tipo), vx:0, vy:v, rot:(Math.random()-.5)*.3, vr:0});
+  }
+}
+
+function lanzarPan(){
+  const x0 = tostX, y0 = tostBase - 52*S;
+  const m = plateW*.6;
+  const tx = m + Math.random()*(W - 2*m);
+  const g = .16*S, vy0 = -6.5*S;
+  const yc = trayY - alturaPila() - 15*S;
+  const t = (-vy0 + Math.sqrt(vy0*vy0 - 2*g*(y0 - yc)))/g;
+  const vx = (tx - x0)/t;
+  E.items.push({tipo:'panArriba', pan:true, malo:false, x:x0, y:y0, w:anchoDe('panArriba'), h:altoDe('panArriba'), vx, vy:vy0, g, rot:0, vr:vx*.006});
+  E.panAire = true; E.pop = 24;
+  sonido('pop');
+  texto('¡PAN!', x0 - 30*S, y0 - 14*S, '#ffc400');
+}
+
+function atrapar(it, topX){
+  const topY = trayY - alturaPila();
+  if (it.malo){
+    E.asco++; E.flash = 20; E.shake = 12;
+    sonido('asco');
+    texto(GRITO[it.tipo] || '¡GUÁCALA!', topX, topY - 34*S, '#9be35a');
+    E.escombros.push({...it, vy:-5*S, vx:(it.x < topX ? -1 : 1)*3.5*S, g:.35*S, vr:.2});
+    hud();
+    if (E.asco >= 3) finJuego();
+    return;
+  }
+  const x = topX + (it.x - topX)*.4;
+  E.capas.push({tipo:it.tipo, x, sq:1});
+  if (it.pan){ E.panAire = false; terminarNivel(); return; }
+  const p = 10*E.nivel;
+  E.puntos += p;
+  texto('+' + p, x, topY - 24*S, '#fff');
+  sonido('ok'); hud();
+}
+
+function derrumbe(msg){
+  let y = trayY;
+  E.capas.forEach((c,i) => {
+    const h = altoDe(c.tipo);
+    if (i > 0) E.escombros.push({tipo:c.tipo, malo:false, x:c.x, y:y-h/2, w:anchoDe(c.tipo), h,
+      vx:(Math.random()-.5)*6*S + (c.x - E.x)*.06, vy:-Math.random()*5*S, g:.35*S, rot:0, vr:(Math.random()-.5)*.3});
+    y -= h;
+  });
+  E.capas = [{tipo:'panAbajo', x:E.x, sq:1}];
+  E.shake = 18; E.tost = 60*4;
+  sonido('derrumbe');
+  texto(msg, W/2, H*.42, ROJO, true);
+}
+
+function paso(){
+  mover();
+  if (--E.spawn <= 0){ soltar(); E.spawn = Math.max(22, 60 - E.nivel*5) + Math.random()*22; }
+  if (!E.panAire && E.capas.length >= 4 && --E.tost <= 0) lanzarPan();
+
+  const top = E.capas[E.capas.length-1];
+  const topY = trayY - alturaPila(), topX = top.x;
+
+  // ¿La torre se cae?
+  E.peligro = Math.abs(top.x - E.x)/(plateW*.6);
+  if (E.capas.length > 4 && E.peligro > 1){ derrumbe('¡SE CAYÓ LA TORRE!'); return; }
+  if (topY < limiteY){ derrumbe('¡DEMASIADO ALTA!'); return; }
+
+  for (let i = E.items.length-1; i >= 0; i--){
+    const it = E.items[i];
+    if (it.g) it.vy += it.g;
+    it.x += it.vx; it.y += it.vy; it.rot += it.vr;
+    if (!it.fuera && it.vy > 0 && it.y + it.h/2 >= topY){
+      const tol = it.malo ? plateW*.42 + it.w*.25 : plateW*.5;
+      if (Math.abs(it.x - topX) < tol){
+        E.items.splice(i,1);
+        atrapar(it, topX);
+        if (E.estado !== 'jugando') return;
+        continue;
+      }
+      it.fuera = true;
+    }
+    if (it.y - it.h > H + 20 || it.x < -150 || it.x > W + 150){
+      if (it.pan){ E.panAire = false; E.tost = 60*2.5; texto('¡SE FUE EL PAN!', W/2, H*.45, '#ffc400'); }
+      E.items.splice(i,1);
+    }
+  }
+}
+
+function efectos(){
+  E.t++;
+  // balanceo de la torre: cada piso sigue al de abajo con retraso
+  if (E.capas.length){
+    E.capas[0].x = E.x;
+    for (let i = 1; i < E.capas.length; i++){
+      const c = E.capas[i];
+      c.x += (E.capas[i-1].x - c.x)*.55;
+    }
+    E.capas.forEach(c => c.sq *= .82);
+  }
+  if (E.estado !== 'jugando') E.vx *= .8;
+  for (let i = E.escombros.length-1; i >= 0; i--){
+    const e = E.escombros[i];
+    e.vy += e.g || .3; e.x += e.vx; e.y += e.vy; e.rot += e.vr || 0;
+    if (e.y > H + 100) E.escombros.splice(i,1);
+  }
+  for (let i = E.textos.length-1; i >= 0; i--){
+    const t = E.textos[i]; t.y -= .8; if (--t.vida <= 0) E.textos.splice(i,1);
+  }
+  if (E.shake > 0) E.shake *= .85;
+  if (E.shake < .5) E.shake = 0;
+  if (E.flash > 0) E.flash--;
+  if (E.pop > 0) E.pop--;
+}
+
+// ---------- Dibujo ----------
+function rr(x, y, w, h, r){
+  if (!Array.isArray(r)) r = [r,r,r,r];
+  const [tl,tr,br,bl] = r.map(v => Math.min(v, w/2, h/2));
+  ctx.beginPath();
+  ctx.moveTo(x+tl, y); ctx.lineTo(x+w-tr, y); ctx.quadraticCurveTo(x+w, y, x+w, y+tr);
+  ctx.lineTo(x+w, y+h-br); ctx.quadraticCurveTo(x+w, y+h, x+w-br, y+h);
+  ctx.lineTo(x+bl, y+h); ctx.quadraticCurveTo(x, y+h, x, y+h-bl);
+  ctx.lineTo(x, y+tl); ctx.quadraticCurveTo(x, y, x+tl, y);
+  ctx.closePath();
+}
+
+function dibCapa(t, w, h){
+  const L = -w/2, R = w/2;
+  ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  switch(t){
+    case 'panAbajo':
+      ctx.fillStyle = '#d48a3a'; rr(L, -h, w, h, [3,3,h*.6,h*.6]); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f1c27d'; ctx.fillRect(L+4, -h+2, w-8, 3*S);
+      break;
+    case 'panArriba':
+      ctx.fillStyle = '#e0973f';
+      ctx.beginPath(); ctx.moveTo(L, 0); ctx.bezierCurveTo(L, -h*1.33, R, -h*1.33, R, 0); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.28)';
+      ctx.beginPath(); ctx.ellipse(L+w*.3, -h*.62, w*.12, h*.13, -.4, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff6dc';
+      [[-.25,.45],[0,.72],[.22,.5],[-.06,.4],[.32,.25],[-.35,.22],[.12,.8],[-.15,.65]].forEach(([a,b]) => {
+        ctx.beginPath(); ctx.ellipse(a*w, -b*h, 2.6*S, 1.5*S, a, 0, 7); ctx.fill();
+      });
+      break;
+    case 'carne':
+      ctx.fillStyle = '#5b2f17'; rr(L+2, -h, w-4, h, h/2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#2a1207'; ctx.lineWidth = 2.5*S;
+      for (let i = -2; i <= 2; i++){ ctx.beginPath(); ctx.moveTo(i*w*.16 - 4*S, -h*.25); ctx.lineTo(i*w*.16 + 4*S, -h*.75); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(255,190,140,.25)'; ctx.fillRect(L+w*.15, -h+3*S, w*.5, 2*S);
+      break;
+    case 'queso': {
+      const e = 5*S;
+      ctx.fillStyle = '#ffc21a';
+      ctx.beginPath();
+      ctx.moveTo(L-e, -h); ctx.lineTo(R+e, -h); ctx.lineTo(R+e, 0);
+      ctx.lineTo(R-w*.12, 0); ctx.lineTo(R-w*.18, 9*S); ctx.lineTo(R-w*.24, 0);
+      ctx.lineTo(L+w*.47, 0); ctx.lineTo(L+w*.4, 11*S); ctx.lineTo(L+w*.33, 0);
+      ctx.lineTo(L+w*.16, 0); ctx.lineTo(L+w*.1, 7*S); ctx.lineTo(L+w*.04, 0);
+      ctx.lineTo(L-e, 0); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'lechuga': {
+      const LL = L - 7*S, WW = w + 14*S, n = 8;
+      ctx.fillStyle = '#5fbf3f'; ctx.strokeStyle = '#1d5a17';
+      ctx.beginPath(); ctx.moveTo(LL, -h*.5);
+      for (let i = 0; i < n; i++) ctx.quadraticCurveTo(LL + WW*(i+.5)/n, -h*1.3, LL + WW*(i+1)/n, -h*.5);
+      ctx.lineTo(LL+WW, 0);
+      for (let i = n; i > 0; i--) ctx.quadraticCurveTo(LL + WW*(i-.5)/n, 5*S, LL + WW*(i-1)/n, 0);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(210,255,170,.7)'; ctx.lineWidth = 1.5*S;
+      ctx.beginPath(); ctx.moveTo(L+w*.1, -h*.35); ctx.lineTo(R-w*.1, -h*.4); ctx.stroke();
+      break;
+    }
+    case 'jitomate': {
+      const sw = (w - 6*S)/2;
+      [L + 2*S, L + 4*S + sw].forEach(x0 => {
+        ctx.fillStyle = '#e23b2e'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+        rr(x0, -h, sw, h, h/2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ff8a73'; rr(x0 + 4*S, -h + 3*S, sw - 8*S, h - 6*S, (h - 6*S)/2); ctx.fill();
+        ctx.fillStyle = '#ffe08a';
+        for (let k = 1; k < 4; k++){ ctx.beginPath(); ctx.arc(x0 + sw*k/4, -h/2, 1.3*S, 0, 7); ctx.fill(); }
+      });
+      break;
+    }
+    case 'cebolla':
+      ctx.lineWidth = 2.5*S;
+      for (let k = 0; k < 3; k++){
+        const cx = L + w*(.2 + .3*k);
+        ctx.fillStyle = 'rgba(246,238,251,.95)'; ctx.strokeStyle = '#a77fc7';
+        ctx.beginPath(); ctx.ellipse(cx, -h/2, w*.16, h/2, 0, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx, -h/2, w*.09, h*.25, 0, 0, 7); ctx.stroke();
+      }
+      break;
+    case 'tocino': {
+      const banda = (col, th) => {
+        const x0 = L - 4*S, ww = w + 8*S;
+        ctx.beginPath(); ctx.moveTo(x0, -h/2);
+        for (let i = 1; i <= 6; i++){
+          const x = x0 + ww*i/6;
+          ctx.quadraticCurveTo(x - ww/12, -h/2 + (i%2 ? -h*.6 : h*.6), x, -h/2);
+        }
+        ctx.strokeStyle = col; ctx.lineWidth = th; ctx.stroke();
+      };
+      banda('#000', h + 3*S); banda('#b8372f', h); banda('#f5b8a2', h*.3);
+      break;
+    }
+    case 'jalapeno':
+    case 'pepinillo': {
+      const [c1, c2] = t === 'jalapeno' ? ['#2f8f2a','#cfe58a'] : ['#6f8f2e','#e3ebb0'];
+      for (let k = 0; k < 4; k++){
+        const cx = L + w*(.14 + .24*k);
+        ctx.fillStyle = c1; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse(cx, -h/2, w*.11, h*.62, 0, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = c2;
+        ctx.beginPath(); ctx.ellipse(cx, -h/2, w*.07, h*.36, 0, 0, 7); ctx.fill();
+      }
+      break;
+    }
+  }
+}
+
+function dibMalo(t, z){
+  ctx.fillStyle = 'rgba(123,192,67,.2)';
+  ctx.beginPath(); ctx.arc(0, 0, z*.62, 0, 7); ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  switch(t){
+    case 'calcetin':
+      ctx.fillStyle = '#e9e4d6';
+      ctx.beginPath(); ctx.moveTo(-z*.15, -z*.45); ctx.lineTo(z*.15, -z*.45); ctx.lineTo(z*.15, z*.1);
+      ctx.quadraticCurveTo(z*.45, z*.1, z*.45, z*.3); ctx.quadraticCurveTo(z*.45, z*.45, z*.2, z*.45);
+      ctx.lineTo(-z*.05, z*.45); ctx.quadraticCurveTo(-z*.15, z*.45, -z*.15, z*.3); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = ROJO;
+      ctx.fillRect(-z*.15, -z*.38, z*.3, z*.07); ctx.fillRect(-z*.15, -z*.25, z*.3, z*.07);
+      ctx.fillStyle = 'rgba(110,80,20,.6)';
+      ctx.beginPath(); ctx.ellipse(z*.25, z*.32, z*.1, z*.07, 0, 0, 7); ctx.fill();
+      break;
+    case 'chancla':
+      ctx.save(); ctx.rotate(-.5);
+      ctx.fillStyle = '#2b6cd6';
+      ctx.beginPath(); ctx.ellipse(0, 0, z*.22, z*.48, 0, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 7*S;
+      ctx.beginPath(); ctx.moveTo(-z*.2, z*.02); ctx.lineTo(0, -z*.28); ctx.lineTo(z*.2, z*.02); ctx.stroke();
+      ctx.strokeStyle = '#ffd400'; ctx.lineWidth = 4*S; ctx.stroke();
+      ctx.restore();
+      break;
+    case 'lata':
+      ctx.save(); ctx.rotate(.3);
+      ctx.fillStyle = '#b9c0c7'; rr(-z*.2, -z*.38, z*.4, z*.76, 4*S); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#3a7d2c'; ctx.fillRect(-z*.2, -z*.12, z*.4, z*.24); ctx.strokeRect(-z*.2, -z*.12, z*.4, z*.24);
+      ctx.beginPath(); ctx.moveTo(-z*.2, z*.2); ctx.lineTo(-z*.05, z*.26); ctx.lineTo(-z*.12, z*.32); ctx.stroke();
+      ctx.restore();
+      break;
+    case 'espina': {
+      const trazo = () => {
+        ctx.beginPath(); ctx.moveTo(-z*.32, 0); ctx.lineTo(z*.22, 0);
+        for (let k = 0; k < 4; k++){
+          const x = -z*.18 + k*z*.11;
+          ctx.moveTo(x, -z*.18); ctx.quadraticCurveTo(x + z*.04, 0, x, z*.18);
+        }
+        ctx.moveTo(-z*.32, 0); ctx.lineTo(-z*.46, -z*.14); ctx.lineTo(-z*.46, z*.14); ctx.closePath();
+        ctx.stroke();
+      };
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 7*S; trazo();
+      ctx.strokeStyle = '#f0ead6'; ctx.lineWidth = 3.5*S; trazo();
+      ctx.fillStyle = '#f0ead6';
+      ctx.beginPath(); ctx.moveTo(z*.2, -z*.16); ctx.quadraticCurveTo(z*.5, 0, z*.2, z*.16); ctx.closePath();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 2*S;
+      ctx.beginPath(); ctx.moveTo(z*.27, -z*.06); ctx.lineTo(z*.33, 0); ctx.moveTo(z*.33, -z*.06); ctx.lineTo(z*.27, 0); ctx.stroke();
+      break;
+    }
+  }
+  // olor
+  ctx.strokeStyle = 'rgba(150,220,90,.9)'; ctx.lineWidth = 2*S;
+  for (let k = -1; k <= 1; k++){
+    const x = k*z*.22, w = Math.sin(E.t*.15 + k)*4*S;
+    ctx.beginPath(); ctx.moveTo(x, -z*.55);
+    ctx.quadraticCurveTo(x + 6*S + w, -z*.68, x, -z*.78);
+    ctx.quadraticCurveTo(x - 6*S - w, -z*.86, x, -z*.95);
+    ctx.stroke();
+  }
+}
+
+function dibItem(it){
+  ctx.save();
+  if (it.malo){
+    ctx.translate(it.x, it.y); ctx.rotate(it.rot);
+    dibMalo(it.tipo, it.w);
+  } else {
+    ctx.translate(it.x, it.y + it.h/2); ctx.rotate(it.rot);
+    dibCapa(it.tipo, it.w, it.h);
+  }
+  ctx.restore();
+}
+
+function dibPila(){
+  let y = trayY;
+  E.capas.forEach(c => {
+    const h = altoDe(c.tipo);
+    ctx.save();
+    ctx.translate(c.x, y);
+    ctx.scale(1 + c.sq*.15, 1 - c.sq*.3);
+    dibCapa(c.tipo, anchoDe(c.tipo), h);
+    ctx.restore();
+    y -= h;
+  });
+  if (E.estado === 'jugando' && E.capas.length > 4 && E.peligro > .65 && E.t % 20 < 12){
+    const top = E.capas[E.capas.length-1];
+    ctx.font = `${20*S}px Anton, sans-serif`; ctx.textAlign = 'center';
+    ctx.lineWidth = 5*S; ctx.strokeStyle = '#000'; ctx.strokeText('¡CUIDADO!', top.x, y - 12*S);
+    ctx.fillStyle = '#ffc400'; ctx.fillText('¡CUIDADO!', top.x, y - 12*S);
+  }
+}
+
+function dibChef(){
+  const s = S, x = E.x, ty = trayY;
+  const hy = ty + 64*s, hr = 25*s;
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // cuerpo
+  ctx.fillStyle = '#fafafa'; rr(x - 46*s, hy + hr - 6*s, 92*s, H, 22*s); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = ROJO;
+  [[-10,16],[10,16],[-10,32],[10,32]].forEach(([dx,dy]) => { ctx.beginPath(); ctx.arc(x + dx*s, hy + hr + dy*s, 3.2*s, 0, 7); ctx.fill(); });
+  // brazos hacia la charola
+  const sh = hy + hr + 12*s;
+  [-1,1].forEach(d => {
+    const sx = x + d*36*s, hx = x + d*plateW*.38, hyy = ty + 8*s;
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 16*s;
+    ctx.beginPath(); ctx.moveTo(sx, sh); ctx.lineTo(hx, hyy); ctx.stroke();
+    ctx.strokeStyle = '#fafafa'; ctx.lineWidth = 11*s; ctx.stroke();
+    ctx.fillStyle = '#a8693a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(hx, hyy, 7*s, 0, 7); ctx.fill(); ctx.stroke();
+  });
+  // cabeza
+  ctx.fillStyle = '#a8693a'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x, hy, hr, 0, 7); ctx.fill(); ctx.stroke();
+  // gorra
+  ctx.fillStyle = ROJO;
+  ctx.beginPath(); ctx.arc(x, hy - 3*s, hr*1.02, Math.PI*1.04, Math.PI*1.96); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, hy - hr - 2*s, 3*s, 0, 7); ctx.fill(); ctx.stroke();
+  // lentes
+  ctx.fillStyle = '#111';
+  rr(x - 20*s, hy - 3*s, 17*s, 9*s, 3*s); ctx.fill();
+  rr(x + 3*s, hy - 3*s, 17*s, 9*s, 3*s); ctx.fill();
+  ctx.lineWidth = 2*s; ctx.beginPath(); ctx.moveTo(x - 4*s, hy); ctx.lineTo(x + 4*s, hy); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(x - 17*s, hy - 1*s, 5*s, 2*s); ctx.fillRect(x + 6*s, hy - 1*s, 5*s, 2*s);
+  // boca: sonríe o hace cara de asco
+  ctx.lineWidth = 2.5*s;
+  ctx.beginPath();
+  if (E.flash > 0){ ctx.moveTo(x - 7*s, hy + 14*s); ctx.quadraticCurveTo(x, hy + 8*s, x + 7*s, hy + 14*s); }
+  else ctx.arc(x, hy + 8*s, 8*s, .15*Math.PI, .85*Math.PI);
+  ctx.stroke();
+  // charola
+  ctx.fillStyle = '#c9ced3'; ctx.lineWidth = 2.5;
+  rr(x - plateW/2 - 4*s, ty, plateW + 8*s, 7*s, 3*s); ctx.fill(); ctx.stroke();
+}
+
+function dibTostador(){
+  const x = tostX, b = tostBase, w = 78*S, h = 46*S;
+  if (E.pop > 0){
+    const up = Math.sin((E.pop/24)*Math.PI)*18*S;
+    ctx.fillStyle = '#e0973f'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+    rr(x - 18*S, b - h - 12*S - up, 36*S, 22*S, 7*S); ctx.fill(); ctx.stroke();
+  }
+  ctx.fillStyle = '#d9dde1'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2.5;
+  rr(x - w/2, b - h, w, h, 12*S); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(x - w/2 + 8*S, b - h + 10*S, 6*S, h - 20*S);
+  ctx.fillStyle = '#222';
+  rr(x - 25*S, b - h + 4*S, 21*S, 5*S, 2*S); ctx.fill();
+  rr(x + 4*S, b - h + 4*S, 21*S, 5*S, 2*S); ctx.fill();
+  ctx.fillStyle = ROJO;
+  rr(x + w/2 - 2*S, b - h*.62 + (E.pop ? 10*S : 0), 11*S, 6*S, 2*S); ctx.fill(); ctx.stroke();
+  // foquito: se enciende cuando el pan está por salir
+  const listo = E.estado === 'jugando' && !E.panAire && E.capas.length >= 4 && E.tost < 90;
+  ctx.fillStyle = listo && E.t % 16 < 9 ? '#ff3b30' : '#5a1a1a';
+  ctx.beginPath(); ctx.arc(x - w/2 + 11*S, b - 11*S, 4*S, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.font = `${10*S}px Anton, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#333';
+  ctx.fillText('TOSTADOR', x + 8*S, b - 7*S);
+}
+
+function dibMostrador(){
+  const y = H - 44*S;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, y - 3, W, 3);
+  ctx.fillStyle = '#6b3e1f'; ctx.fillRect(0, y, W, H - y);
+  ctx.fillStyle = ROJO; ctx.fillRect(0, y, W, 8*S);
+  ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 2;
+  for (let k = 1; k < 4; k++){ ctx.beginPath(); ctx.moveTo(0, y + 8*S + k*9*S); ctx.lineTo(W, y + 8*S + k*9*S); ctx.stroke(); }
+}
+
+function dibLimite(){
+  ctx.save();
+  ctx.setLineDash([10, 10]); ctx.strokeStyle = 'rgba(215,31,39,.45)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, limiteY); ctx.lineTo(W, limiteY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font = `${11*S}px Anton, sans-serif`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(215,31,39,.7)';
+  ctx.fillText('LÍMITE', 8, limiteY - 5);
+  ctx.restore();
+}
+
+function dibujar(){
+  ctx.save();
+  if (E.shake) ctx.translate((Math.random()-.5)*E.shake, (Math.random()-.5)*E.shake*.5);
+  ctx.drawImage(fondo, 0, 0, W, H);
+  dibLimite();
+  dibTostador();
+  dibChef();
+  dibPila();
+  E.items.forEach(dibItem);
+  dibMostrador();
+  E.escombros.forEach(dibItem);
+  ctx.textAlign = 'center';
+  E.textos.forEach(t => {
+    ctx.globalAlpha = Math.min(1, t.vida/20);
+    ctx.font = `${(t.grande ? 36 : 22)*S}px Anton, sans-serif`;
+    ctx.lineWidth = 5*S; ctx.strokeStyle = '#000'; ctx.strokeText(t.txt, t.x, t.y);
+    ctx.fillStyle = t.color; ctx.fillText(t.txt, t.x, t.y);
+  });
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  if (E.flash > 0){ ctx.fillStyle = `rgba(123,192,67,${E.flash/20*.35})`; ctx.fillRect(0, 0, W, H); }
+}
+
+// ---------- Bucle ----------
+let ult = performance.now(), acc = 0;
+function loop(t){
+  acc += Math.min(100, t - ult); ult = t;
+  const dt = 1000/60; let n = 0;
+  while (acc >= dt && n < 5){
+    if (E.estado === 'jugando') paso();
+    efectos();
+    acc -= dt; n++;
+  }
+  if (n === 5) acc = 0;
+  dibujar();
+  requestAnimationFrame(loop);
+}
+
+// ---------- Inclinación (celular / tablet) ----------
+const TILT_SENS = 18;   // grados de inclinación para ir a velocidad máxima (menos = más sensible)
+const tilt = {on:false, ok:false, pedido:false, escuchando:false, val:0, base:0};
+const esTactil = matchMedia('(pointer: coarse)').matches && 'DeviceOrientationEvent' in window;
+function leerInclinacion(e){
+  if (e.gamma == null) return;
+  const ang = (screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0;
+  if (ang === 90) tilt.val = e.beta;
+  else if (ang === 270 || ang === -90) tilt.val = -e.beta;
+  else if (ang === 180) tilt.val = -e.gamma;
+  else tilt.val = e.gamma;
+  if (!tilt.ok){ tilt.ok = true; tilt.base = 0; }
+}
+function activarInclinacion(){
+  const encender = () => {
+    if (!tilt.escuchando){ addEventListener('deviceorientation', leerInclinacion); tilt.escuchando = true; }
+    tilt.on = true; tilt.base = tilt.ok ? tilt.val : 0; botonTilt();
+  };
+  // iPhone/iPad piden permiso (solo funciona con https y dentro de un toque).
+  // Si no hay permiso simplemente no llegan datos y se sigue jugando con el dedo.
+  if (typeof DeviceOrientationEvent.requestPermission === 'function'){
+    DeviceOrientationEvent.requestPermission().catch(() => {});
+  }
+  encender();
+}
+function botonTilt(){
+  const b = $('btnTilt');
+  b.textContent = tilt.on ? '📱' : '📴';
+  b.style.opacity = tilt.on ? 1 : .55;
+}
+if (esTactil){
+  $('btnTilt').hidden = false; botonTilt();
+  $('btnTilt').onclick = () => {
+    tilt.pedido = true;
+    if (tilt.on){ tilt.on = false; botonTilt(); } else activarInclinacion();
+  };
+}
+
+// ---------- Controles ----------
+addEventListener('keydown', e => {
+  const k = e.key;
+  if (k === 'ArrowLeft' || k === 'a' || k === 'A'){ teclas.izq = true; e.preventDefault(); }
+  if (k === 'ArrowRight' || k === 'd' || k === 'D'){ teclas.der = true; e.preventDefault(); }
+  if ((k === 'Enter' || k === ' ') && accion){ e.preventDefault(); accion(); }
+  if (k === 'p' || k === 'P' || k === 'Escape') pausar();
+});
+addEventListener('keyup', e => {
+  const k = e.key;
+  if (k === 'ArrowLeft' || k === 'a' || k === 'A') teclas.izq = false;
+  if (k === 'ArrowRight' || k === 'd' || k === 'D') teclas.der = false;
+});
+let tocando = false;
+const apuntar = e => { const r = cv.getBoundingClientRect(); E.obj = e.clientX - r.left; };
+cv.addEventListener('pointerdown', e => { tocando = true; audio(); apuntar(e); });
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || tocando) apuntar(e); });
+addEventListener('pointerup', e => { tocando = false; if (e.pointerType !== 'mouse') E.obj = null; });
+addEventListener('pointercancel', () => { tocando = false; E.obj = null; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pausar(); });
+addEventListener('blur', () => { teclas.izq = teclas.der = false; });
+addEventListener('resize', ajustar);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(hacerFondo);
+
+ajustar(); hud(); pantallaInicio();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
