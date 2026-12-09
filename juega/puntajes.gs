@@ -10,6 +10,7 @@
  * 4. Copia la URL que termina en /exec y pégala en juega/index.html, en  const TOP_URL = '...';
  *
  * Los puntajes quedan en la pestaña PUNTAJES con fecha, hora y tipo de aparato. Para quitar uno, borra su fila.
+ * Cada partida terminada (anónima) queda en la pestaña PARTIDAS: duración, nivel, control usado, de dónde llegó, etc.
  * Si cambias este código, usa Implementar → Gestionar implementaciones → editar → Nueva versión
  * (así la URL no cambia).
  */
@@ -18,6 +19,23 @@ const HOJA = 'PUNTAJES';
 const ZONA = 'America/Mexico_City';   // zona horaria para la fecha y la hora
 // Columnas: A fecha · B hora · C nombre · D puntos · E nivel · F dispositivo (solo se ven en la hoja)
 const ENCABEZADOS = ['fecha', 'hora', 'nombre', 'puntos', 'nivel', 'dispositivo'];
+
+// Pestaña PARTIDAS: una fila por cada partida terminada (anónima), para ver cómo se juega
+const HOJA_PARTIDAS = 'PARTIDAS';
+const PARTIDAS_POR_MINUTO = 150;
+const COLUMNAS_PARTIDAS = [
+  ['fecha', null], ['hora', null],
+  ['jugador', 'jugador'],               // código al azar del navegador (anónimo)
+  ['partida #', 'partida'],             // cuántas partidas lleva ese jugador
+  ['origen', 'origen'],                 // ?de=... del enlace, sitio que lo mandó o "directo"
+  ['dispositivo', 'dispositivo'],
+  ['control principal', 'control'],
+  ['controles', 'controles'],
+  ['duración (s)', 'duracion'],
+  ['puntos', 'puntos'], ['nivel', 'nivel'], ['torre más alta', 'torre'],
+  ['derrumbes', 'derrumbes'], ['panes atrapados', 'panesOk'], ['panes perdidos', 'panesFuera'],
+  ['cómo terminó', 'fin']
+];
 const MAX_POR_NIVEL = 15000;     // puntos máximos creíbles por nivel (filtra trampas obvias)
 const ENVIOS_POR_MINUTO = 60;    // freno contra spam
 
@@ -41,6 +59,7 @@ function doPost(e) {
 
     let d = {};
     try { d = JSON.parse(e.postData.contents || '{}'); } catch (err) { return json_({ ok: false, error: 'datos' }); }
+    if (d.tipo === 'partida') return guardarPartida_(d, cache);
     let nombre = String(d.n || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
     const puntos = Math.floor(Number(d.p));
     const nivel = Math.floor(Number(d.l));
@@ -60,6 +79,33 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function guardarPartida_(d, cache) {
+  const n = Number(cache.get('partidas') || 0);
+  if (n >= PARTIDAS_POR_MINUTO) return json_({ ok: false, error: 'espera' });
+  cache.put('partidas', String(n + 1), 60);
+  const texto = v => String(v == null ? '' : v).replace(/[^A-Za-z0-9 ·.,:%_\-áéíóúñÁÉÍÓÚÑ]/g, '').slice(0, 60);
+  const numero = (v, max) => Math.max(0, Math.min(max, Math.floor(Number(v)) || 0));
+  const ahora = new Date();
+  const fila = COLUMNAS_PARTIDAS.map(([titulo, k]) => {
+    if (titulo === 'fecha') return Utilities.formatDate(ahora, ZONA, 'yyyy-MM-dd');
+    if (titulo === 'hora') return Utilities.formatDate(ahora, ZONA, 'HH:mm:ss');
+    if (['partida', 'duracion', 'puntos', 'nivel', 'torre', 'derrumbes', 'panesOk', 'panesFuera'].indexOf(k) !== -1) {
+      return numero(d[k], k === 'puntos' ? 10000000 : 100000);
+    }
+    return texto(d[k]);
+  });
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let h = ss.getSheetByName(HOJA_PARTIDAS);
+  if (!h) {
+    h = ss.insertSheet(HOJA_PARTIDAS);
+    h.appendRow(COLUMNAS_PARTIDAS.map(c => c[0]));
+    h.setFrozenRows(1);
+    h.getRange('A:B').setNumberFormat('@');
+  }
+  h.appendRow(fila);
+  return json_({ ok: true });
 }
 
 function hoja_() {

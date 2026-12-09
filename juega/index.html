@@ -249,6 +249,7 @@ function pantallaInicio(){
 
 function nuevoJuego(){
   Object.assign(E, {nivel:1, puntos:0, asco:0});
+  nuevaPartida();
   empezarNivel();
 }
 function empezarNivel(){
@@ -264,6 +265,7 @@ function terminarNivel(){
   const pisos = E.capas.length - 2;
   const bono = pisos*pisos*10;
   E.puntos += bono; hud();
+  if (E.st) E.st.panesOk++;
   E.items.forEach(it => E.escombros.push({...it, g:.3*S, vr:.1}));
   E.items = [];
   texto('¡ORDEN LISTA!', W/2, H*.35, '#ffc400', true);
@@ -278,6 +280,7 @@ function terminarNivel(){
   }, 1100);
 }
 function finJuego(){
+  reportarPartida();
   E.estado = 'fin';
   musica(false);
   sonido('fin');
@@ -314,14 +317,17 @@ function texto(txt, x, y, color, grande){
 function mover(){
   const maxV = 8.5*S;
   const dir = (teclas.der?1:0) - (teclas.izq?1:0);
-  if (dir){ E.obj = null; if (Math.sign(E.vx) === -dir) E.vx *= .6; E.vx += dir*1.1*S; }
-  else if (E.obj !== null) E.vx = (E.obj - E.x)*.22;
+  let fuente = null;   // qué control movió al chef (para las estadísticas)
+  if (dir){ E.obj = null; if (Math.sign(E.vx) === -dir) E.vx *= .6; E.vx += dir*1.1*S; fuente = 'teclado'; }
+  else if (E.obj !== null){ E.vx = (E.obj - E.x)*.22; fuente = punteroTipo === 'mouse' ? 'mouse' : 'dedo'; }
   else if (tilt.on && tilt.ok){
     const a = tilt.val - tilt.base, muerta = 2.5;
     const d = Math.abs(a) < muerta ? 0 : a - Math.sign(a)*muerta;
     E.vx += (clamp(d/TILT_SENS, -1, 1)*maxV - E.vx)*.25;
+    if (d) fuente = 'inclinación';
   }
   else E.vx *= .78;
+  if (fuente && E.st && Math.abs(E.vx) > .5) E.st.ctl[fuente] = (E.st.ctl[fuente] || 0) + 1;
   E.vx = clamp(E.vx, -maxV, maxV);
   E.x += E.vx;
   const m = plateW/2 + 6;
@@ -366,11 +372,12 @@ function atrapar(it, topX){
     texto(GRITO[it.tipo] || '¡GUÁCALA!', topX, topY - 34*S, '#9be35a');
     E.escombros.push({...it, vy:-5*S, vx:(it.x < topX ? -1 : 1)*3.5*S, g:.35*S, vr:.2});
     hud();
-    if (E.asco >= 3) finJuego();
+    if (E.asco >= 3){ if (E.st) E.st.causa = 'guácala: ' + (GRITO[it.tipo] || it.tipo).replace(/[¡!]/g, '').toLowerCase(); finJuego(); }
     return;
   }
   const x = topX + (it.x - topX)*.4;
   E.capas.push({tipo:it.tipo, x, sq:1});
+  if (E.st) E.st.torreMax = Math.max(E.st.torreMax, E.capas.length - 1);
   if (it.pan){ E.panAire = false; terminarNivel(); return; }
   const p = 10*E.nivel;
   E.puntos += p;
@@ -379,6 +386,7 @@ function atrapar(it, topX){
 }
 
 function derrumbe(msg){
+  if (E.st) E.st.derrumbes++;
   let y = trayY;
   E.capas.forEach((c,i) => {
     const h = altoDe(c.tipo);
@@ -427,7 +435,7 @@ function paso(){
       it.fuera = true;
     }
     if (it.y - it.h > H + 20 || it.x < -150 || it.x > W + 150){
-      if (it.pan){ E.panAire = false; E.tost = 60*2.5; texto('¡SE FUE EL PAN!', W/2, H*.45, '#ffc400'); }
+      if (it.pan){ E.panAire = false; E.tost = 60*2.5; texto('¡SE FUE EL PAN!', W/2, H*.45, '#ffc400'); if (E.st) E.st.panesFuera++; }
       E.items.splice(i,1);
     }
   }
@@ -1014,6 +1022,55 @@ function pedirIniciales(p, l){
 }
 addEventListener('keydown', e => { if (teclasIni) teclasIni(e); }, true);
 
+// ---------- Estadísticas de partidas (pestaña PARTIDAS de la hoja; no se muestran en el juego) ----------
+// Todo anónimo: un código al azar por navegador, sin nombres ni ubicación.
+let punteroTipo = 'touch';
+const ls = {
+  get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch(e) {} }
+};
+const JUGADOR = ls.get('bajonTorreJugador') || (() => {
+  const id = Math.random().toString(36).slice(2, 10).toUpperCase();
+  ls.set('bajonTorreJugador', id); return id;
+})();
+// De dónde llegó: ?de=qr-mesa en el enlace; si no, el sitio que lo mandó; si no, "directo"
+const ORIGEN = (() => {
+  let o = '';
+  try { o = new URLSearchParams(location.search).get('de') || sessionStorage.getItem('bajonTorreOrigen') || ''; } catch(e) {}
+  if (!o && document.referrer){
+    try { const h = new URL(document.referrer).hostname.replace(/^(www|l|m|lm)\./, ''); if (h !== location.hostname) o = h; else o = 'página principal'; } catch(e) {}
+  }
+  o = (o || 'directo').toLowerCase().replace(/[^a-z0-9 ._áéíóúñ-]/g, '').slice(0, 40) || 'directo';
+  try { sessionStorage.setItem('bajonTorreOrigen', o); } catch(e) {}
+  return o;
+})();
+function nuevaPartida(){
+  const n = (+ls.get('bajonTorrePartidas') || 0) + 1;
+  ls.set('bajonTorrePartidas', n);
+  E.st = {n, inicio:Date.now(), torreMax:0, derrumbes:0, panesOk:0, panesFuera:0, ctl:{}, causa:'', enviada:false};
+}
+function reportarPartida(causa){
+  const st = E.st;
+  if (!st || st.enviada || !TOP_URL) return;
+  st.enviada = true;
+  const total = Object.values(st.ctl).reduce((a, b) => a + b, 0);
+  const orden = Object.entries(st.ctl).sort((a, b) => b[1] - a[1]);
+  const datos = {
+    tipo:'partida', jugador:JUGADOR, partida:st.n, origen:ORIGEN, dispositivo:dispositivo(),
+    control: orden.length ? orden[0][0] : 'ninguno',
+    controles: orden.map(([k, v]) => `${k} ${Math.round(v*100/total)}%`).join(', '),
+    duracion: Math.round((Date.now() - st.inicio)/1000),
+    puntos:E.puntos, nivel:E.nivel, torre:st.torreMax, derrumbes:st.derrumbes,
+    panesOk:st.panesOk, panesFuera:st.panesFuera, fin: causa || st.causa || 'otro'
+  };
+  // keepalive: se envía aunque cierren la página
+  try { fetch(TOP_URL, {method:'POST', body:JSON.stringify(datos), keepalive:true}).catch(() => {}); } catch(e) {}
+}
+// si se salen a media partida, también se registra
+addEventListener('pagehide', () => {
+  if (['jugando','pausa','celebrando'].includes(E.estado)) reportarPartida('salió del juego');
+});
+
 // ---------- Bucle ----------
 let ult = performance.now(), acc = 0;
 function loop(t){
@@ -1081,7 +1138,7 @@ addEventListener('keyup', e => {
   if (k === 'ArrowRight' || k === 'd' || k === 'D') teclas.der = false;
 });
 let tocando = false;
-const apuntar = e => { const r = cv.getBoundingClientRect(); E.obj = e.clientX - r.left; };
+const apuntar = e => { const r = cv.getBoundingClientRect(); E.obj = e.clientX - r.left; punteroTipo = e.pointerType; };
 cv.addEventListener('pointerdown', e => { tocando = true; audio(); apuntar(e); });
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || tocando) apuntar(e); });
 addEventListener('pointerup', e => { tocando = false; if (e.pointerType !== 'mouse') E.obj = null; });
