@@ -114,6 +114,7 @@ const SPRITES = {
   panAbajo: {src:'sprites/pan_abajo.svg', caida:0, torre:true}
 };
 const SP_FPS = 8;   // velocidad del giro al caer
+const NIVEL_DERRUMBE = 10;   // desde este nivel la torre se cae si mueves al chef muy rápido
 Object.values(SPRITES).forEach(sp => {
   sp.img = new Image();
   sp.img.onload = () => { sp.listo = true; };
@@ -245,7 +246,7 @@ function pantallaInicio(){
       <li>🧦 Esquiva las porquerías: con 3 guácalas pierdes.</li>
       <li>🍞 El tostador avienta el pan de arriba: atrápalo para cerrar la orden y pasar de nivel… o déjalo pasar para hacerla más alta y ganar más puntos.</li>
       <li>📱 En celular o tablet también puedes inclinar el aparato para moverte.</li>
-      <li>⚠️ Con una torre alta, si te mueves muy rápido… ¡se cae!</li>
+      <li>⚠️ A partir del nivel 10, si te mueves muy rápido con una torre alta… ¡se cae!</li>
     </ul>`, '¡A COCINAR!', nuevoJuego);
   $('tarjeta').insertAdjacentHTML('beforeend', '<button class="btn sec" id="verTop">🏆 TOP 10</button>');
   $('verTop').onclick = pantallaTop;
@@ -263,6 +264,7 @@ function empezarNivel(){
   if (CH.r) CH.r.bpm(M.bpm);
   hud(); ocultar();
   texto('NIVEL ' + E.nivel, W/2, H*.4, '#fff', true);
+  if (E.nivel === NIVEL_DERRUMBE) texto('¡AHORA LA TORRE SE PUEDE CAER!', W/2, H*.4 + 44*S, '#ffc400');
 }
 function terminarNivel(){
   E.estado = 'celebrando';
@@ -422,7 +424,7 @@ function paso(){
 
   // ¿La torre se cae?
   E.peligro = Math.abs(top.x - E.x)/(plateW*.6);
-  if (E.capas.length > 4 && E.peligro > 1){ derrumbe('¡SE CAYÓ LA TORRE!'); return; }
+  if (E.nivel >= NIVEL_DERRUMBE && E.capas.length > 4 && E.peligro > 1){ derrumbe('¡SE CAYÓ LA TORRE!'); return; }
   if (topY < limiteY){ derrumbe('¡DEMASIADO ALTA!'); return; }
 
   for (let i = E.items.length-1; i >= 0; i--){
@@ -685,7 +687,7 @@ function dibPila(){
     ctx.restore();
     y -= h;
   });
-  if (E.estado === 'jugando' && E.capas.length > 4 && E.peligro > .65 && E.t % 20 < 12){
+  if (E.estado === 'jugando' && E.nivel >= NIVEL_DERRUMBE && E.capas.length > 4 && E.peligro > .65 && E.t % 20 < 12){
     const top = E.capas[E.capas.length-1];
     ctx.font = `${20*S}px Anton, sans-serif`; ctx.textAlign = 'center';
     ctx.lineWidth = 5*S; ctx.strokeStyle = '#000'; ctx.strokeText('¡CUIDADO!', top.x, y - 12*S);
