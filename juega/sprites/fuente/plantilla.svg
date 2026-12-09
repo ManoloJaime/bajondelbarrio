@@ -1,14 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 720 3210">
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:c2pa="http://c2pa.org/manifest" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 3210">
   <!-- Generator: Adobe Illustrator 29.0.0, SVG Export Plug-In . SVG Version: 2.1.0 Build 186)  -->
   <defs>
     <style>
       .st0 {
-        fill: #fec217;
-      }
-
-      .st0, .st1 {
-        stroke: #7f5020;
+        fill: #f4a60c;
       }
 
       .st0, .st1, .st2 {
@@ -16,30 +12,518 @@
         stroke-width: 4px;
       }
 
-      .st1 {
-        fill: #d59f29;
+      .st0, .st2 {
+        stroke: #ce7b0d;
       }
 
-      .st2 {
+      .st3, .st4, .st5 {
+        fill: none;
+      }
+
+      .st3, .st6, .st7 {
+        stroke: #79964b;
+        stroke-miterlimit: 10;
+      }
+
+      .st3, .st8 {
+        stroke-width: 2px;
+      }
+
+      .st9 {
+        stroke: #e3e3e3;
+      }
+
+      .st9, .st6, .st7 {
+        stroke-width: 3px;
+      }
+
+      .st10 {
+        fill: #111;
+        font-size: 16px;
+      }
+
+      .st10, .st11, .st12, .st13, .st14 {
+        isolation: isolate;
+      }
+
+      .st10, .st13 {
+        font-family: Arial-BoldMT, Arial;
+        font-weight: 700;
+      }
+
+      .st15 {
+        stroke: #d71f27;
+        stroke-width: 1.5px;
+      }
+
+      .st6 {
+        fill: #98c44d;
+      }
+
+      .st16 {
+        fill: #f2f2f2;
+      }
+
+      .st11 {
+        fill: #888;
+        font-size: 11px;
+      }
+
+      .st11, .st12, .st14 {
+        font-family: ArialMT, Arial;
+      }
+
+      .st5, .st17 {
+        stroke-dasharray: 4 4;
+      }
+
+      .st5, .st17, .st18 {
+        stroke: #9ecbff;
+      }
+
+      .st12 {
+        fill: #333;
+        font-size: 12.5px;
+      }
+
+      .st19 {
+        fill: #fff;
+      }
+
+      .st19, .st20 {
+        stroke: #bbb;
+      }
+
+      .st20 {
+        fill: #e2e2e2;
+      }
+
+      .st21 {
+        display: none;
+      }
+
+      .st1 {
         fill: #ce7c45;
         stroke: #68330b;
       }
+
+      .st22 {
+        fill: #fff3b0;
+      }
+
+      .st13 {
+        fill: #d71f27;
+        font-size: 22px;
+      }
+
+      .st23 {
+        fill: #fafafa;
+      }
+
+      .st8 {
+        stroke: #c8c8c8;
+      }
+
+      .st2 {
+        fill: #fec217;
+      }
+
+      .st24 {
+        fill: url(#rayas);
+      }
+
+      .st7 {
+        fill: #86ad3a;
+      }
+
+      .st14 {
+        fill: #777;
+        font-size: 10.5px;
+      }
     </style>
+    <pattern id="rayas" x="0" y="0" width="8" height="8" patternTransform="translate(4630.5 -7188.55) rotate(45) scale(1 -1)" patternUnits="userSpaceOnUse" viewBox="0 0 8 8">
+      <g>
+        <rect class="st4" width="8" height="8"/>
+        <rect class="st23" width="8" height="8"/>
+        <path class="st9" d="M0,8V0"/>
+      </g>
+    </pattern>
   </defs>
+  <g id="GUIAS" class="st21">
+    <rect class="st16" width="720" height="3210"/>
+    <text class="st13" transform="translate(40 46)"><tspan x="0" y="0">PLANTILLA DE SPRITES · LA TORRE DEL BAJÓN</tspan></text>
+    <text class="st12" transform="translate(40 76)"><tspan x="0" y="0">Cuadros de 128 × 128. Del 1 al 4: el objeto cayendo y girando. El 5: ya puesto en la torre.</tspan></text>
+    <text class="st12" transform="translate(40 95)"><tspan x="0" y="0">Dibuja en la capa DIBUJOS, cada cuadro en su grupo (ej. queso-1).</tspan></text>
+    <text class="st12" transform="translate(40 114)"><tspan x="0" y="0">No muevas los grupos ni cambies el tamaño del documento.</tspan></text>
+    <text class="st12" transform="translate(40 133)"><tspan x="0" y="0">Caída: dentro del círculo y con el mismo centro en los 4 cuadros; solo cambia el ángulo.</tspan></text>
+    <text class="st12" transform="translate(40 152)"><tspan x="0" y="0">Torre: apoya la capa en la línea roja. Franja amarilla = altura sugerida (te puedes pasar un poco).</tspan></text>
+    <text class="st12" transform="translate(40 171)"><tspan x="0" y="0">Lo que cuelga (escurridos del queso) puede bajar a la zona rayada. Ancho: hasta las líneas azules.</tspan></text>
+    <text class="st12" transform="translate(40 190)"><tspan x="0" y="0">Objetos malos: el cuadro 5 es cuando el chef lo atrapa (salpicón, moscas, etc.).</tspan></text>
+    <text class="st12" transform="translate(40 209)"><tspan x="0" y="0">Al terminar: oculta o borra la capa GUIAS y exporta como SVG con el mismo nombre.</tspan></text>
+    <text class="st10" transform="translate(40 272)"><tspan x="0" y="0">PAN DE ARRIBA</tspan></text>
+    <text class="st11" transform="translate(612.73 272)"><tspan x="0" y="0">id: pan_arriba</tspan></text>
+    <rect class="st19" x="40" y="284" width="128" height="128"/>
+    <text class="st14" transform="translate(79.77 426)"><tspan x="0" y="0">cayendo 1</tspan></text>
+    <circle class="st5" cx="104" cy="348" r="56"/>
+    <path class="st18" d="M98,348h12M104,342v12"/>
+    <rect class="st19" x="168" y="284" width="128" height="128"/>
+    <text class="st14" transform="translate(207.77 426)"><tspan x="0" y="0">cayendo 2</tspan></text>
+    <circle class="st5" cx="232" cy="348" r="56"/>
+    <path class="st18" d="M226,348h12M232,342v12"/>
+    <rect class="st19" x="296" y="284" width="128" height="128"/>
+    <text class="st14" transform="translate(335.77 426)"><tspan x="0" y="0">cayendo 3</tspan></text>
+    <circle class="st5" cx="360" cy="348" r="56"/>
+    <path class="st18" d="M354,348h12M360,342v12"/>
+    <rect class="st19" x="424" y="284" width="128" height="128"/>
+    <text class="st14" transform="translate(463.77 426)"><tspan x="0" y="0">cayendo 4</tspan></text>
+    <circle class="st5" cx="488" cy="348" r="56"/>
+    <path class="st18" d="M482,348h12M488,342v12"/>
+    <rect class="st19" x="552" y="284" width="128" height="128"/>
+    <text class="st14" transform="translate(592.36 426)"><tspan x="0" y="0">en la torre</tspan></text>
+    <rect class="st24" x="553" y="380" width="126" height="31"/>
+    <rect class="st22" x="554" y="345.1" width="124" height="34.9"/>
+    <path class="st15" d="M552,380h128"/>
+    <path class="st17" d="M554,292v112M678,292v112"/>
+    <text class="st10" transform="translate(40 482)"><tspan x="0" y="0">CARNE</tspan></text>
+    <text class="st11" transform="translate(637.81 482)"><tspan x="0" y="0">id: carne</tspan></text>
+    <rect class="st19" x="40" y="494" width="128" height="128"/>
+    <text class="st14" transform="translate(79.77 636)"><tspan x="0" y="0">cayendo 1</tspan></text>
+    <circle class="st5" cx="104" cy="558" r="56"/>
+    <path class="st18" d="M98,558h12M104,552v12"/>
+    <rect class="st19" x="168" y="494" width="128" height="128"/>
+    <text class="st14" transform="translate(207.77 636)"><tspan x="0" y="0">cayendo 2</tspan></text>
+    <circle class="st5" cx="232" cy="558" r="56"/>
+    <path class="st18" d="M226,558h12M232,552v12"/>
+    <rect class="st19" x="296" y="494" width="128" height="128"/>
+    <text class="st14" transform="translate(335.77 636)"><tspan x="0" y="0">cayendo 3</tspan></text>
+    <circle class="st5" cx="360" cy="558" r="56"/>
+    <path class="st18" d="M354,558h12M360,552v12"/>
+    <rect class="st19" x="424" y="494" width="128" height="128"/>
+    <text class="st14" transform="translate(463.77 636)"><tspan x="0" y="0">cayendo 4</tspan></text>
+    <circle class="st5" cx="488" cy="558" r="56"/>
+    <path class="st18" d="M482,558h12M488,552v12"/>
+    <rect class="st19" x="552" y="494" width="128" height="128"/>
+    <text class="st14" transform="translate(592.36 636)"><tspan x="0" y="0">en la torre</tspan></text>
+    <rect class="st24" x="553" y="590" width="126" height="31"/>
+    <rect class="st22" x="560" y="571.4" width="112" height="18.6"/>
+    <path class="st15" d="M552,590h128"/>
+    <path class="st17" d="M560,502v112M672,502v112"/>
+    <text class="st10" transform="translate(40 692)"><tspan x="0" y="0">QUESO</tspan></text>
+    <text class="st11" transform="translate(635.36 692)"><tspan x="0" y="0">id: queso</tspan></text>
+    <rect class="st19" x="40" y="704" width="128" height="128"/>
+    <text class="st14" transform="translate(79.77 846)"><tspan x="0" y="0">cayendo 1</tspan></text>
+    <circle class="st5" cx="104" cy="768" r="56"/>
+    <path class="st18" d="M98,768h12M104,762v12"/>
+    <rect class="st19" x="168" y="704" width="128" height="128"/>
+    <text class="st14" transform="translate(207.77 846)"><tspan x="0" y="0">cayendo 2</tspan></text>
+    <circle class="st5" cx="232" cy="768" r="56"/>
+    <path class="st18" d="M226,768h12M232,762v12"/>
+    <rect class="st19" x="296" y="704" width="128" height="128"/>
+    <text class="st14" transform="translate(335.77 846)"><tspan x="0" y="0">cayendo 3</tspan></text>
+    <circle class="st5" cx="360" cy="768" r="56"/>
+    <path class="st18" d="M354,768h12M360,762v12"/>
+    <rect class="st19" x="424" y="704" width="128" height="128"/>
+    <text class="st14" transform="translate(463.77 846)"><tspan x="0" y="0">cayendo 4</tspan></text>
+    <circle class="st5" cx="488" cy="768" r="56"/>
+    <path class="st18" d="M482,768h12M488,762v12"/>
+    <rect class="st19" x="552" y="704" width="128" height="128"/>
+    <text class="st14" transform="translate(592.36 846)"><tspan x="0" y="0">en la torre</tspan></text>
+    <rect class="st24" x="553" y="800" width="126" height="31"/>
+    <rect class="st22" x="560" y="791.9" width="112" height="8.1"/>
+    <path class="st15" d="M552,800h128"/>
+    <path class="st17" d="M560,712v112M672,712v112"/>
+    <text class="st10" transform="translate(40 902)"><tspan x="0" y="0">LECHUGA</tspan></text>
+    <text class="st11" transform="translate(626.79 902)"><tspan x="0" y="0">id: lechuga</tspan></text>
+    <rect class="st19" x="40" y="914" width="128" height="128"/>
+    <text class="st14" transform="translate(79.77 1056)"><tspan x="0" y="0">cayendo 1</tspan></text>
+    <circle class="st5" cx="104" cy="978" r="56"/>
+    <path class="st18" d="M98,978h12M104,972v12"/>
+    <rect class="st19" x="168" y="914" width="128" height="128"/>
+    <text class="st14" transform="translate(207.77 1056)"><tspan x="0" y="0">cayendo 2</tspan></text>
+    <circle class="st5" cx="232" cy="978" r="56"/>
+    <path class="st18" d="M226,978h12M232,972v12"/>
+    <rect class="st19" x="296" y="914" width="128" height="128"/>
+    <text class="st14" transform="translate(335.77 1056)"><tspan x="0" y="0">cayendo 3</tspan></text>
+    <circle class="st5" cx="360" cy="978" r="56"/>
+    <path class="st18" d="M354,978h12M360,972v12"/>
+    <rect class="st19" x="424" y="914" width="128" height="128"/>
+    <text class="st14" transform="translate(463.77 1056)"><tspan x="0" y="0">cayendo 4</tspan></text>
+    <circle class="st5" cx="488" cy="978" r="56"/>
+    <path class="st18" d="M482,978h12M488,972v12"/>
+    <rect class="st19" x="552" y="914" width="128" height="128"/>
+    <text class="st14" transform="translate(592.36 1056)"><tspan x="0" y="0">en la torre</tspan></text>
+    <rect class="st24" x="553" y="1010" width="126" height="31"/>
+    <rect class="st22" x="560" y="998.4" width="112" height="11.6"/>
+    <path class="st15" d="M552,1010h128"/>
+    <path class="st17" d="M560,922v112M672,922v112"/>
+    <text class="st10" transform="translate(40 1112)"><tspan x="0" y="0">JITOMATE</tspan></text>
+    <text class="st11" transform="translate(626.81 1112)"><tspan x="0" y="0">id: jitomate</tspan></text>
+    <rect class="st19" x="40" y="1124" width="128" height="128"/>
+    <text class="st14" transform="translate(79.77 1266)"><tspan x="0" y="0">cayendo 1</tspan></text>
+    <circle class="st5" cx="104" cy="1188" r="56"/>
+    <path class="st18" d="M98,1188h12M104,1182v12"/>
+    <rect class="st19" x="168" y="1124" width="128" height="128"/>
+    <text class="st14" transform="translate(207.77 1266)"><tspan x="0" y="0">cayendo 2</tspan></text>
+    <circle class="st5" cx="232" cy="1188" r="56"/>
+    <path class="st18" d="M226,1188h12M232,1182v12"/>
+    <rect class="st19" x="296" y="1124" width="128" height="128"/>
+    <text class="st14" transform="translate(335.77 1266)"><tspan x="0" y="0">cayendo 3</tspan></text>
+    <circle class="st5" cx="360" cy="1188" r="56"/>
+    <path class="st18" d="M354,1188h12M360,1182v12"/>
+    <rect class="st19" x="424" y="1124" width="128" height="128"/>
+    <text class="st14" transform="translate(463.77 1266)"><tspan x="0" y="0">cayendo 4</tspan></text>
+    <circle class="st5" cx="488" cy="1188" r="56"/>
+    <path class="st18" d="M482,1188h12M488,1182v12"/>
+    <rect class="st19" x="552" y="1124" width="128" height="128"/>
+    <text class="st14" transform="translate(592.36 1266)"><tspan x="0" y="0">en la torre</tspan></text>
+    <rect class="st24" x="553" y="1220" width="126" height="31"/>
+    <rect class="st22" x="560" y="1207.2" width="112" height="12.8"/>
+    <path class="st15" d="M552,1220h128"/>
+    <path class="st17" d="M560,1132v112M672,1132v112"/>
+    <text class="st10" transform="translate(40 1322)"><tspan x="0" y="0">CEBOLLA</tspan></text>
+    <text class="st11" transform="translate(630.47 1322)"><tspan x="0" y="0">id: cebolla</tspan></text>
+    <rect class="st19" x="40" y="1334" width="128" height="128"/>
+    <text class="st14" transform="translate(79.77 1476)"><tspan x="0" y="0">cayendo 1</tspan></text>
+    <circle class="st5" cx="104" cy="1398" r="56"/>
+    <path class="st18" d="M98,1398h12M104,1392v12"/>
+    <rect class="st19" x="168" y="1334" width="128" height="128"/>
+    <text class="st14" transform="translate(207.77 1476)"><tspan x="0" y="0">cayendo 2</tspan></text>
+    <circle class="st5" cx="232" cy="1398" r="56"/>
+    <path class="st18" d="M226,1398h12M232,1392v12"/>
+    <rect class="st19" x="296" y="1334" width="128" height="128"/>
+    <text class="st14" transform="translate(335.77 1476)"><tspan x="0" y="0">cayendo 3</tspan></text>
+    <circle class="st5" cx="360" cy="1398" r="56"/>
+    <path class="st18" d="M354,1398h12M360,1392v12"/>
+    <rect class="st19" x="424" y="1334" width="128" height="128"/>
+    <text class="st14" transform="translate(463.77 1476)"><tspan x="0" y="0">cayendo 4</tspan></text>
+    <circle class="st5" cx="488" cy="1398" r="56"/>
+    <path class="st18" d="M482,1398h12M488,1392v12"/>
+    <rect class="st19" x="552" y="1334" width="128" height="128"/>
+    <text class="st14" transform="translate(592.36 1476)"><tspan x="0" y="0">en la torre</tspan></text>
+    <rect class="st24" x="553" y="1430" width="126" height="31"/>
+    <rect class="st22" x="560" y="1420.7" width="112" height="9.3"/>
+    <path class="st15" d="M552,1430h128"/>
+    <path class="st17" d="M560,1342v112M672,1342v112"/>
+    <text class="st10" transform="translate(40 1532)"><tspan x="0" y="0">TOCINO</tspan></text>
+    <text class="st11" transform="translate(635.97 1532)"><tspan x="0" y="0">id: tocino</tspan></text>
+    <rect class="st19" x="40" y="1544" width="128" height="128"/>
+    <text class="st14" transform="translate(79.77 1686)"><tspan x="0" y="0">cayendo 1</tspan></text>
+    <circle class="st5" cx="104" cy="1608" r="56"/>
+    <path class="st18" d="M98,1608h12M104,1602v12"/>
+    <rect class="st19" x="168" y="1544" width="128" height="128"/>
+    <text class="st14" transform="translate(207.77 1686)"><tspan x="0" y="0">cayendo 2</tspan></text>
+    <circle class="st5" cx="232" cy="1608" r="56"/>
+    <path class="st18" d="M226,1608h12M232,1602v12"/>
+    <rect class="st19" x="296" y="1544" width="128" height="128"/>
+    <text class="st14" transform="translate(335.77 1686)"><tspan x="0" y="0">cayendo 3</tspan></text>
+    <circle class="st5" cx="360" cy="1608" r="56"/>
+    <path class="st18" d="M354,1608h12M360,1602v12"/>
+    <rect class="st19" x="424" y="1544" width="128" height="128"/>
+    <text class="st14" transform="translate(463.77 1686)"><tspan x="0" y="0">cayendo 4</tspan></text>
+    <circle class="st5" cx="488" cy="1608" r="56"/>
+    <path class="st18" d="M482,1608h12M488,1602v12"/>
+    <rect class="st19" x="552" y="1544" width="128" height="128"/>
+    <text class="st14" transform="translate(592.36 1686)"><tspan x="0" y="0">en la torre</tspan></text>
+    <rect class="st24" x="553" y="1640" width="126" height="31"/>
+    <rect class="st22" x="560" y="1630.7" width="112" height="9.3"/>
+    <path class="st15" d="M552,1640h128"/>
+    <path class="st17" d="M560,1552v112M672,1552v112"/>
+    <text class="st10" transform="translate(40 1742)"><tspan x="0" y="0">MOSTAZA</tspan></text>
+    <text class="st11" transform="translate(623.75 1742)"><tspan x="0" y="0">id: mostaza</tspan></text>
+    <rect class="st19" x="40" y="1754" width="128" height="128"/>
+    <text class="st14" transform="translate(79.77 1896)"><tspan x="0" y="0">cayendo 1</tspan></text>
+    <circle class="st5" cx="104" cy="1818" r="56"/>
+    <path class="st18" d="M98,1818h12M104,1812v12"/>
+    <rect class="st19" x="168" y="1754" width="128" height="128"/>
+    <text class="st14" transform="translate(207.77 1896)"><tspan x="0" y="0">cayendo 2</tspan></text>
+    <circle class="st5" cx="232" cy="1818" r="56"/>
+    <path class="st18" d="M226,1818h12M232,1812v12"/>
+    <rect class="st19" x="296" y="1754" width="128" height="128"/>
+    <text class="st14" transform="translate(335.77 1896)"><tspan x="0" y="0">cayendo 3</tspan></text>
+    <circle class="st5" cx="360" cy="1818" r="56"/>
+    <path class="st18" d="M354,1818h12M360,1812v12"/>
+    <rect class="st19" x="424" y="1754" width="128" height="128"/>
+    <text class="st14" transform="translate(463.77 1896)"><tspan x="0" y="0">cayendo 4</tspan></text>
+    <circle class="st5" cx="488" cy="1818" r="56"/>
+    <path class="st18" d="M482,1818h12M488,1812v12"/>
+    <rect class="st19" x="552" y="1754" width="128" height="128"/>
+    <text class="st14" transform="translate(592.36 1896)"><tspan x="0" y="0">en la torre</tspan></text>
+    <rect class="st24" x="553" y="1850" width="126" height="31"/>
+    <rect class="st22" x="560" y="1843" width="112" height="7"/>
+    <path class="st15" d="M552,1850h128"/>
+    <path class="st17" d="M560,1762v112M672,1762v112"/>
+    <text class="st10" transform="translate(40 1952)"><tspan x="0" y="0">CATSUP</tspan></text>
+    <text class="st11" transform="translate(632.92 1952)"><tspan x="0" y="0">id: catsup</tspan></text>
+    <rect class="st19" x="40" y="1964" width="128" height="128"/>
+    <text class="st14" transform="translate(79.77 2106)"><tspan x="0" y="0">cayendo 1</tspan></text>
+    <circle class="st5" cx="104" cy="2028" r="56"/>
+    <path class="st18" d="M98,2028h12M104,2022v12"/>
+    <rect class="st19" x="168" y="1964" width="128" height="128"/>
+    <text class="st14" transform="translate(207.77 2106)"><tspan x="0" y="0">cayendo 2</tspan></text>
+    <circle class="st5" cx="232" cy="2028" r="56"/>
+    <path class="st18" d="M226,2028h12M232,2022v12"/>
+    <rect class="st19" x="296" y="1964" width="128" height="128"/>
+    <text class="st14" transform="translate(335.77 2106)"><tspan x="0" y="0">cayendo 3</tspan></text>
+    <circle class="st5" cx="360" cy="2028" r="56"/>
+    <path class="st18" d="M354,2028h12M360,2022v12"/>
+    <rect class="st19" x="424" y="1964" width="128" height="128"/>
+    <text class="st14" transform="translate(463.77 2106)"><tspan x="0" y="0">cayendo 4</tspan></text>
+    <circle class="st5" cx="488" cy="2028" r="56"/>
+    <path class="st18" d="M482,2028h12M488,2022v12"/>
+    <rect class="st19" x="552" y="1964" width="128" height="128"/>
+    <text class="st14" transform="translate(592.36 2106)"><tspan x="0" y="0">en la torre</tspan></text>
+    <rect class="st24" x="553" y="2060" width="126" height="31"/>
+    <rect class="st22" x="560" y="2053" width="112" height="7"/>
+    <path class="st15" d="M552,2060h128"/>
+    <path class="st17" d="M560,1972v112M672,1972v112"/>
+    <text class="st10" transform="translate(40 2162)"><tspan x="0" y="0">PAN DE ABAJO</tspan></text>
+    <text class="st11" transform="translate(613.94 2162)"><tspan x="0" y="0">id: pan_abajo</tspan></text>
+    <rect class="st20" x="40" y="2174" width="128" height="128"/>
+    <text class="st14" transform="translate(81.23 2316)"><tspan x="0" y="0">no se usa</tspan></text>
+    <path class="st8" d="M60,2194l88,88M148,2194l-88,88"/>
+    <rect class="st20" x="168" y="2174" width="128" height="128"/>
+    <text class="st14" transform="translate(209.23 2316)"><tspan x="0" y="0">no se usa</tspan></text>
+    <path class="st8" d="M188,2194l88,88M276,2194l-88,88"/>
+    <rect class="st20" x="296" y="2174" width="128" height="128"/>
+    <text class="st14" transform="translate(337.23 2316)"><tspan x="0" y="0">no se usa</tspan></text>
+    <path class="st8" d="M316,2194l88,88M404,2194l-88,88"/>
+    <rect class="st20" x="424" y="2174" width="128" height="128"/>
+    <text class="st14" transform="translate(465.23 2316)"><tspan x="0" y="0">no se usa</tspan></text>
+    <path class="st8" d="M444,2194l88,88M532,2194l-88,88"/>
+    <rect class="st19" x="552" y="2174" width="128" height="128"/>
+    <text class="st14" transform="translate(592.36 2316)"><tspan x="0" y="0">en la torre</tspan></text>
+    <rect class="st24" x="553" y="2270" width="126" height="31"/>
+    <rect class="st22" x="554" y="2246.7" width="124" height="23.3"/>
+    <path class="st15" d="M552,2270h128"/>
+    <path class="st17" d="M554,2182v112M678,2182v112"/>
+    <text class="st10" transform="translate(40 2372)"><tspan x="0" y="0">CALCETÍN</tspan></text>
+    <text class="st11" transform="translate(623.13 2372)"><tspan x="0" y="0">objeto malo</tspan></text>
+    <rect class="st19" x="40" y="2384" width="128" height="128"/>
+    <text class="st14" transform="translate(79.77 2526)"><tspan x="0" y="0">cayendo 1</tspan></text>
+    <circle class="st5" cx="104" cy="2448" r="56"/>
+    <path class="st18" d="M98,2448h12M104,2442v12"/>
+    <rect class="st19" x="168" y="2384" width="128" height="128"/>
+    <text class="st14" transform="translate(207.77 2526)"><tspan x="0" y="0">cayendo 2</tspan></text>
+    <circle class="st5" cx="232" cy="2448" r="56"/>
+    <path class="st18" d="M226,2448h12M232,2442v12"/>
+    <rect class="st19" x="296" y="2384" width="128" height="128"/>
+    <text class="st14" transform="translate(335.77 2526)"><tspan x="0" y="0">cayendo 3</tspan></text>
+    <circle class="st5" cx="360" cy="2448" r="56"/>
+    <path class="st18" d="M354,2448h12M360,2442v12"/>
+    <rect class="st19" x="424" y="2384" width="128" height="128"/>
+    <text class="st14" transform="translate(463.77 2526)"><tspan x="0" y="0">cayendo 4</tspan></text>
+    <circle class="st5" cx="488" cy="2448" r="56"/>
+    <path class="st18" d="M482,2448h12M488,2442v12"/>
+    <rect class="st19" x="552" y="2384" width="128" height="128"/>
+    <text class="st14" transform="translate(589.73 2526)"><tspan x="0" y="0">al atraparlo</tspan></text>
+    <circle class="st5" cx="616" cy="2448" r="56"/>
+    <path class="st18" d="M610,2448h12M616,2442v12"/>
+    <text class="st10" transform="translate(40 2582)"><tspan x="0" y="0">CHANCLA</tspan></text>
+    <text class="st11" transform="translate(623.13 2582)"><tspan x="0" y="0">objeto malo</tspan></text>
+    <rect class="st19" x="40" y="2594" width="128" height="128"/>
+    <text class="st14" transform="translate(79.77 2736)"><tspan x="0" y="0">cayendo 1</tspan></text>
+    <circle class="st5" cx="104" cy="2658" r="56"/>
+    <path class="st18" d="M98,2658h12M104,2652v12"/>
+    <rect class="st19" x="168" y="2594" width="128" height="128"/>
+    <text class="st14" transform="translate(207.77 2736)"><tspan x="0" y="0">cayendo 2</tspan></text>
+    <circle class="st5" cx="232" cy="2658" r="56"/>
+    <path class="st18" d="M226,2658h12M232,2652v12"/>
+    <rect class="st19" x="296" y="2594" width="128" height="128"/>
+    <text class="st14" transform="translate(335.77 2736)"><tspan x="0" y="0">cayendo 3</tspan></text>
+    <circle class="st5" cx="360" cy="2658" r="56"/>
+    <path class="st18" d="M354,2658h12M360,2652v12"/>
+    <rect class="st19" x="424" y="2594" width="128" height="128"/>
+    <text class="st14" transform="translate(463.77 2736)"><tspan x="0" y="0">cayendo 4</tspan></text>
+    <circle class="st5" cx="488" cy="2658" r="56"/>
+    <path class="st18" d="M482,2658h12M488,2652v12"/>
+    <rect class="st19" x="552" y="2594" width="128" height="128"/>
+    <text class="st14" transform="translate(589.73 2736)"><tspan x="0" y="0">al atraparlo</tspan></text>
+    <circle class="st5" cx="616" cy="2658" r="56"/>
+    <path class="st18" d="M610,2658h12M616,2652v12"/>
+    <text class="st10" transform="translate(40 2792)"><tspan x="0" y="0">LATA</tspan></text>
+    <text class="st11" transform="translate(623.13 2792)"><tspan x="0" y="0">objeto malo</tspan></text>
+    <rect class="st19" x="40" y="2804" width="128" height="128"/>
+    <text class="st14" transform="translate(79.77 2946)"><tspan x="0" y="0">cayendo 1</tspan></text>
+    <circle class="st5" cx="104" cy="2868" r="56"/>
+    <path class="st18" d="M98,2868h12M104,2862v12"/>
+    <rect class="st19" x="168" y="2804" width="128" height="128"/>
+    <text class="st14" transform="translate(207.77 2946)"><tspan x="0" y="0">cayendo 2</tspan></text>
+    <circle class="st5" cx="232" cy="2868" r="56"/>
+    <path class="st18" d="M226,2868h12M232,2862v12"/>
+    <rect class="st19" x="296" y="2804" width="128" height="128"/>
+    <text class="st14" transform="translate(335.77 2946)"><tspan x="0" y="0">cayendo 3</tspan></text>
+    <circle class="st5" cx="360" cy="2868" r="56"/>
+    <path class="st18" d="M354,2868h12M360,2862v12"/>
+    <rect class="st19" x="424" y="2804" width="128" height="128"/>
+    <text class="st14" transform="translate(463.77 2946)"><tspan x="0" y="0">cayendo 4</tspan></text>
+    <circle class="st5" cx="488" cy="2868" r="56"/>
+    <path class="st18" d="M482,2868h12M488,2862v12"/>
+    <rect class="st19" x="552" y="2804" width="128" height="128"/>
+    <text class="st14" transform="translate(589.73 2946)"><tspan x="0" y="0">al atraparlo</tspan></text>
+    <circle class="st5" cx="616" cy="2868" r="56"/>
+    <path class="st18" d="M610,2868h12M616,2862v12"/>
+    <text class="st10" transform="translate(40 3002)"><tspan x="0" y="0">ESPINAS DE PESCADO</tspan></text>
+    <text class="st11" transform="translate(623.13 3002)"><tspan x="0" y="0">objeto malo</tspan></text>
+    <rect class="st19" x="40" y="3014" width="128" height="128"/>
+    <text class="st14" transform="translate(79.77 3156)"><tspan x="0" y="0">cayendo 1</tspan></text>
+    <circle class="st5" cx="104" cy="3078" r="56"/>
+    <path class="st18" d="M98,3078h12M104,3072v12"/>
+    <rect class="st19" x="168" y="3014" width="128" height="128"/>
+    <text class="st14" transform="translate(207.77 3156)"><tspan x="0" y="0">cayendo 2</tspan></text>
+    <circle class="st5" cx="232" cy="3078" r="56"/>
+    <path class="st18" d="M226,3078h12M232,3072v12"/>
+    <rect class="st19" x="296" y="3014" width="128" height="128"/>
+    <text class="st14" transform="translate(335.77 3156)"><tspan x="0" y="0">cayendo 3</tspan></text>
+    <circle class="st5" cx="360" cy="3078" r="56"/>
+    <path class="st18" d="M354,3078h12M360,3072v12"/>
+    <rect class="st19" x="424" y="3014" width="128" height="128"/>
+    <text class="st14" transform="translate(463.77 3156)"><tspan x="0" y="0">cayendo 4</tspan></text>
+    <circle class="st5" cx="488" cy="3078" r="56"/>
+    <path class="st18" d="M482,3078h12M488,3072v12"/>
+    <rect class="st19" x="552" y="3014" width="128" height="128"/>
+    <text class="st14" transform="translate(589.73 3156)"><tspan x="0" y="0">al atraparlo</tspan></text>
+    <circle class="st5" cx="616" cy="3078" r="56"/>
+    <path class="st18" d="M610,3078h12M616,3072v12"/>
+  </g>
   <g id="DIBUJOS">
     <g id="queso-1">
-      <path class="st0" d="M81.98,715.76c-2.01-.61-2.72-.37-3.44,1.04-18.45,36.07-24.49,71.85-24.49,73.97s.02,3.84,1.72,5.15c6.94,5.34,66.49,23.44,70.2,24.99,2.81,1.18,3.72-.52,4.64-3.4,11.53-36.23,11.2-39.41,24.99-77.99.6-1.68.13-2.49-.92-3.4-3.58-3.13-72.71-20.36-72.71-20.36h0Z"/>
+      <path class="st2" d="M81.98,715.76c-2.01-.61-2.72-.37-3.44,1.04-18.45,36.07-24.49,71.85-24.49,73.97s.02,3.84,1.72,5.15c6.94,5.34,66.49,23.44,70.2,24.99,2.81,1.18,3.72-.52,4.64-3.4,11.53-36.23,11.2-39.41,24.99-77.99.6-1.68.13-2.49-.92-3.4-3.58-3.13-72.71-20.36-72.71-20.36h0Z"/>
     </g>
     <g id="queso-2">
-      <path class="st0" d="M172.46,774.11c-1.53,1.92,1.47,3.17,1.47,3.17,45.17,21,64.71,32.72,66.66,34.18s4.15-1.47,4.15-1.47c20.27-19.29,42-47.86,43.22-50.06s1.16-2.09.67-3.56-64.89-27.7-67.33-27.45-29.21,20.45-48.83,45.17v.02Z"/>
+      <path class="st2" d="M172.46,774.11c-1.53,1.92,1.47,3.17,1.47,3.17,45.17,21,64.71,32.72,66.66,34.18s4.15-1.47,4.15-1.47c20.27-19.29,42-47.86,43.22-50.06s1.16-2.09.67-3.56-64.89-27.7-67.33-27.45-29.21,20.45-48.83,45.17v.02Z"/>
     </g>
     <g id="queso-3">
-      <path class="st1" d="M306.01,752.39c-3.39,1.07,0,5.1,0,5.1,14.55,7.37,39.29,23.53,41.19,24.18,4.91,1.7,26.83,4.35,66.51,7.18,1.92.14,2.08-1.32,1.51-3.59s-47.61-25.7-51.2-26.83-54.41-7.18-58-6.05h-.01Z"/>
+      <path class="st0" d="M306.01,752.39c-3.39,1.07,0,5.1,0,5.1,14.55,7.37,39.29,23.53,41.19,24.18,4.91,1.7,26.83,4.35,66.51,7.18,1.92.14,2.08-1.32,1.51-3.59s-47.61-25.7-51.2-26.83-54.41-7.18-58-6.05h-.01Z"/>
     </g>
     <g id="queso-4">
-      <path class="st0" d="M447,721.86c-1.13.56-2.25,3.1-2.25,3.1,4.5,11.26,1.07,60.54,2.47,63.91s64.73,24.48,70.93,26.07,3.38-1.79,4.5-2.63,4.56-61.32,3.38-67.22c-.28-1.41-3.66-2.53-3.66-2.53-34.06-18.58-75.37-20.69-75.37-20.69h0Z"/>
+      <path class="st2" d="M447,721.86c-1.13.56-2.25,3.1-2.25,3.1,4.5,11.26,1.07,60.54,2.47,63.91s64.73,24.48,70.93,26.07,3.38-1.79,4.5-2.63,4.56-61.32,3.38-67.22c-.28-1.41-3.66-2.53-3.66-2.53-34.06-18.58-75.37-20.69-75.37-20.69h0Z"/>
+    </g>
+    <g id="queso-torre">
+      <path class="st2" d="M562.72,791.9h106.55v8.1h-12.84c-.87,1.99-5.26,4.98-6.93,2.25-3.79,5.46-6.53-2.25-6.53-2.25h-29.72c-1.7,4.37-4.13,10.75-9.53,0h-18.87c-1.63,2.97-2.31,2.81-5.19,2.88-2.38.06-4.41-3.02-4.41-3.02l-12.53.13v-8.1Z"/>
+    </g>
+    <g id="lechuga-1">
+      <g>
+        <path class="st7" d="M98.97,982.2c.82-4.26-1.47-.83,1.05-5.97s1.74-8.71,3.98-5.14,3.34,10.29,3.75,2.61,6.09,3.06.41-7.69c-2.61-4.94-6.67-1.15-3.53-10.98,2.51-7.87,7.07-6.45,9.01-3.29s-4.24-5.9,2.08,4.39,4.8,7.96,6.31,10.29,3.43,10.57,4.8,2.33.41-4.53,1.37-8.24-5.22-8.51,1.37-5.63,9.47-.41,7.69,5.22-6.22,4-.84,7.28,6.2,2.67,6.2,4.56-1.65,6.64-1.92,11.06-3.02-.39-1.37,10.04,6.59,9.47,1.65,10.43-1.37,3.29-14,5.08-7.69,4.53-15.1,1.51-9.75,1.24-9.33-5.22.27-11.26-.14-12.77-3.6-9.08-3.6-9.08l.17-.8Z"/>
+        <g>
+          <path class="st6" d="M57.1,946.61c-5.14,26.07-8.99,40.18-2.31,54.6,6.68,14.42,35.44,24.84,47.51,24.84s47.69-11.72,51.36-21.16,4.62-34.35,0-48.46-9.5-7.05-8.99-4.91,4.37,8.28,1.8,9.51-3.34,4.6-6.93,2.45-3.34,4.6-2.82,8.59,2.57,11.93-1.28,5.97,1.8-12.41-5.65-7.5-4.11,6.75-6.16,9.2-3.6,6.75-4.11-.31c-.51-7.05,5.44-9.51-1.13-9.51s-7.6-3.99-7.09,3.37,4.24,8.56,1.28,10.12-3.6,4.6-4.37,4.29.29,4.2-2.05-2.74c-2.34-6.94,4.3-8.92-2.34-8.61-6.64.31-9.47-2.76-8.7,4.6s1.03,8.59,0,9.2.26,4.73-3.08,1.75-5.91-1.75-5.91-5.58,2.82-4.14,4.11-9.97,3.6-6.13-.51-8.59-2.82-3.07-5.91-2.76-2.02-8.06-4.59,1.45-2.34,8.98-2.34,10.2-2.05,1.37-2.05,1.37c0,0-4.37,3.54-1.28-3.51s3.21-12.99.61-15.41c-1.42-1.32-.36-2.69-2.67-1.77s1.28-1.53-2.31.92-4.62,11.96-3.08,3.99,1.28-4.91,3.6-11.66,6.16-4.6,2.31-6.75-.66-5.46-5.14-3.07-3.34,0-4.62,4.29,1.54,10.74-1.28,4.29l-2.82-6.44s-.26-5.52-1.28-1.53.26,5.21.26,5.21Z"/>
+          <path class="st3" d="M76.61,1018.28c6.81,2.79,10.9-.12,10.7-1.86s-3.89-3.95.78-2.56,4.09.35,5.25,1.98,2.14,6.16,3.41,1.74-.39-.23.68-5.58.88-5.7,1.85-5.11-1.36,3.49,2.04.81,1.95,4.47,5.84-1.02c3.89-5.49,5.45-.84,3.89-6.07s-3.31-2.32-2.14-6.39,3.11-2.79,3.8-4.07,1.07.7.88-2.91-.09-3.99.05-5.6"/>
+        </g>
+      </g>
+    </g>
+    <g id="lechuga-2">
+      <g>
+        <path class="st7" d="M226.97,980.85c.82-4.26-1.47-.83,1.05-5.97s1.74-8.71,3.98-5.14,3.33,10.25,3.75,2.69c.12-2.27.82-3.46,2.94-2.7-2.83-3.55-6.43-13.51-1.27-16.82,7.12-4.57,6.82,5.11,8.66,5.83,9.78,3.83.63,3.01,6.59-1.59,3.58-2.76,2.14-12.64,9.8-3.77,2.06,2.39,3.03,11.29,3.73,14.14.32,1.29,4.07.71,4.46,3.08.53,3.27-1.74,7.7-1.95,11.06-.27,4.41-3.02-.39-1.37,10.04s6.59,9.47,1.65,10.43-1.37,3.29-14,5.08-7.69,4.53-15.1,1.51-9.75,1.24-9.33-5.22.27-11.26-.14-12.77-3.6-9.08-3.6-9.08l.17-.8Z"/>
+        <g>
+          <path class="st6" d="M185.06,945.26c-7.86,14.47-7.73,42.85-2.27,54.6,6.69,14.41,35.44,24.83,47.5,24.83s47.69-11.72,51.36-21.16,4.62-34.35,0-48.46c-7.03-21.45-9.23,3.37-11.88,7.77-.02.04-.69.02-.66-.04-3.58-5.1-2.18-1.81-6.98-3.4,1.26,2.46.7,6.49,1.83,8.75-.63.49-2.14-.34-2.88.04,1.52,8.31-5.55,11.27-12.72,8.69.61-1.69-.03-4.78,1.14-7.12-.71-1.19-1.76-1.19-3.16-1.19-6.55-.01-7.57-3.98-7.06,3.37.51,7.36,4.24,8.56,1.28,10.12s-3.6,4.6-4.37,4.29.29,4.2-2.05-2.74c-2.34-6.94,4.3-8.92-2.34-8.61-3.29.15-16.74,6.53-12.18,10.86-5.73-5.45-.6-8.91-.9-15.34s-.49-17.25-8.53-11.57c-2.33,1.65-1.49,15.54-5.04,17.71-12.81,7.83-1.86-13.31-.53-16.97-.56,1.53-4.3,3.01-5.64,3.54-3.59-10.7,11.11-10.88,8.38-18.71-3.52-10.1-13.4-2.27-17.35,3.08-.14-2.35.47-5.05.1-7.43-2.49.86-3.75,2.72-5.03,5.09Z"/>
+          <path class="st3" d="M204.61,1016.93c6.81,2.79,10.9-.12,10.7-1.86s-3.89-3.95.78-2.56,4.1.38,5.2,1.9c.8,1.11,1.26,2.45,2.06,3.58,1.89-4.39,3.31-12.1,2.78-17.46,1.41.88,5.61,1.18,7.14,2.15.16-.16.31-.31.47-.47.07-2.33,1.15-4.39,1.28-5.35-1.88-6.18,2.09-8.58,8.18-7.67.94-3.05.5-6.55-1.23-9.45"/>
+        </g>
+      </g>
+    </g>
+    <g id="lechuga-torre">
+      <path class="st6" d="M567.45,999.86h97.06c3.47,2.52,4.79.84,5.14,1.68s.5,2.16-.58,3.24c1.29,1.99.85,1.92-.12,3s-4.09-1.77-3.97,0-5.37,3.21-6.31,1.77c-1.39,2.04-4.68,2.83-7.24,0-.47,2.31-7.23-2.36-10.85.29s-8.22,2.55-11.34-.29c-1.05,3.72-15.5,2.47-18.61.29-3.04,2.76-12.32-2.46-14.54.73s-7.27,1.76-10.65-1.02c-1.4,4.44-10.22,2.87-12.61,0-2.57,3.82-5.31,2.31-6.54,0-2.33,1.9-5.26-2.33-3.97-3.19s.79-2,1.88-2.62c-1.88-.64-.94-1.24,1.16-2.56l2.1-1.32Z"/>
+    </g>
+    <g id="pan_abajo-torre">
+      <path class="st1" d="M562.72,2248.68h106.55v13.56c0,3.53-2.87,6.4-6.4,6.4h-93.75c-3.53,0-6.4-2.87-6.4-6.4v-13.56h0Z"/>
     </g>
   </g>
-  <path class="st0" d="M562.72,791.9h106.55v8.1l-13.56-.23c-.87,1.99-4.54,5.21-6.21,2.48-3.79,5.46-6.53-2.25-6.53-2.25h-29.72c-1.7,4.37-4.13,10.75-9.53,0h-18.87c-1.63,2.97-2.31,2.81-5.19,2.88-2.38.06-4.41-3.02-4.41-3.02l-12.53.13v-8.1Z"/>
-  <path class="st2" d="M562.72,2248.87h106.55v11.96c0,3.53-2.87,6.4-6.4,6.4h-93.75c-3.53,0-6.4-2.87-6.4-6.4v-11.96h0Z"/>
 </svg>

@@ -56,9 +56,9 @@ async def main():
                f'<defs>{res["estilo"]}</defs>{"".join(f["els"])}</svg>')
         svg = re.sub(r'\s+xmlns:c2pa="[^"]*"', '', svg)
         dest.write_text(svg)
-        manifiesto[JUEGO.get(k, k)] = {'src': f'sprites/{k}.svg',
-                                       'caida': all(c in f['celdas'] for c in range(4)),
-                                       'torre': 4 in f['celdas']}
+        n = 0
+        while n < 4 and n in f['celdas']: n += 1   # cuadros de caída seguidos desde el 1
+        manifiesto[JUEGO.get(k, k)] = {'src': f'sprites/{k}.svg', 'caida': n, 'torre': 4 in f['celdas']}
     print('const SPRITES = ' + json.dumps(manifiesto, ensure_ascii=False).replace('}, ', '},\n  ').replace('{"', '{\n  "', 1) + ';')
 
 asyncio.run(main())
