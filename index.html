@@ -240,6 +240,19 @@ background:#150b19 url(disco.png) center/100% 100% no-repeat;background:#150b19 
 @media (prefers-reduced-motion:reduce){.sl{transition:none}}
 @media (min-width:761px) and (max-width:960px){.deck{display:none}.showcase{left:50%;transform:translate(-50%,-50%);width:max(320px,min(92vw,900px,calc((100vh - 380px)*2.35)))}.showcase .player{position:static;transform:none;width:100%;max-width:none;margin:0;order:-1}.showcase .player #thumb,.showcase .player .ph{width:88px;height:88px}.showcase .player{padding:14px 20px}.showcase .vpop{bottom:auto;top:100%;padding-bottom:0;padding-top:8px}body.menu-open nav .mm{display:grid;place-items:center;position:absolute;top:10px;right:12px;width:38px;height:38px;padding:0;border:2px solid var(--brown);border-radius:50%;background:rgba(10,10,10,.6);color:rgba(255,255,255,.8)}body.menu-open nav .mm.on{color:#fff;background:var(--red);border-color:var(--red)}}
 @media (prefers-reduced-motion:reduce){.vinyl{animation:none}.deck,.panel{transition:none}}
+/* Invitación al juego: en celular, tocar al chef abre una ventana para ir a /juega */
+@media (max-width:760px){.rapper svg *{pointer-events:visiblePainted;cursor:pointer}}
+.jg{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.72)}
+.jg.on{display:flex}
+.jg-c{width:100%;max-width:340px;background:var(--white);color:#111;border:4px solid #000;border-radius:18px;box-shadow:7px 7px 0 var(--red);padding:22px 20px 18px;text-align:center;animation:jgIn .22s ease-out}
+.jg-c h2{font-size:2rem;line-height:1.05;color:var(--red);text-shadow:2px 2px 0 #000;margin-bottom:8px}
+.jg-c p{margin:0 0 16px;font-size:1rem;line-height:1.4}
+.jg-b{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.jg-b a,.jg-b button{font:400 1.2rem Anton,Impact,sans-serif;letter-spacing:.04em;text-decoration:none;cursor:pointer;border:3px solid #000;border-radius:999px;padding:9px 22px;box-shadow:3px 3px 0 #000}
+.jg-b a{background:var(--red);color:#fff}
+.jg-b button{background:#fff;color:#111}
+@keyframes jgIn{from{transform:scale(.88);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.jg-c{animation:none}}
 </style>
 </head>
 <body>
@@ -276,6 +289,7 @@ background:#150b19 url(disco.png) center/100% 100% no-repeat;background:#150b19 
  <section class="panel" id="contacto" aria-label="Contacto"><h2>Contacto</h2><p class="sub">Ven a comer, pide para llevar o escríbenos.</p><p><span>Dirección</span>Calle Ejemplo 123, Zapopan, Jalisco</p><p><span>Teléfono</span><a href="tel:+523300000000">33 0000 0000</a></p><p><span>Horario</span>Martes a domingo, 1:00 p. m. a 11:00 p. m.</p><p><span>Instagram</span>@beatandbun</p></section>
 </main>
 
+<div class="jg" id="jg" role="dialog" aria-modal="true" aria-labelledby="jgT" hidden><div class="jg-c"><h2 id="jgT">¿Jugamos?</h2><p>Arma la hamburguesa más alta del barrio con <b>La Torre del Bajón</b>.</p><div class="jg-b"><a href="juega/" id="jgOk">¡A jugar!</a><button type="button" id="jgNo">Ahora no</button></div></div></div>
 <script defer src="chef.js"></script>
 <script>
  window.__chefSync=function(id){var c=window.__chef;if(!c)return;c.menu(id==='menu');c.contacto(id==='contacto');c.promo(id==='promos'?'cupones':false);c.paquetes(id==='paquetes')};
@@ -530,6 +544,18 @@ background:#150b19 url(disco.png) center/100% 100% no-repeat;background:#150b19 
  (function(){var h='';try{h=decodeURIComponent(location.hash.replace('#',''))||new URLSearchParams(location.search).get('s')||''}catch(e){}
   h=h.toLowerCase();var m={menu:'menu','menú':'menu',promos:'promos',promo:'promos',promociones:'promos',paquetes:'paquetes',paquete:'paquetes',contacto:'contacto'};
   if(m[h])setTimeout(function(){show(m[h])},450)})();
+})();
+
+/* Invitación al juego (solo celular): tocar al chef pregunta si quieres jugar */
+(function(){var jg=document.getElementById('jg'),rp=document.getElementById('rapper'),ok=document.getElementById('jgOk'),no=document.getElementById('jgNo'),mq=window.matchMedia('(max-width:760px)');
+ if(!jg||!rp)return;
+ function abre(){jg.hidden=false;jg.classList.add('on');ok.focus()}
+ function cierra(){jg.classList.remove('on');jg.hidden=true}
+ rp.addEventListener('click',function(e){if(mq.matches&&e.target!==rp)abre()});
+ no.addEventListener('click',cierra);
+ jg.addEventListener('click',function(e){if(e.target===jg)cierra()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&jg.classList.contains('on'))cierra()});
+ mq.addEventListener&&mq.addEventListener('change',function(){if(!mq.matches)cierra()});
 })();
 </script>
 </body>
