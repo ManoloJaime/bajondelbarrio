@@ -16,6 +16,8 @@ JUEGO = {'pan_arriba': 'panArriba', 'pan_abajo': 'panAbajo'}   # nombres distint
 
 JS = """() => {
   const svg = document.querySelector('svg'), out = [];
+  // los números o textos de apoyo dentro de DIBUJOS no van al juego
+  svg.querySelectorAll('#DIBUJOS text').forEach(t => t.remove());
   const tomar = el => {
     if (el.id === 'GUIAS' || ['defs','style','title','metadata'].includes(el.tagName)) return;
     if (el.id === 'DIBUJOS' || (el.tagName === 'g' && !el.id.includes('-') && el.children.length && el.id !== '')) {

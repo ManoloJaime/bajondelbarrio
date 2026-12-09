@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="256" viewBox="40 494 640 128"><defs><style xmlns="http://www.w3.org/2000/svg">
+      .st0 {
+        fill: #f4a60c;
+      }
+
+      .st0, .st1, .st2, .st3, .st4, .st5 {
+        stroke-linejoin: round;
+      }
+
+      .st0, .st6, .st7, .st3, .st4 {
+        stroke-width: 4px;
+      }
+
+      .st0, .st4 {
+        stroke: #ce7b0d;
+      }
+
+      .st1 {
+        fill: #a5422f;
+        stroke: #702e09;
+      }
+
+      .st1, .st8, .st9, .st2, .st10, .st5 {
+        stroke-width: 3px;
+      }
+
+      .st11, .st12, .st13 {
+        fill: none;
+      }
+
+      .st11, .st9, .st6, .st7, .st14, .st15, .st10 {
+        stroke-miterlimit: 10;
+      }
+
+      .st11, .st9, .st10 {
+        stroke: #79964b;
+      }
+
+      .st11, .st16 {
+        stroke-width: 2px;
+      }
+
+      .st8 {
+        stroke: #e3e3e3;
+      }
+
+      .st17 {
+        fill: #111;
+        font-size: 16px;
+      }
+
+      .st17, .st18, .st19, .st20, .st21 {
+        isolation: isolate;
+      }
+
+      .st17, .st20 {
+        font-family: Arial-BoldMT, Arial;
+        font-weight: 700;
+      }
+
+      .st22 {
+        stroke: #d71f27;
+        stroke-width: 1.5px;
+      }
+
+      .st9 {
+        fill: #98c44d;
+      }
+
+      .st23 {
+        fill: #f2f2f2;
+      }
+
+      .st18 {
+        fill: #888;
+        font-size: 11px;
+      }
+
+      .st18, .st19, .st21 {
+        font-family: ArialMT, Arial;
+      }
+
+      .st2 {
+        fill: #eadf7d;
+        stroke: #c9b01b;
+      }
+
+      .st13, .st24 {
+        stroke-dasharray: 4 4;
+      }
+
+      .st13, .st24, .st25 {
+        stroke: #9ecbff;
+      }
+
+      .st19 {
+        fill: #333;
+        font-size: 12.5px;
+      }
+
+      .st26 {
+        font-size: 11.75px;
+      }
+
+      .st26, .st14, .st15, .st27 {
+        font-family: MyriadPro-Regular, 'Myriad Pro';
+      }
+
+      .st28 {
+        fill: #fff;
+      }
+
+      .st28, .st29 {
+        stroke: #bbb;
+      }
+
+      .st6, .st5 {
+        fill: #d84c4c;
+        stroke: #a02e28;
+      }
+
+      .st7, .st14, .st15 {
+        fill: #ebc3f4;
+        stroke: #ac72c1;
+      }
+
+      .st29 {
+        fill: #e2e2e2;
+      }
+
+      .st30 {
+        display: none;
+      }
+
+      .st14 {
+        font-size: 13.34px;
+      }
+
+      .st15 {
+        font-size: 14.17px;
+      }
+
+      .st3 {
+        fill: #ce7c45;
+        stroke: #68330b;
+      }
+
+      .st31 {
+        fill: #fff3b0;
+      }
+
+      .st20 {
+        fill: #d71f27;
+        font-size: 22px;
+      }
+
+      .st32 {
+        fill: #fafafa;
+      }
+
+      .st16 {
+        stroke: #c8c8c8;
+      }
+
+      .st4 {
+        fill: #fec217;
+      }
+
+      .st27 {
+        font-size: 26.71px;
+      }
+
+      .st33 {
+        fill: url(#rayas);
+      }
+
+      .st10 {
+        fill: #86ad3a;
+      }
+
+      .st21 {
+        fill: #777;
+        font-size: 10.5px;
+      }
+    </style></defs><g xmlns="http://www.w3.org/2000/svg" id="carne-1">
+      <g>
+        <g>
+          <ellipse class="st6" cx="105.8" cy="556.8" rx="45.73" ry="39.87" transform="translate(-264.22 127.5) rotate(-30)"/>
+          <ellipse class="st6" cx="102.69" cy="551.42" rx="45.73" ry="39.87" transform="translate(-261.95 125.22) rotate(-30)"/>
+        </g>
+        
+      </g>
+    </g><g xmlns="http://www.w3.org/2000/svg" id="carne-2">
+      <g>
+        <g>
+          <path class="st6" d="M272.13,545.44c11.01,9.51,2.2,22.33-19.67,28.63-21.87,6.3-48.53,3.7-59.53-5.82-11.01-9.51-2.2-22.33,19.67-28.63,21.87-6.3,48.53-3.7,59.53,5.82Z"/>
+          <path class="st6" d="M271.08,538.69c11.01,8.21,2.2,19.27-19.67,24.7-21.87,5.44-48.53,3.19-59.53-5.02-11.01-8.21-2.2-19.27,19.67-24.7,21.87-5.44,48.53-3.19,59.53,5.02Z"/>
+        </g>
+        
+      </g>
+    </g><g xmlns="http://www.w3.org/2000/svg" id="carne-3">
+      <g>
+        <g>
+          <path class="st6" d="M399.34,558.02c11.01-5.23,2.2-12.27-19.67-15.73-21.87-3.46-48.53-2.03-59.53,3.2-11.01,5.23-2.2,12.27,19.67,15.73,21.87,3.46,48.53,2.03,59.53-3.2Z"/>
+          <path class="st6" d="M399.87,565.87c11.01-5.17,2.2-12.15-19.67-15.57-21.87-3.43-48.53-2.01-59.53,3.16-11.01,5.17-2.2,12.15,19.67,15.57,21.87,3.43,48.53,2.01,59.53-3.16Z"/>
+        </g>
+        
+      </g>
+    </g><g xmlns="http://www.w3.org/2000/svg" id="carne-4">
+      <g>
+        <g>
+          <path class="st6" d="M449.05,575.8c-11.01-14.94-2.2-35.07,19.67-44.97,21.87-9.89,48.53-5.8,59.53,9.14,11.01,14.94,2.2,35.07-19.67,44.97-21.87,9.89-48.53,5.8-59.53-9.14Z"/>
+          <path class="st6" d="M447.75,568.24c-11.01-14.94-2.2-35.07,19.67-44.97,21.87-9.89,48.53-5.8,59.53,9.14,11.01,14.94,2.2,35.07-19.67,44.97-21.87,9.89-48.53,5.8-59.53-9.14Z"/>
+        </g>
+        
+      </g>
+    </g><g xmlns="http://www.w3.org/2000/svg" id="carne-torre">
+      <rect class="st6" x="562.72" y="573.61" width="106.55" height="15.47" rx="6.52" ry="6.52"/>
+    </g></svg>
