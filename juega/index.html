@@ -357,7 +357,7 @@ function paso(){
       // sube y sale por arriba; fuera de cámara espera un instante y reaparece cayendo vertical
       if (it.esp){ if (--it.esp === 0){ it.subiendo = false; it.x = plateW*.6 + Math.random()*(W - plateW*1.2); it.y = -it.h*2; it.vx = 0; it.g = 0; it.vy = (2.7 + E.nivel*.3)*S; } continue; }
       it.vy += it.g; it.y += it.vy;
-      if (it.y + it.h < 0){ it.esp = 22; it.y = -300; it.vy = 0; }
+      if (it.y + it.h < 0){ it.esp = 45; it.y = -300; it.vy = 0; }
       continue;
     }
     if (it.g) it.vy += it.g;
