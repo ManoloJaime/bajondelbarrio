@@ -159,6 +159,11 @@ function ajustar(){
   hacerFondo();
 }
 
+// Fondo pintado (Photoshop). Si no carga, se dibujan los ladrillos de siempre.
+const FONDO = {img:new Image(), listo:false};
+FONDO.img.onload = () => { FONDO.listo = true; if (W) hacerFondo(); };
+FONDO.img.src = 'sprites/fondo.webp';
+
 function hacerFondo(){
   fondo = document.createElement('canvas');
   fondo.width = cv.width; fondo.height = cv.height;
@@ -167,6 +172,14 @@ function hacerFondo(){
   const gr = g.createLinearGradient(0,0,0,H);
   gr.addColorStop(0,'#2a1513'); gr.addColorStop(1,'#120a09');
   g.fillStyle = gr; g.fillRect(0,0,W,H);
+  if (FONDO.listo){
+    // fondo pintado: cubre toda la escena, pegado abajo y centrado (ver plantilla de fondo)
+    const iw = FONDO.img.naturalWidth, ih = FONDO.img.naturalHeight;
+    const k = Math.max(W/iw, H/ih), dw = iw*k, dh = ih*k;
+    g.drawImage(FONDO.img, (W - dw)/2, H - dh, dw, dh);
+    g.fillStyle = 'rgba(0,0,0,.22)';   // lo oscurece un poco para que resalte la comida
+    g.fillRect(0, 0, W, H);
+  } else {
   // ladrillos
   const bw = 64*S, bh = 28*S;
   for (let y=0, f=0; y<H; y+=bh, f++){
@@ -185,6 +198,7 @@ function hacerFondo(){
   g.fillStyle = 'rgba(215,31,39,.17)'; g.fillText('BAJÓN',0,0);
   g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.08)'; g.strokeText('BAJÓN',0,0);
   g.restore();
+  }
   // repisa del tostador
   g.fillStyle = '#5a3418'; g.strokeStyle = '#000'; g.lineWidth = 2;
   g.fillRect(tostX-62*S, tostBase, 124*S, 9*S); g.strokeRect(tostX-62*S, tostBase, 124*S, 9*S);
