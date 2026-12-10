@@ -39,7 +39,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--white);outline-offs
 .stage{position:relative;height:100%}
 .deck{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);width:min(calc(60*var(--vh)),86vw,420px);transition:left .7s cubic-bezier(.7,0,.2,1),top .7s cubic-bezier(.7,0,.2,1),width .7s}
 .vinyl{position:relative;aspect-ratio:1;border-radius:50%;cursor:pointer;border:0;padding:0;display:block;width:100%;
-background:#150b19 url(disco.png) center/100% 100% no-repeat;background:#150b19 -webkit-image-set(url(disco.webp) 1x,url(disco-2x.webp) 2x) center/100% 100% no-repeat;background:#150b19 image-set(url(disco.webp) 1x,url(disco-2x.webp) 2x) center/100% 100% no-repeat;will-change:transform;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 90px rgba(124,6,20,.6);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;container-type:inline-size}
+background:#150b19 url(disco.webp) center/100% 100% no-repeat;background:#150b19 -webkit-image-set(url(disco.webp) 1x,url(disco-2x.webp) 2x) center/100% 100% no-repeat;background:#150b19 image-set(url(disco.webp) 1x,url(disco-2x.webp) 2x) center/100% 100% no-repeat;will-change:transform;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 90px rgba(124,6,20,.6);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;container-type:inline-size}
 .vinyl.grabbing{cursor:grabbing}
 .label{position:absolute;inset:33.3%;border-radius:50%;display:none;align-items:flex-end;justify-content:center;padding-bottom:3.2%;text-align:center;font-family:Anton,Impact,sans-serif;font-size:clamp(.6rem,2.2vw,1rem);font-size:3.6cqw;line-height:1.1;color:var(--white)}
 @keyframes spin{to{transform:rotate(360deg)}}
