@@ -69,14 +69,17 @@
     '<div class="pd-r"><button type="button" id="pdVac">Vaciar pedido</button><button type="button" id="pdCer">Seguir pidiendo</button></div></div>';
   document.body.appendChild(ov);
 
+  function saludo() {
+    var h = new Date().getHours();
+    return h >= 5 && h < 12 ? 'Buenos días' : h >= 12 && h < 19 ? 'Buenas tardes' : 'Buenas noches';
+  }
   function mensaje() {
-    var t = totales(), L = ['Hola, quiero hacer un pedido en Bajón del Barrio:', ''];
+    var t = totales(), nombre = $('pdN').value.trim(), modo = $('pdM').value, dir = $('pdD').value.trim(), notas = $('pdNo').value.trim();
+    var L = [saludo() + ', Bajón del Barrio. ' + (nombre ? 'Mi nombre es ' + nombre + ' y me' : 'Me') + ' gustaría ordenar:', ''];
     Object.keys(cart).forEach(function (k) { var c = cart[k]; L.push(c.q + ' x ' + k + ' - ' + dinero(c.q * c.p)); });
     L.push('', 'Total: ' + dinero(t.t));
-    if ($('pdN').value.trim()) L.push('Nombre: ' + $('pdN').value.trim());
-    L.push('Modalidad: ' + $('pdM').value);
-    if ($('pdM').value === 'A domicilio' && $('pdD').value.trim()) L.push('Dirección: ' + $('pdD').value.trim());
-    if ($('pdNo').value.trim()) L.push('Notas: ' + $('pdNo').value.trim());
+    L.push(modo === 'A domicilio' ? 'Pedido a domicilio a la dirección: ' + (dir || '(falta dirección)') : modo === 'Comer aquí' ? 'Pedido para comer aquí' : 'Pedido para llevar');
+    if (notas) L.push('Notas: ' + notas);
     return L.join('\n');
   }
   function enlace() {
