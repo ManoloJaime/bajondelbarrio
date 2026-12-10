@@ -1,4 +1,4 @@
-/* Estadísticas anónimas del sitio → hoja de Google (ver stats.gs).
+/* Estadísticas anónimas del sitio → hoja de Google (el script vive en la hoja de Google).
    Sin cookies, sin IP, sin datos personales: cada visitante es un código al azar guardado en su navegador.
    Para que tus propias visitas no cuenten, abre una vez  monono.art/?stats=off  en cada dispositivo (?stats=on lo reactiva). */
 (function () {
