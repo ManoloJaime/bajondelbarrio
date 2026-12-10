@@ -160,9 +160,19 @@ function ajustar(){
 }
 
 // Fondo pintado (Photoshop). Si no carga, se dibujan los ladrillos de siempre.
-const FONDO = {img:new Image(), listo:false};
-FONDO.img.onload = () => { FONDO.listo = true; if (W) hacerFondo(); };
-FONDO.img.src = 'sprites/fondo.webp';
+// En pantallas verticales (celular) carga una versión recortada al centro, de la mitad del peso.
+const FONDO = {img:null, listo:false, src:''};
+function cargarFondo(){
+  const r = escena.getBoundingClientRect();
+  const src = r.width/Math.max(1, r.height) < .8 ? 'sprites/fondo-movil.webp' : 'sprites/fondo.webp';
+  if (src === FONDO.src || (FONDO.src === 'sprites/fondo.webp' && FONDO.listo)) return;   // la grande sirve para todo
+  FONDO.src = src;
+  const img = new Image();
+  img.decoding = 'async';
+  img.onload = () => { FONDO.img = img; FONDO.listo = true; if (W) hacerFondo(); };
+  img.src = src;
+}
+cargarFondo();
 
 function hacerFondo(){
   fondo = document.createElement('canvas');
@@ -1173,7 +1183,7 @@ addEventListener('pointerup', e => { tocando = false; if (e.pointerType !== 'mou
 addEventListener('pointercancel', () => { tocando = false; E.obj = null; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pausar(); });
 addEventListener('blur', () => { teclas.izq = teclas.der = false; });
-addEventListener('resize', ajustar);
+addEventListener('resize', () => { ajustar(); cargarFondo(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(hacerFondo);
 
 montarChef();
