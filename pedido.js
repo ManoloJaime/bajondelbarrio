@@ -103,6 +103,7 @@
   function abre() {
     if (!totales().n) return;
     ultimo = document.activeElement;
+    if (window.stat) window.stat('pedido_abre');
     $('pdN').value = datos.n || ''; $('pdM').value = datos.m || 'Para llevar'; $('pdD').value = datos.d || '';
     lista(); enlace();
     ov.hidden = false; ov.classList.add('on'); abierto = true;
@@ -145,6 +146,7 @@
   function cambia(nombre, p, d) {
     var c = cart[nombre] || { p: p, q: 0 };
     c.p = p || c.p; c.q = Math.max(0, Math.min(30, c.q + d));
+    if (d > 0 && window.stat) window.stat('agrega', nombre, c.p);
     if (c.q) cart[nombre] = c; else delete cart[nombre];
     guarda(); refresca();
   }
@@ -166,7 +168,10 @@
     $(id).addEventListener('input', function () { datos = { n: $('pdN').value, m: $('pdM').value, d: $('pdD').value }; guardaDatos(); enlace(); });
     $(id).addEventListener('change', function () { datos = { n: $('pdN').value, m: $('pdM').value, d: $('pdD').value }; guardaDatos(); enlace(); });
   });
-  $('pdGo').addEventListener('click', function (e) { if (this.getAttribute('aria-disabled') === 'true') { e.preventDefault(); $('pdD').focus(); } });
+  $('pdGo').addEventListener('click', function (e) {
+    if (this.getAttribute('aria-disabled') === 'true') { e.preventDefault(); $('pdD').focus(); return; }
+    if (window.stat) window.stat('pedido_envia', $('pdM').value, totales().t);
+  });
 
   /* ---------- se activa cuando la hoja entrega el número ---------- */
   window.__setWA = function (v) { var n = numero(v); if (n === wa) return; wa = n; decora(); refresca(); };
