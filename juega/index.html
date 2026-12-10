@@ -958,6 +958,9 @@ botonMusica();
 // Global con Google Sheets: el Apps Script de puntajes vive en la hoja (no en el repo); aquí va su URL.
 // Mientras esté vacío (o si no hay internet), el top 10 se guarda solo en este aparato.
 const TOP_URL = 'https://script.google.com/macros/s/AKfycbwWK88UHoFjLcxhGx-TYxM3-6L06vo464BDbUkwZIPhfQPr6hO1kxXvM8nvcdbAaq0PhQ/exec';
+// Estadísticas de partidas → pestaña GAME STATS de la hoja de stats (stats.gs). Pega aquí la misma URL /exec de stats.js.
+// Si queda vacía, las partidas siguen yendo a la hoja de puntajes (como antes).
+const STATS_URL = '';
 const TOP = {lista:[], global:false, ultimo:''};
 const LETRAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 let teclasIni = null;
@@ -1060,7 +1063,7 @@ function pedirIniciales(p, l){
 }
 addEventListener('keydown', e => { if (teclasIni) teclasIni(e); }, true);
 
-// ---------- Estadísticas de partidas (pestaña PARTIDAS de la hoja; no se muestran en el juego) ----------
+// ---------- Estadísticas de partidas (pestaña GAME STATS de la hoja de stats; no se muestran en el juego) ----------
 // Todo anónimo: un código al azar por navegador, sin nombres ni ubicación.
 let punteroTipo = 'touch';
 const ls = {
@@ -1089,7 +1092,7 @@ function nuevaPartida(){
 }
 function reportarPartida(causa){
   const st = E.st;
-  if (!st || st.enviada || !TOP_URL) return;
+  if (!st || st.enviada || !(STATS_URL || TOP_URL)) return;
   st.enviada = true;
   const total = Object.values(st.ctl).reduce((a, b) => a + b, 0);
   const orden = Object.entries(st.ctl).sort((a, b) => b[1] - a[1]);
@@ -1102,7 +1105,7 @@ function reportarPartida(causa){
     panesOk:st.panesOk, panesFuera:st.panesFuera, fin: causa || st.causa || 'otro'
   };
   // keepalive: se envía aunque cierren la página
-  try { fetch(TOP_URL, {method:'POST', body:JSON.stringify(datos), keepalive:true}).catch(() => {}); } catch(e) {}
+  try { fetch(STATS_URL || TOP_URL, {method:'POST', body:JSON.stringify(datos), keepalive:true, mode: STATS_URL ? 'no-cors' : 'cors'}).catch(() => {}); } catch(e) {}
 }
 // si se salen a media partida, también se registra
 addEventListener('pagehide', () => {
