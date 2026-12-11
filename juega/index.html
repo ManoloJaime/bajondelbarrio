@@ -29,7 +29,11 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 .guacala span.on{background:var(--verde);box-shadow:0 0 8px var(--verde)}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);z-index:4;padding:18px;cursor:default}
 .overlay.oculto{display:none}
-.tarjeta{background:#fff;color:#111;border:4px solid #000;border-radius:18px;box-shadow:8px 8px 0 var(--rojo);max-width:430px;width:100%;max-height:100%;overflow:auto;padding:20px 20px 18px;text-align:center}
+.ticket{position:relative;max-width:430px;width:100%;max-height:calc(100% - 28px);display:flex;filter:drop-shadow(8px 8px 0 rgba(86,29,34,.6))}
+.ticket::before,.ticket::after{content:'';position:absolute;left:-4px;right:-4px;height:14px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19.54' height='14'%3E%3Cpath d='M0 12.1L7.96 2h3.62l7.96 10.1V14H0z' fill='%23fff'/%3E%3Cpath d='M0 12.1L7.96 2h3.62l7.96 10.1' fill='none' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E") repeat-x left top/19.54px 14px}
+.ticket::before{top:-12px}
+.ticket::after{bottom:-12px;transform:scaleY(-1)}
+.tarjeta{background:#fff;color:#111;border-left:4px solid #000;border-right:4px solid #000;width:100%;overflow:auto;padding:16px 20px 14px;text-align:center}
 .tarjeta h2{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(30px,8vw,40px);line-height:1.05;color:var(--rojo);text-shadow:3px 3px 0 #000;margin-bottom:8px}
 .tarjeta p{font-size:15px;margin:6px 0;line-height:1.4}
 .tarjeta ul{list-style:none;text-align:left;font-size:14px;margin:10px 0 12px;line-height:1.45}
@@ -79,7 +83,7 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
     <div class="chip guacala">GUÁCALA<div id="hAsco"><span></span><span></span><span></span></div></div>
     <div class="chip">RÉCORD<b id="hRecord">0</b></div>
   </div>
-  <div class="overlay" id="ov"><div class="tarjeta" id="tarjeta"></div></div>
+  <div class="overlay" id="ov"><div class="ticket"><div class="tarjeta" id="tarjeta"></div></div></div>
 </main>
 
 <script src="../chef.js"></script>
