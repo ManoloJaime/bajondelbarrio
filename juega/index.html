@@ -33,6 +33,8 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 .guacala span{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;margin:4px 2px 0}
 .guacala span.on{background:var(--verde);box-shadow:0 0 8px var(--verde)}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);z-index:4;padding:78px 16px 16px;cursor:default}
+.overlay.alto{padding-top:16px;z-index:6}   /* instrucciones: puede tapar los marcadores para caber completa */
+@media (max-height:700px){.overlay.alto{padding:10px 12px}.overlay.alto .tarjeta{padding:10px 16px 10px}.overlay.alto .tarjeta h2{font-size:30px;margin-bottom:4px}.overlay.alto .tarjeta p{font-size:14px;margin:4px 0;line-height:1.3}.overlay.alto .tarjeta ul{font-size:13px;line-height:1.35;margin:6px 0 8px}.overlay.alto .tarjeta li{margin:4px 0}.overlay.alto .como{height:112px}.overlay.alto .btn{margin-top:4px;padding:8px 24px;font-size:20px}}
 .overlay.oculto{display:none}
 .ticket{position:relative;max-width:430px;width:100%;max-height:100%;display:flex;padding:12px 0;filter:drop-shadow(6px 6px 0 rgba(43,7,11,.6))}
 .ticket::before,.ticket::after{content:'';position:absolute;left:0;right:0;height:12px;pointer-events:none;background:var(--zz) left top/100% 12px no-repeat}
@@ -372,7 +374,8 @@ function bordeTicket(t){
   addEventListener('resize', () => bordeTicket(t));
 })();
 function mostrar(html, txtBoton, fn, estilo){
-  $('ov').firstElementChild.className = 'ticket' + (estilo ? ' ' + estilo : '');   // 'pizarra' para el top 10
+  $('ov').firstElementChild.className = 'ticket' + (estilo && estilo !== 'alto' ? ' ' + estilo : '');
+  $('ov').classList.toggle('alto', estilo === 'alto');   // 'pizarra' para el top 10
   $('tarjeta').innerHTML = html + `<button class="btn" id="accion">${txtBoton}</button>`;
   accion = () => {
     audio();
@@ -407,7 +410,7 @@ const instrucciones = () => `<h2 aria-label="INSTRUCCIONES">${brincado('INSTRUCC
       <li>⚠️ A partir del nivel 10, si te mueves muy rápido con una torre alta… ¡se cae!</li>
     </ul>`;
 function pantallaInicio(){
-  mostrar(instrucciones(), '¡A COCINAR!', nuevoJuego);
+  mostrar(instrucciones(), '¡A COCINAR!', nuevoJuego, 'alto');
   $('tarjeta').insertAdjacentHTML('beforeend', '<button class="btn sec" id="verTop">🏆 TOP 10</button>');
   $('verTop').onclick = pantallaTop;
 }
@@ -495,7 +498,7 @@ function menuPausa(){
   $('tarjeta').insertAdjacentHTML('beforeend', '<button class="btn sec" id="verTop">🏆 TOP 10</button>');
   $('verTop').onclick = () => pantallaTop(menuPausa);
   $('tarjeta').insertAdjacentHTML('beforeend', '<button class="btn sec" id="verInstr">📖 INSTRUCCIONES</button>');
-  $('verInstr').onclick = () => mostrar(instrucciones(), 'VOLVER', menuPausa);
+  $('verInstr').onclick = () => mostrar(instrucciones(), 'VOLVER', menuPausa, 'alto');
   $('btnMusica').onclick = alternarMusica; botonMusica();
   $('btnSonido').onclick = alternarSonido; botonSonido();
   if (esTactil){ $('btnTilt').onclick = alternarTilt; botonTilt(); }
