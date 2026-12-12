@@ -395,7 +395,7 @@ function comoMoverse(){
   const capa = (ic, txt) => `<div class="capa"><div class="ic-fila">${IC_ESCENA}${ic}</div><p>${txt}</p></div>`;
   return esTactil
     ? `<div class="como tactil">${capa(IC_DEDO, 'ARRASTRA EL DEDO')}${capa(IC_INCLINAR, 'O INCLINA EL CELULAR')}</div>`
-    : `<div class="como">${capa(IC_TECLADO, 'MUÉVETE CON ← → O CON EL MOUSE')}</div>`;
+    : `<div class="como">${capa(IC_TECLADO, 'MUÉVETE CON LAS FLECHAS ← →')}</div>`;
 }
 function pantallaInicio(){
   mostrar(`<h2 aria-label="INSTRUCCIONES">${brincado('INSTRUCCIONES')}</h2>
@@ -1550,10 +1550,11 @@ addEventListener('keyup', e => {
   if (k === 'ArrowRight' || k === 'd' || k === 'D') teclas.der = false;
 });
 let tocando = false;
+// Solo dedo o lápiz: en computadora se juega con el teclado (el mouse no mueve al chef)
 const apuntar = e => { const r = cv.getBoundingClientRect(); E.obj = e.clientX - r.left; punteroTipo = e.pointerType; };
-cv.addEventListener('pointerdown', e => { tocando = true; audio(); apuntar(e); });
-addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || tocando) apuntar(e); });
-addEventListener('pointerup', e => { tocando = false; if (e.pointerType !== 'mouse') E.obj = null; });
+cv.addEventListener('pointerdown', e => { audio(); if (e.pointerType === 'mouse') return; tocando = true; apuntar(e); });
+addEventListener('pointermove', e => { if (tocando && e.pointerType !== 'mouse') apuntar(e); });
+addEventListener('pointerup', e => { if (e.pointerType === 'mouse') return; tocando = false; E.obj = null; });
 addEventListener('pointercancel', () => { tocando = false; E.obj = null; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pausar(); });
 addEventListener('blur', () => { teclas.izq = teclas.der = false; });
