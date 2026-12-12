@@ -34,7 +34,7 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 .guacala span.on{background:var(--verde);box-shadow:0 0 8px var(--verde)}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);z-index:4;padding:78px 16px 16px;cursor:default}
 .overlay.alto{padding-top:16px;z-index:6}   /* instrucciones: puede tapar los marcadores para caber completa */
-@media (max-height:700px){.overlay.alto{padding:10px 12px}.overlay.alto .tarjeta{padding:10px 16px 10px}.overlay.alto .tarjeta h2{font-size:30px;margin-bottom:4px}.overlay.alto .tarjeta p{font-size:14px;margin:4px 0;line-height:1.3}.overlay.alto .tarjeta ul{font-size:13px;line-height:1.35;margin:6px 0 8px}.overlay.alto .tarjeta li{margin:4px 0}.overlay.alto .como{height:112px}.overlay.alto .btn{margin-top:4px;padding:8px 24px;font-size:20px}}
+@media (max-height:800px){.overlay.alto{padding:10px 12px}.overlay.alto .tarjeta{padding:10px 16px 10px}.overlay.alto .tarjeta h2{font-size:30px;margin-bottom:4px}.overlay.alto .tarjeta p{font-size:14px;margin:4px 0;line-height:1.3}.overlay.alto .tarjeta ul{font-size:13px;line-height:1.35;margin:6px 0 8px}.overlay.alto .tarjeta li{margin:4px 0}.overlay.alto .como{height:112px}.overlay.alto .btn{margin-top:4px;padding:8px 24px;font-size:20px}}
 .overlay.oculto{display:none}
 .ticket{position:relative;max-width:430px;width:100%;max-height:100%;display:flex;padding:12px 0;filter:drop-shadow(6px 6px 0 rgba(43,7,11,.6))}
 .ticket::before,.ticket::after{content:'';position:absolute;left:0;right:0;height:12px;pointer-events:none;background:var(--zz) left top/100% 12px no-repeat}
@@ -142,6 +142,9 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 @keyframes ic-fl-izq{0%,4%,30%,82%,99%,100%{opacity:.2}10%,24%,87%,94%{opacity:1}}
 @keyframes ic-fl-der{0%,36%,74%,100%{opacity:.2}42%,68%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.como *{animation:none!important}.como.tactil .capa:last-child{display:none}}
+.ingr{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 3px;margin:4px 0 2px -28px;text-indent:0}
+.ingr i{width:36px;height:36px;background:0 0/500% 100% no-repeat}
+@media (max-height:800px){.overlay.alto .ingr i{width:33px;height:33px}}
 .cargando{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0 10px;color:#555;font-size:13px;font-weight:600}
 .cargando .hamb{width:52px;height:52px;fill:var(--rojo);overflow:visible}
 .cargando .hamb path{transform-box:fill-box;animation:2.8s ease-out infinite both}
@@ -401,11 +404,15 @@ function comoMoverse(){
     ? `<div class="como tactil">${capa(IC_DEDO, 'ARRASTRA EL DEDO')}${capa(IC_INCLINAR, 'O INCLINA EL CELULAR')}</div>`
     : `<div class="como">${capa(IC_TECLADO, 'MUÉVETE CON LAS FLECHAS ← →')}</div>`;
 }
+// Fila con los ingredientes buenos (primer cuadro de cada sprite) para que el jugador los reconozca
+const BUENOS_VISTA = [['carne','Carne'],['queso','Queso'],['lechuga','Lechuga'],['jitomate','Jitomate'],['cebolla','Cebolla'],['tocino','Tocino'],['mostaza','Mostaza'],['catsup','Catsup']];
+const filaIngredientes = () => `<span class="ingr">${BUENOS_VISTA.map(([t, n]) =>
+  `<i role="img" aria-label="${n}" title="${n}" style="background-image:url(${SPRITES[t].src})"></i>`).join('')}</span>`;
 const instrucciones = () => `<h2 aria-label="INSTRUCCIONES">${brincado('INSTRUCCIONES')}</h2>
     <p>Atrapa los ingredientes y arma la hamburguesa más alta del barrio.</p>
     ${comoMoverse()}
     <ul>
-      <li>🍔 Atrapa carne, queso, lechuga, jitomate y todo lo bueno.</li>
+      <li>🍔 Atrapa todo lo bueno:${filaIngredientes()}</li>
       <li>🧦 Esquiva las porquerías: con 3 guácalas pierdes.</li>
       <li>🍞 El tostador avienta el pan de arriba: atrápalo para cerrar la orden y pasar de nivel… o déjalo pasar para hacerla más alta y ganar más puntos.</li>
       <li>⚠️ A partir del nivel 10, si te mueves muy rápido con una torre alta… ¡se cae!</li>
