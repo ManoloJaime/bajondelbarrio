@@ -409,12 +409,18 @@ function pausar(){
   if (E.estado !== 'jugando') return;
   E.estado = 'pausa';
   musica(false);
+  menuPausa();
+}
+function seguir(){ E.estado = 'jugando'; ocultar(); botonPausa(); }
+function menuPausa(){
   mostrar(`<h2>PAUSA</h2><p>La plancha te espera.</p>
     <div class="opciones">
       <button class="opc" id="btnMusica"></button>
       <button class="opc" id="btnSonido"></button>
       ${esTactil ? '<button class="opc" id="btnTilt"></button>' : ''}
-    </div>`, 'CONTINUAR', () => { E.estado = 'jugando'; ocultar(); botonPausa(); });
+    </div>`, 'CONTINUAR', seguir);
+  $('tarjeta').insertAdjacentHTML('beforeend', '<button class="btn sec" id="verTop">🏆 TOP 10</button>');
+  $('verTop').onclick = () => pantallaTop(menuPausa);
   $('btnMusica').onclick = alternarMusica; botonMusica();
   $('btnSonido').onclick = alternarSonido; botonSonido();
   if (esTactil){ $('btnTilt').onclick = alternarTilt; botonTilt(); }
@@ -429,7 +435,7 @@ function botonPausa(){
   b.setAttribute('aria-label', p ? 'Continuar' : 'Pausa');
   b.disabled = !(p || E.estado === 'jugando');
 }
-$('btnPausa').onclick = () => { $('btnPausa').blur(); if (E.estado === 'pausa') accion && accion(); else pausar(); };
+$('btnPausa').onclick = () => { $('btnPausa').blur(); if (E.estado === 'pausa'){ audio(); seguir(); musica(true); } else pausar(); };
 
 function texto(txt, x, y, color, grande){
   E.textos.push({txt, x:clamp(x, 90, W-90), y, color, grande, vida:70});
@@ -1113,8 +1119,8 @@ function tablaTop(yo){
   }).join('');
   return `<div class="tablero"><table class="top">${tr}</table><p class="tip">${TOP.global ? 'Top 10 de todos los jugadores' : 'Top 10 en este aparato'}</p></div>`;
 }
-function pantallaTop(){
-  mostrar('<h2>TOP 10</h2><div id="tablaTop">' + CARGANDO + '</div>', 'VOLVER', pantallaInicio, 'pizarra');
+function pantallaTop(volver){
+  mostrar('<h2>TOP 10</h2><div id="tablaTop">' + CARGANDO + '</div>', 'VOLVER', typeof volver === 'function' ? volver : pantallaInicio, 'pizarra');
   cargarTop().then(() => { const c = $('tablaTop'); if (c) c.innerHTML = tablaTop(); });
 }
 function pedirIniciales(p, l){
