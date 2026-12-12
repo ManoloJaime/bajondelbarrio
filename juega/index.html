@@ -13,10 +13,15 @@
 :root{--rojo:#D71F27;--negro:#111;--blanco:#fff;--cafe:#6b3e1f;--verde:#7bc043}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--negro);color:var(--blanco);font-family:'Work Sans',sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
-.barra{height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;background:var(--rojo);border-bottom:4px solid var(--negro);position:relative;z-index:5}
-.barra a{color:#fff;text-decoration:none;font-weight:800;font-size:13px;padding:7px 12px;border:2px solid #fff;border-radius:999px;white-space:nowrap}
+.barra{height:56px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:0 12px;background:var(--rojo);border-bottom:4px solid var(--negro);position:relative;z-index:5}
+.barra a{justify-self:start;color:#fff;text-decoration:none;font-weight:800;font-size:13px;padding:7px 12px;border:2px solid #fff;border-radius:999px;white-space:nowrap}
 .barra h1{font-family:Anton,sans-serif;font-weight:400;letter-spacing:1px;font-size:clamp(16px,4.5vw,24px);text-shadow:3px 3px 0 #000;white-space:nowrap}
-.barra button{background:none;border:2px solid #fff;color:#fff;border-radius:999px;width:38px;height:38px;font-size:16px;cursor:pointer;flex:none}
+.barra button{justify-self:end;background:none;border:2px solid #fff;color:#fff;border-radius:999px;width:38px;height:38px;cursor:pointer;display:grid;place-items:center;padding:0}
+.barra button svg{width:16px;height:16px;fill:#fff}
+.barra button:disabled{opacity:.4;cursor:default}
+.opciones{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 4px}
+.opc{font-family:Anton,sans-serif;font-size:15px;letter-spacing:.5px;background:#fff;color:#111;border:3px solid #000;border-radius:999px;padding:7px 14px;cursor:pointer}
+.opc[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
 #escena{position:absolute;top:56px;left:0;right:0;bottom:0;overflow:hidden}
 canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:none}
 #cvF{pointer-events:none}
@@ -88,19 +93,15 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 .ini button{background:#111;color:#fff;border:0;border-radius:10px;width:56px;height:38px;font-size:16px;cursor:pointer;touch-action:manipulation}
 .ini span{font-family:Anton,sans-serif;font-size:48px;width:56px;text-align:center;border-bottom:5px solid #ccc;margin:4px 0;line-height:1.1;cursor:pointer}
 .ini span.act{border-color:var(--rojo);color:var(--rojo)}
-@media (max-width:420px){.barra{padding:0 8px;gap:6px}.barra a{padding:6px 9px;font-size:12px}.barra button{width:34px;height:34px;font-size:14px}.barra h1{font-size:15px}}
-@media (max-width:370px){.barra h1{display:none}}
+@media (max-width:420px){.barra{padding:0 8px;gap:6px}.barra a{padding:6px 9px;font-size:12px}.barra button{width:34px;height:34px}.barra h1{font-size:15px}}
+@media (max-width:330px){.barra h1{display:none}}
 </style>
 </head>
 <body>
 <header class="barra">
   <a href="../">← Volver</a>
   <h1>LA TORRE DEL BAJÓN</h1>
-  <div style="display:flex;gap:6px">
-    <button id="btnTilt" aria-label="Control por inclinación" hidden>📱</button>
-    <button id="btnMusica" aria-label="Música">🎵</button>
-    <button id="btnSonido" aria-label="Efectos de sonido">🔊</button>
-  </div>
+  <button id="btnPausa" aria-label="Pausa" disabled></button>
 </header>
 
 <main id="escena">
@@ -276,11 +277,12 @@ function sonido(n){
     case 'fin': [392,311,262,196].forEach((f,i) => setTimeout(() => tono(f,.28,'triangle',.09), i*180)); break;
   }
 }
-$('btnSonido').onclick = () => { mute = !mute; $('btnSonido').textContent = mute ? '🔇' : '🔊'; audio(); };
+function botonSonido(){ const b = $('btnSonido'); if (!b) return; b.textContent = (mute ? '🔇' : '🔊') + ' Efectos'; b.setAttribute('aria-pressed', !mute); }
+function alternarSonido(){ mute = !mute; botonSonido(); audio(); }
 
 // ---------- HUD y pantallas ----------
 function hud(){
-  $('hPuntos').textContent = E.puntos;
+  $('hPuntos').textContent = E.puntos; botonPausa();
   $('hNivel').textContent = E.nivel;
   $('hRecord').textContent = Math.max(record, E.puntos);
   [...$('hAsco').children].forEach((s,i) => s.classList.toggle('on', i < E.asco));
@@ -380,8 +382,27 @@ function pausar(){
   if (E.estado !== 'jugando') return;
   E.estado = 'pausa';
   musica(false);
-  mostrar('<h2>PAUSA</h2><p>La plancha te espera.</p>', 'CONTINUAR', () => { E.estado = 'jugando'; ocultar(); });
+  mostrar(`<h2>PAUSA</h2><p>La plancha te espera.</p>
+    <div class="opciones">
+      <button class="opc" id="btnMusica"></button>
+      <button class="opc" id="btnSonido"></button>
+      ${esTactil ? '<button class="opc" id="btnTilt"></button>' : ''}
+    </div>`, 'CONTINUAR', () => { E.estado = 'jugando'; ocultar(); botonPausa(); });
+  $('btnMusica').onclick = alternarMusica; botonMusica();
+  $('btnSonido').onclick = alternarSonido; botonSonido();
+  if (esTactil){ $('btnTilt').onclick = alternarTilt; botonTilt(); }
+  botonPausa();
 }
+// Botón de la barra: pausa mientras juegas y, en pausa, continúa
+const ICO_PAUSA = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="1" width="4.5" height="14" rx="1"/><rect x="9.5" y="1" width="4.5" height="14" rx="1"/></svg>';
+const ICO_SEGUIR = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 3 1.5z"/></svg>';
+function botonPausa(){
+  const b = $('btnPausa'), p = E.estado === 'pausa';
+  b.innerHTML = p ? ICO_SEGUIR : ICO_PAUSA;
+  b.setAttribute('aria-label', p ? 'Continuar' : 'Pausa');
+  b.disabled = !(p || E.estado === 'jugando');
+}
+$('btnPausa').onclick = () => { $('btnPausa').blur(); if (E.estado === 'pausa') accion && accion(); else pausar(); };
 
 function texto(txt, x, y, color, grande){
   E.textos.push({txt, x:clamp(x, 90, W-90), y, color, grande, vida:70});
@@ -989,14 +1010,13 @@ function musica(sonar){
   else { clearInterval(M.timer); M.timer = null; }
   if (CH.r) CH.r.musica(sonar);   // el chef cabecea solo cuando suena
 }
-function botonMusica(){ const b = $('btnMusica'); b.style.opacity = M.on ? 1 : .55; b.setAttribute('aria-pressed', M.on); }
-$('btnMusica').onclick = () => {
+function botonMusica(){ const b = $('btnMusica'); if (!b) return; b.textContent = '🎵 Música'; b.setAttribute('aria-pressed', M.on); }
+function alternarMusica(){
   audio(); M.on = !M.on;
   try { localStorage.setItem('bajonTorreMusica', M.on ? '1' : '0'); } catch(e) {}
   botonMusica();
   musica(E.estado === 'jugando' || E.estado === 'celebrando');
-};
-botonMusica();
+}
 
 // ---------- Top 10 ----------
 // Global con Google Sheets: el Apps Script de puntajes vive en la hoja (no en el repo); aquí va su URL.
@@ -1356,16 +1376,13 @@ function activarInclinacion(){
   encender();
 }
 function botonTilt(){
-  const b = $('btnTilt');
-  b.textContent = tilt.on ? '📱' : '📴';
-  b.style.opacity = tilt.on ? 1 : .55;
+  const b = $('btnTilt'); if (!b) return;
+  b.textContent = (tilt.on ? '📱' : '📴') + ' Inclinar';
+  b.setAttribute('aria-pressed', tilt.on);
 }
-if (esTactil){
-  $('btnTilt').hidden = false; botonTilt();
-  $('btnTilt').onclick = () => {
-    tilt.pedido = true;
-    if (tilt.on){ tilt.on = false; botonTilt(); } else activarInclinacion();
-  };
+function alternarTilt(){
+  tilt.pedido = true;
+  if (tilt.on){ tilt.on = false; botonTilt(); } else activarInclinacion();
 }
 
 // ---------- Controles ----------
