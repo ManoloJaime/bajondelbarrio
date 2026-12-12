@@ -53,6 +53,18 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 .btn{font-family:Anton,sans-serif;font-size:22px;letter-spacing:1px;background:var(--rojo);color:#fff;border:3px solid #000;border-radius:999px;padding:10px 28px;cursor:pointer;box-shadow:4px 4px 0 #000;margin-top:8px}
 .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
 .tip{font-size:12px!important;color:#555}
+.desglose{margin:8px 0 6px;text-align:left}
+.fila{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 2px;border-bottom:2px dashed #bbb;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
+.fila.ver{opacity:1;transform:none}
+.fila .que{font-size:15px;font-weight:700;line-height:1.2}
+.fila .que small{display:block;font-weight:400;font-size:12px;color:#555}
+.fila .num{font-family:Anton,sans-serif;font-size:26px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fila.total{border-bottom:0;border-top:3px solid #000;margin-top:2px}
+.fila.total .num{font-size:44px;color:var(--rojo)}
+.fila.acum{border-bottom:0;padding-top:0}
+.fila.acum .num{font-size:22px}
+.num.pop{animation:pop .3s ease-out}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
 .btn.sec{background:#111;font-size:18px;padding:8px 22px;margin-left:6px}
 .top{width:100%;border-collapse:collapse;font-family:Anton,sans-serif;font-size:20px;margin:8px 0 4px;letter-spacing:1px}
 .top td{padding:3px 6px;border-bottom:2px solid #eee;text-align:left}
@@ -301,7 +313,7 @@ function nuevoJuego(){
   empezarNivel();
 }
 function empezarNivel(){
-  Object.assign(E, {capas:[{tipo:'panAbajo', x:E.x, sq:0}], items:[], spawn:50, tost:60*5, panAire:false, estado:'jugando'});
+  Object.assign(E, {capas:[{tipo:'panAbajo', x:E.x, sq:0}], items:[], spawn:50, tost:60*5, panAire:false, estado:'jugando', ingN:0, ingPts:0});
   tilt.base = tilt.val;
   M.bpm = Math.min(118, 88 + E.nivel*4);
   if (CH.r) CH.r.bpm(M.bpm);
@@ -313,6 +325,7 @@ function terminarNivel(){
   E.estado = 'celebrando';
   const pisos = E.capas.length - 2;
   const bono = pisos*pisos*10;
+  const antes = E.puntos - E.ingPts, ingN = E.ingN, ingPts = E.ingPts;
   E.puntos += bono; hud();
   if (E.st) E.st.panesOk++;
   E.items.forEach(it => E.escombros.push({...it, g:.3*S, vr:.1}));
@@ -322,11 +335,15 @@ function terminarNivel(){
   setTimeout(() => {
     mostrar(`<h2 id="tituloOrden">¡ORDEN LISTA!</h2>
       <p>Nivel ${E.nivel} completo</p>
-      <p>Torre de <b>${pisos}</b> ${pisos===1?'piso':'pisos'}</p>
-      <p class="grande">+${bono}</p>
-      <p class="tip">Bono = pisos × pisos × 10. Entre más alta, más puntos.</p>`,
+      <div class="desglose">
+        <div class="fila"><span class="que">Ingredientes<small>${ingN} × ${10*E.nivel} pts</small></span><b class="num">0</b></div>
+        <div class="fila"><span class="que">Bono de torre<small>${pisos} × ${pisos} pisos × 10</small></span><b class="num">0</b></div>
+        <div class="fila total"><span class="que">Este nivel</span><b class="num">0</b></div>
+        <div class="fila acum"><span class="que">Puntuación</span><b class="num">${fmt(antes)}</b></div>
+      </div>`,
       'SIGUIENTE NIVEL', () => { E.nivel++; empezarNivel(); });
     grafiti($('tituloOrden'));
+    desglose([ingPts, bono, ingPts + bono, [antes, E.puntos]]);
   }, 1100);
 }
 function finJuego(){
@@ -438,7 +455,7 @@ function atrapar(it, topX){
   if (E.st) E.st.torreMax = Math.max(E.st.torreMax, E.capas.length - 1);
   if (it.pan){ E.panAire = false; terminarNivel(); return; }
   const p = 10*E.nivel;
-  E.puntos += p;
+  E.puntos += p; E.ingN++; E.ingPts += p;
   texto('+' + p, x, topY - 24*S, '#fff');
   sonido('ok'); hud();
 }
@@ -1176,6 +1193,46 @@ const grafiti = (function(){
     setTimeout(() => generar(svg, COLOR), 120);
   };
 })();
+
+// ---------- Desglose de puntos al terminar nivel (los números van subiendo) ----------
+const fmt = n => Math.round(n).toLocaleString('es-MX');
+function desglose(valores){
+  const filas = [...document.querySelectorAll('#tarjeta .fila')];
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0, raf = 0, timer = 0, listo = false;
+  const fin = (f, v) => { const n = f.querySelector('.num'); n.textContent = fmt(v); n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); };
+  const hudPts = v => { $('hPuntos').textContent = Math.round(v); };
+  const desde = v => Array.isArray(v) ? v : [0, v];
+  hudPts(desde(valores[3])[0]);
+  function terminar(){             // un toque mientras cuenta = mostrar todo de golpe
+    if (listo) return; listo = true;
+    cancelAnimationFrame(raf); clearTimeout(timer);
+    filas.forEach((f, k) => { f.classList.add('ver'); f.querySelector('.num').textContent = fmt(desde(valores[k])[1]); });
+    hud();
+  }
+  function siguiente(){
+    if (listo || !filas[0].isConnected) return;
+    if (i >= filas.length){ listo = true; hud(); return; }
+    const f = filas[i], n = f.querySelector('.num'), [a, b] = desde(valores[i]), k = i++;
+    f.classList.add('ver');
+    const dur = Math.min(1100, 350 + (b - a)/4), t0 = performance.now();
+    let ultimo = -1;
+    (function paso(t){
+      if (listo || !f.isConnected) return;
+      const u = Math.min(1, (t - t0)/dur), v = a + (b - a)*(1 - Math.pow(1 - u, 3));
+      n.textContent = fmt(v);
+      if (k === 3) hudPts(v);
+      const tic = Math.floor(u*14);
+      if (tic !== ultimo && u < 1){ ultimo = tic; tono(700 + k*120 + u*500, .03, 'square', .025); }
+      if (u < 1) raf = requestAnimationFrame(paso);
+      else { fin(f, b); tono(k === 2 ? 1046 : 880, .12, 'square', .05); timer = setTimeout(siguiente, k === 2 ? 450 : 250); }
+    })(t0);
+  }
+  if (quieto) terminar(); else timer = setTimeout(siguiente, 350);
+  const sig = accion;
+  accion = () => { if (!listo){ terminar(); return; } sig(); };
+  $('accion').onclick = accion;
+}
 
 // ---------- Pantalla de portada (antes de las instrucciones) ----------
 const PORTADA_IMG = '';   // ej. 'sprites/portada.webp'; mientras esté vacío se ve el recuadro punteado
