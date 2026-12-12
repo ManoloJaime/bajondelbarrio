@@ -34,11 +34,11 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 .guacala span.on{background:var(--verde);box-shadow:0 0 8px var(--verde)}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);z-index:4;padding:78px 16px 16px;cursor:default}
 .overlay.oculto{display:none}
-.ticket{position:relative;max-width:430px;width:100%;max-height:100%;display:flex;padding:12px 0;filter:drop-shadow(6px 6px 0 rgba(86,29,34,.6))}
-.ticket::before,.ticket::after{content:'';position:absolute;left:4px;right:4px;height:12px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19.54' height='12'%3E%3Cpath d='M0 10L7.96 2h3.62l7.96 8v2H0z' fill='%23fff'/%3E%3Cpath d='M0 10L7.96 2h3.62l7.96 8' fill='none' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E") left top/19.54px 12px;background-repeat:round no-repeat}
+.ticket{position:relative;max-width:430px;width:100%;max-height:100%;display:flex;padding:12px 0;filter:drop-shadow(6px 6px 0 rgba(43,7,11,.6))}
+.ticket::before,.ticket::after{content:'';position:absolute;left:4px;right:4px;height:12px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19.54' height='12'%3E%3Cpath d='M0 10L7.96 2h3.62l7.96 8v2H0z' fill='%23f7f0e7'/%3E%3Cpath d='M0 10L7.96 2h3.62l7.96 8' fill='none' stroke='%23877057' stroke-width='4'/%3E%3C/svg%3E") left top/19.54px 12px;background-repeat:round no-repeat}
 .ticket::before{top:0}
 .ticket::after{bottom:0;transform:scaleY(-1)}
-.tarjeta{background:#fff;color:#111;border-left:4px solid #000;border-right:4px solid #000;width:100%;overflow:auto;padding:16px 20px 14px;text-align:center}
+.tarjeta{background:#f7f0e7;color:#111;border-left:4px solid #877057;border-right:4px solid #877057;width:100%;overflow:auto;padding:16px 20px 14px;text-align:center}
 .tarjeta h2{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(30px,8vw,40px);line-height:1.05;color:var(--rojo);text-shadow:3px 3px 0 #000;margin-bottom:8px}
 .portada{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px 16px max(28px,env(safe-area-inset-bottom));background:rgba(0,0,0,.6);transition:opacity .35s}
 .portada.fuera{opacity:0;pointer-events:none}
@@ -67,7 +67,7 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 .fila.total{border-bottom:0;border-top:3px solid #000;margin-top:2px}
 .fila.total .num{font-size:34px;color:var(--rojo)}
 .fila.acum{flex-direction:column;justify-content:center;gap:14px;border-bottom:0;padding:12px 0 66px}
-.fila.acum .que{position:relative;z-index:1;font-family:Anton,sans-serif;font-weight:400;font-size:15px;letter-spacing:2px}
+.fila.acum .que{position:relative;z-index:1;font-family:Anton,sans-serif;font-weight:400;font-size:22px;letter-spacing:.07em;color:var(--rojo)}
 .mancha-caja{position:relative;isolation:isolate;display:inline-block;padding:0 14px}
 .mancha{position:absolute;left:50%;top:50%;width:270px;height:180px;transform:translate(-50%,-34%);z-index:-1;pointer-events:none}
 .fila.acum .num{position:relative;font-size:clamp(46px,14vw,60px);color:#fff;text-shadow:3px 3px 0 var(--rojo)}
@@ -376,7 +376,7 @@ function terminarNivel(){
       <div class="desglose">
         <div class="fila"><span class="que">Ingredientes<small>${ingN} × ${10*E.nivel} pts</small></span><b class="num">0</b></div>
         <div class="fila"><span class="que">Bono de torre<small>${pisos} × ${pisos} pisos × 10</small></span><b class="num">0</b></div>
-        <div class="fila total"><span class="que">Este nivel</span><b class="num">0</b></div>
+        <div class="fila total"><span class="que">Puntos este nivel</span><b class="num">0</b></div>
         <div class="fila acum"><span class="que">PUNTUACIÓN TOTAL</span><span class="mancha-caja"><canvas class="mancha" aria-hidden="true"></canvas><b class="num">${fmt(antes)}</b></span></div>
       </div>`,
       'SIGUIENTE NIVEL', () => { E.nivel++; empezarNivel(); });
