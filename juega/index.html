@@ -391,17 +391,20 @@ function finJuego(){
   if (nuevo){ record = E.puntos; try { localStorage.setItem('bajonTorreRecord', record); } catch(e) {} }
   hud();
   const pts = E.puntos, nv = E.nivel;
-  setTimeout(() => {
+  const tarjetaFin = () => {
     mostrar(`<h2>¡GUÁCALA!</h2>
       <p>Tres porquerías en la hamburguesa. Se acabó el turno.</p>
       <p class="grande">${pts}</p>
-      <p>${nuevo ? '🏆 ¡Nuevo récord!' : 'Tu récord: ' + record}</p>
-      <div id="tablaTop">${CARGANDO}</div>`, 'OTRA VEZ', nuevoJuego);
-    // se consulta el top actualizado antes de decidir si pide iniciales
+      <p>${nuevo ? '🏆 ¡Nuevo récord!' : 'Tu récord: ' + record}</p>`, 'OTRA VEZ', nuevoJuego);
+    $('tarjeta').insertAdjacentHTML('beforeend', '<button class="btn sec" id="verTop">🏆 TOP 10</button>');
+    $('verTop').onclick = () => pantallaTop(tarjetaFin);
+  };
+  setTimeout(() => {
+    tarjetaFin();
+    // se consulta el top actualizado: si entraste, se piden las iniciales
     cargarTop().then(() => {
-      const c = $('tablaTop');
-      if (E.estado !== 'fin' || !c) return;   // ya empezó otra partida
-      if (entraAlTop(pts)) pedirIniciales(pts, nv); else c.innerHTML = tablaTop();
+      if (E.estado !== 'fin') return;   // ya empezó otra partida
+      if (entraAlTop(pts)) pedirIniciales(pts, nv);
     });
   }, 900);
 }
