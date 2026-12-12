@@ -397,8 +397,7 @@ function comoMoverse(){
     ? `<div class="como tactil">${capa(IC_DEDO, 'ARRASTRA EL DEDO')}${capa(IC_INCLINAR, 'O INCLINA EL CELULAR')}</div>`
     : `<div class="como">${capa(IC_TECLADO, 'MUÉVETE CON LAS FLECHAS ← →')}</div>`;
 }
-function pantallaInicio(){
-  mostrar(`<h2 aria-label="INSTRUCCIONES">${brincado('INSTRUCCIONES')}</h2>
+const instrucciones = () => `<h2 aria-label="INSTRUCCIONES">${brincado('INSTRUCCIONES')}</h2>
     <p>Atrapa los ingredientes y arma la hamburguesa más alta del barrio.</p>
     ${comoMoverse()}
     <ul>
@@ -406,7 +405,9 @@ function pantallaInicio(){
       <li>🧦 Esquiva las porquerías: con 3 guácalas pierdes.</li>
       <li>🍞 El tostador avienta el pan de arriba: atrápalo para cerrar la orden y pasar de nivel… o déjalo pasar para hacerla más alta y ganar más puntos.</li>
       <li>⚠️ A partir del nivel 10, si te mueves muy rápido con una torre alta… ¡se cae!</li>
-    </ul>`, '¡A COCINAR!', nuevoJuego);
+    </ul>`;
+function pantallaInicio(){
+  mostrar(instrucciones(), '¡A COCINAR!', nuevoJuego);
   $('tarjeta').insertAdjacentHTML('beforeend', '<button class="btn sec" id="verTop">🏆 TOP 10</button>');
   $('verTop').onclick = pantallaTop;
 }
@@ -493,6 +494,8 @@ function menuPausa(){
     </div>`, 'CONTINUAR', seguir);
   $('tarjeta').insertAdjacentHTML('beforeend', '<button class="btn sec" id="verTop">🏆 TOP 10</button>');
   $('verTop').onclick = () => pantallaTop(menuPausa);
+  $('tarjeta').insertAdjacentHTML('beforeend', '<button class="btn sec" id="verInstr">📖 INSTRUCCIONES</button>');
+  $('verInstr').onclick = () => mostrar(instrucciones(), 'VOLVER', menuPausa);
   $('btnMusica').onclick = alternarMusica; botonMusica();
   $('btnSonido').onclick = alternarSonido; botonSonido();
   if (esTactil){ $('btnTilt').onclick = alternarTilt; botonTilt(); }
