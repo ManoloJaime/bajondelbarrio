@@ -352,6 +352,7 @@ function nuevoJuego(){
 function empezarNivel(){
   Object.assign(E, {capas:[{tipo:'panAbajo', x:E.x, sq:0}], items:[], spawn:50, tost:60*5, panAire:false, estado:'jugando', ingN:0, ingPts:0});
   tilt.base = tilt.val;
+  bajarMusica(false);
   M.bpm = Math.min(118, 88 + E.nivel*4);
   if (CH.r) CH.r.bpm(M.bpm);
   hud(); ocultar();
@@ -370,6 +371,7 @@ function terminarNivel(){
   texto('¡ORDEN LISTA!', W/2, H*.35, '#ffc400', true);
   sonido('nivel');
   setTimeout(() => {
+    bajarMusica(true);
     mostrar(`<h2 id="tituloOrden">¡ORDEN LISTA!</h2>
       <div class="desglose">
         <div class="fila"><span class="que">Ingredientes<small>${ingN} × ${10*E.nivel} pts</small></span><b class="num">0</b></div>
@@ -990,25 +992,26 @@ const PAT = {   // 32 pasos = 2 compases de semicorcheas
 function prepMusica(){
   if (M.gain) return;
   M.gain = AC.createGain(); M.gain.gain.value = .5; M.gain.connect(AC.destination);
+  M.fx = AC.createGain(); M.fx.gain.value = .5; M.fx.connect(AC.destination);   // golpes del desglose (no se bajan)
   const n = AC.sampleRate*.5, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = Math.random()*2 - 1;
   M.ruido = b;
 }
 function envolvente(g, t, vol, dur){ g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); }
-function bombo(t){
+function bombo(t, sal = M.gain){
   const o = AC.createOscillator(), g = AC.createGain();
   o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .18);
-  envolvente(g, t, .9, .45); o.connect(g).connect(M.gain); o.start(t); o.stop(t + .46);
+  envolvente(g, t, .9, .45); o.connect(g).connect(sal); o.start(t); o.stop(t + .46);
 }
-function ruido(t, dur, tipo, f, vol){
+function ruido(t, dur, tipo, f, vol, sal = M.gain){
   const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain();
   s.buffer = M.ruido; fl.type = tipo; fl.frequency.value = f;
-  envolvente(g, t, vol, dur); s.connect(fl).connect(g).connect(M.gain); s.start(t); s.stop(t + dur);
+  envolvente(g, t, vol, dur); s.connect(fl).connect(g).connect(sal); s.start(t); s.stop(t + dur);
 }
-function tarola(t){
-  ruido(t, .2, 'bandpass', 1800, .45);
+function tarola(t, sal = M.gain, vol = .45){
+  ruido(t, .2, 'bandpass', 1800, vol, sal);
   const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = 190;
-  envolvente(g, t, .25, .12); o.connect(g).connect(M.gain); o.start(t); o.stop(t + .13);
+  envolvente(g, t, vol*.55, .12); o.connect(g).connect(sal); o.start(t); o.stop(t + .13);
 }
 function bajo(t, n, dur){
   const o = AC.createOscillator(), fl = AC.createBiquadFilter(), g = AC.createGain();
@@ -1037,7 +1040,36 @@ function programar(){
     M.t += sp; M.paso++;
   }
 }
-function hat(t, vol){ ruido(t, .045, 'highpass', 7000, vol); }
+function hat(t, vol, sal){ ruido(t, .045, 'highpass', 7000, vol, sal); }
+// Volumen de la música de fondo: baja durante el desglose y vuelve al empezar el nivel
+function bajarMusica(bajar){
+  if (!AC || !M.gain) return;
+  M.gain.gain.setTargetAtTime(bajar ? .12 : .5, AC.currentTime, bajar ? .12 : .25);
+}
+// Golpes del desglose de puntos (van aunque la música esté apagada; se callan con los efectos)
+function golpe(k){
+  if (!AC || mute) return; prepMusica();
+  const t = AC.currentTime + .01;
+  bombo(t, M.fx); hat(t, .2, M.fx);
+  if (k === 2){ tarola(t, M.fx, .55); bombo(t + .11, M.fx); }
+}
+function remate(conRedoble){   // redoble de tarola y luego el golpe fuerte (devuelve los segundos hasta el golpe)
+  if (!AC || mute) return 0; prepMusica();
+  const ini = AC.currentTime + .01, d = conRedoble ? .33 : 0, t = ini + d;
+  if (conRedoble) [0, .07, .14, .2, .25, .29].forEach((x, i) => tarola(ini + x, M.fx, .18 + i*.07));
+  bombo(t, M.fx); bombo(t + .19, M.fx); tarola(t, M.fx, .6);
+  ruido(t, .5, 'highpass', 5200, .32, M.fx);                       // platillo
+  const o = AC.createOscillator(), g = AC.createGain();             // 808 que cae
+  o.type = 'sine'; o.frequency.setValueAtTime(98, t); o.frequency.exponentialRampToValueAtTime(41, t + .7);
+  envolvente(g, t, .9, 1.1); o.connect(g).connect(M.fx); o.start(t); o.stop(t + 1.15);
+  [57, 64, 69, 72].forEach(n => {                                   // acorde de remate
+    const a = AC.createOscillator(), ga = AC.createGain(), fl = AC.createBiquadFilter();
+    a.type = 'sawtooth'; a.frequency.value = midi(n); fl.type = 'lowpass'; fl.frequency.value = 2200;
+    envolvente(ga, t, .045, .7); a.connect(fl).connect(ga).connect(M.fx); a.start(t); a.stop(t + .72);
+  });
+  [.38, .57].forEach(x => hat(t + x, .15, M.fx));
+  return d;
+}
 function musica(sonar){
   sonar = !!(sonar && M.on && AC);
   if (sonar === M.sonando) return;
@@ -1272,6 +1304,7 @@ function desglose(valores){
     cancelAnimationFrame(raf); clearTimeout(timer);
     filas.forEach((f, k) => { f.classList.add('ver'); f.querySelector('.num').textContent = fmt(desde(valores[k])[1]); });
     rociar(filas[3].querySelector('.mancha'), true);
+    remate(false);
     hud();
   }
   function siguiente(){
@@ -1290,7 +1323,8 @@ function desglose(valores){
       const tic = Math.floor(u*14);
       if (tic !== ultimo && u < 1){ ultimo = tic; tono(700 + k*120 + u*500, .03, 'square', .025); }
       if (u < 1) raf = requestAnimationFrame(paso);
-      else { fin(f, b); if (k === 3) [784,1046,1318].forEach((q,j) => setTimeout(() => tono(q,.14,'square',.06), j*90)); else tono(k === 2 ? 1046 : 880, .12, 'square', .05); timer = setTimeout(siguiente, k === 2 ? 450 : 250); }
+      else if (k === 3){ listo = true; timer = setTimeout(() => { fin(f, b); hud(); }, remate(true)*1000); }
+      else { fin(f, b); golpe(k); timer = setTimeout(siguiente, k === 2 ? 450 : 250); }
     })(t0);
   }
   if (quieto) terminar(); else timer = setTimeout(siguiente, 350);
