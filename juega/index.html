@@ -148,6 +148,7 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 .tarjeta ul.reglas li:first-child{margin-top:10px}
 .ingr{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 3px;margin:0 0 2px;text-indent:0}
 .ingr i{width:36px;height:36px;background:0 0/500% 100% no-repeat}
+.ingr i.pan,.overlay.alto .ingr i.pan{width:52px;height:34px;background-size:260px 52px;background-position:-208px -18px}   /* cuadro 5: el pan de lado, como en la torre */
 @media (max-height:800px){.overlay.alto .ingr i{width:33px;height:33px}}
 .cargando{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0 10px;color:#555;font-size:13px;font-weight:600}
 .cargando .hamb{width:52px;height:52px;fill:var(--rojo);overflow:visible}
@@ -439,7 +440,7 @@ const instrucciones = () => `<h2 aria-label="INSTRUCCIONES">${brincado('INSTRUCC
     <ul class="reglas">
       <li>${filaIngredientes()}Atrapa todo lo bueno</li>
       <li>${filaMalos()}Esquiva las porquerías</li>
-      <li>El tostador avienta el pan de arriba: atrápalo para cerrar la orden y pasar de nivel… o déjalo pasar para hacerla más alta y ganar más puntos.</li>
+      <li><span class="ingr"><i class="pan" role="img" aria-label="Pan" title="Pan" style="background-image:url(${SPRITES.panArriba.src})"></i></span>Atrapa el pan para cerrar la orden y pasar de nivel</li>
       <li>A partir del nivel 10, si te mueves muy rápido con una torre alta… ¡se cae!</li>
     </ul>`;
 function pantallaInicio(){
