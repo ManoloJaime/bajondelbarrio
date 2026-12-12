@@ -257,6 +257,10 @@ const SPRITES = {
 };
 const SP_FPS = 8;   // velocidad del giro al caer
 const NIVEL_DERRUMBE = 10;   // desde este nivel la torre se cae si mueves al chef muy rápido
+// Dificultad: sube rápido hasta el nivel 10, luego más despacio, y se queda fija desde el NIVEL_TOPE (los puntos sí siguen subiendo)
+const NIVEL_TOPE = 30;
+const dif = () => Math.min(E.nivel, NIVEL_TOPE);
+const velCaida = () => { const d = dif(); return 1.9 + .32*Math.min(d, 10) + .11*Math.max(0, d - 10); };   // nivel 1: 2.2 · nivel 10: 5.1 · nivel 30: 7.3
 Object.values(SPRITES).forEach(sp => {
   sp.img = new Image();
   sp.img.onload = () => { sp.listo = true; };
@@ -620,10 +624,10 @@ function mover(){
 }
 
 function soltar(){
-  const malo = Math.random() < Math.min(.45, .14 + E.nivel*.05);
+  const malo = Math.random() < Math.min(.42, .14 + dif()*.035);
   const m = plateW*.5;
   const x = m + Math.random()*(W - 2*m);
-  const v = (1.9 + E.nivel*.32 + Math.random()*.9)*S;
+  const v = (velCaida() + Math.random()*.9)*S;
   if (malo){
     const tipo = pick(MALOS), sp = spListo(tipo, 'caida');
     const z = 46*S, vis = sp ? 112*S : 0;   // vis: tamaño del cuadro del sprite (el dibujo ocupa ~60%); z sigue siendo el tamaño para atraparlo
@@ -694,7 +698,7 @@ function derrumbe(msg){
 
 function paso(){
   mover();
-  if (--E.spawn <= 0){ soltar(); E.spawn = Math.max(22, 60 - E.nivel*5) + Math.random()*22; }
+  if (--E.spawn <= 0){ soltar(); E.spawn = Math.max(26, 60 - dif()*3) + Math.random()*22; }
   if (!E.panAire && E.capas.length >= 4 && --E.tost <= 0) lanzarPan();
 
   const top = E.capas[E.capas.length-1];
@@ -709,7 +713,7 @@ function paso(){
     const it = E.items[i];
     if (it.pan && it.subiendo){
       // sube y sale por arriba; fuera de cámara espera un instante y reaparece cayendo vertical
-      if (it.esp){ if (--it.esp === 0){ ponerSpritePan(it); it.subiendo = false; it.x = plateW*.6 + Math.random()*(W - plateW*1.2); it.y = -it.h*2; it.vx = 0; it.g = 0; it.vy = (2.7 + E.nivel*.3)*S; } continue; }
+      if (it.esp){ if (--it.esp === 0){ ponerSpritePan(it); it.subiendo = false; it.x = plateW*.6 + Math.random()*(W - plateW*1.2); it.y = -it.h*2; it.vx = 0; it.g = 0; it.vy = (velCaida() + .5)*S; } continue; }
       it.vy += it.g; it.y += it.vy;
       if (it.y + it.h < 0){ it.esp = 75; it.y = -300; it.vy = 0; }
       continue;
