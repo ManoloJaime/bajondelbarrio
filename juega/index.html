@@ -35,6 +35,14 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 .ticket::after{bottom:0;transform:scaleY(-1)}
 .tarjeta{background:#fff;color:#111;border-left:4px solid #000;border-right:4px solid #000;width:100%;overflow:auto;padding:16px 20px 14px;text-align:center}
 .tarjeta h2{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(30px,8vw,40px);line-height:1.05;color:var(--rojo);text-shadow:3px 3px 0 #000;margin-bottom:8px}
+.portada{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px 16px max(28px,env(safe-area-inset-bottom));background:rgba(0,0,0,.6);transition:opacity .35s}
+.portada.fuera{opacity:0;pointer-events:none}
+.portada-dibujo{flex:1;min-height:0;width:100%;max-width:560px;display:flex;align-items:center;justify-content:center}
+.portada-dibujo img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 8px 0 rgba(0,0,0,.35))}
+.portada-hueco{width:min(100%,420px);aspect-ratio:1;max-height:100%;border:3px dashed rgba(255,255,255,.6);border-radius:18px;display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:22px;letter-spacing:1px;color:rgba(255,255,255,.75);text-align:center;padding:20px}
+.btn-iniciar{font-size:clamp(26px,7vw,34px);padding:12px 52px;flex:none;animation:late 1.6s ease-in-out infinite}
+@keyframes late{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.btn-iniciar{animation:none}}
 .tarjeta h2.aerosol-titulo{position:relative;isolation:isolate;width:fit-content;max-width:100%;margin:4px auto 14px;padding:.15em .6em;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.45)}
 .aerosol-fondo{position:absolute;left:-8%;top:-20%;width:116%;height:140%;z-index:-1;pointer-events:none;overflow:visible}
 .aerosol-fondo .linea{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -86,7 +94,11 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
     <div class="chip guacala">GUÁCALA<div id="hAsco"><span></span><span></span><span></span></div></div>
     <div class="chip">RÉCORD<b id="hRecord">0</b></div>
   </div>
-  <div class="overlay" id="ov"><div class="ticket"><div class="tarjeta" id="tarjeta"></div></div></div>
+  <div class="portada" id="portada">
+    <div class="portada-dibujo" id="portadaDibujo"><div class="portada-hueco">AQUÍ VA TU DIBUJO</div></div>
+    <button class="btn btn-iniciar" id="btnIniciar">INICIAR</button>
+  </div>
+  <div class="overlay oculto" id="ov"><div class="ticket"><div class="tarjeta" id="tarjeta"></div></div></div>
 </main>
 
 <script src="../chef.js"></script>
@@ -1165,6 +1177,26 @@ const grafiti = (function(){
   };
 })();
 
+// ---------- Pantalla de portada (antes de las instrucciones) ----------
+const PORTADA_IMG = '';   // ej. 'sprites/portada.webp'; mientras esté vacío se ve el recuadro punteado
+function portada(){
+  const p = $('portada');
+  if (PORTADA_IMG){
+    const img = new Image();
+    img.alt = 'La Torre del Bajón';
+    img.onload = () => { const d = $('portadaDibujo'); d.innerHTML = ''; d.appendChild(img); };
+    img.src = PORTADA_IMG;
+  }
+  const iniciar = () => {
+    audio();
+    p.classList.add('fuera');
+    setTimeout(() => p.remove(), 400);
+    pantallaInicio();   // de aquí en adelante, todo igual que antes
+  };
+  $('btnIniciar').onclick = iniciar;
+  accion = iniciar;     // Enter o espacio también inician
+}
+
 // ---------- Bucle ----------
 let ult = performance.now(), acc = 0;
 function loop(t){
@@ -1243,7 +1275,7 @@ addEventListener('resize', () => { ajustar(); cargarFondo(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(hacerFondo);
 
 montarChef();
-ajustar(); hud(); pantallaInicio();
+ajustar(); hud(); portada();
 cargarTop();
 requestAnimationFrame(loop);
 })();
