@@ -84,6 +84,24 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 .top td:nth-child(3){text-align:right}
 .top td:last-child{font-family:'Work Sans',sans-serif;font-size:12px;color:#777;text-align:right;width:62px;white-space:nowrap;letter-spacing:0}
 .top tr.yo td{background:#ffe9a8}
+/* Pizarra (tabla de puntuaciones) */
+.ticket.pizarra{padding:0 0 8px;filter:drop-shadow(6px 6px 0 rgba(0,0,0,.55))}
+.ticket.pizarra::before{display:none}
+.ticket.pizarra::after{left:14%;right:14%;bottom:0;height:13px;transform:none;border:3px solid #000;border-radius:3px;background:linear-gradient(#fff,#d9d6cc) 22% 45%/30px 5px no-repeat,linear-gradient(#ffd84d,#d9b42c) 36% 45%/20px 5px no-repeat,linear-gradient(#ff9fb0,#e07a8e) 72% 45%/16px 5px no-repeat,linear-gradient(#8a5a2b,#5e3a17)}
+.ticket.pizarra .tarjeta{border:12px solid;border-image:repeating-linear-gradient(90deg,#8a5a2b 0 7px,#7a4c22 7px 10px,#96632f 10px 16px) 12;box-shadow:0 0 0 3px #000,inset 0 0 0 2px #4a2a10,inset 0 0 45px rgba(0,0,0,.6);background:radial-gradient(ellipse at 28% 18%,rgba(255,255,255,.08),transparent 55%),radial-gradient(ellipse at 78% 82%,rgba(255,255,255,.06),transparent 50%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),#1e2a24;color:#f1efe6;padding:16px 16px 18px}
+.ticket.pizarra .tarjeta h2{color:#fbfaf4;text-shadow:0 0 1px #fff,0 0 8px rgba(255,255,255,.3);letter-spacing:3px;filter:url(#tiza)}
+.ticket.pizarra .tarjeta p{color:#f1efe6}
+.ticket.pizarra .cargando{color:rgba(241,239,230,.7)}
+.tablero{margin:10px 0 4px;padding:8px 10px 6px;border:8px solid;border-image:repeating-linear-gradient(90deg,#8a5a2b 0 7px,#7a4c22 7px 10px,#96632f 10px 16px) 8;box-shadow:0 0 0 3px #000,inset 0 0 30px rgba(0,0,0,.55);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),#1e2a24;color:#f1efe6}
+.ticket.pizarra .tablero{margin:0;padding:0;border:0;box-shadow:none;background:none}
+.tablero .top{margin:2px 0;filter:url(#tiza)}
+.tablero .top td{border-bottom:2px dashed rgba(241,239,230,.22);color:#f1efe6;text-shadow:0 0 1px rgba(255,255,255,.6)}
+.tablero .top td:first-child{color:#ffd84d}
+.tablero .top td:last-child{color:rgba(241,239,230,.55)}
+.tablero .top tr:last-child td{border-bottom:0}
+.tablero .top tr.yo td{background:none;color:#ff9fb0}
+.tablero .top tr.yo td:nth-child(2){text-decoration:underline wavy #ff9fb0 2px;text-underline-offset:4px}
+.tablero .tip{color:rgba(241,239,230,.6)!important}
 .cargando{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0 10px;color:#555;font-size:13px;font-weight:600}
 .cargando span{font-size:40px;line-height:1;animation:brinca .9s ease-in-out infinite}
 @keyframes brinca{0%,100%{transform:translateY(0) rotate(-12deg)}50%{transform:translateY(-10px) rotate(12deg)}}
@@ -98,6 +116,7 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tiza"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" result="r"/><feDisplacementMap in="SourceGraphic" in2="r" scale="2.4"/></filter></svg>
 <header class="barra">
   <a href="../">← Volver</a>
   <h1>LA TORRE DEL BAJÓN</h1>
@@ -286,7 +305,8 @@ function hud(){
   [...$('hAsco').children].forEach((s,i) => s.classList.toggle('on', i < E.asco));
 }
 let accion = null;
-function mostrar(html, txtBoton, fn){
+function mostrar(html, txtBoton, fn, estilo){
+  $('ov').firstElementChild.className = 'ticket' + (estilo ? ' ' + estilo : '');   // 'pizarra' para el top 10
   $('tarjeta').innerHTML = html + `<button class="btn" id="accion">${txtBoton}</button>`;
   accion = () => {
     audio();
@@ -1076,16 +1096,16 @@ function entraAlTop(p){
 const esc = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function tablaTop(yo){
   const filas = TOP.lista.slice(0, 10);
-  if (!filas.length) return '<p class="tip">Todavía no hay puntajes. ¡Sé el primero!</p>';
+  if (!filas.length) return '<div class="tablero"><p class="tip">Todavía no hay puntajes. ¡Sé el primero!</p></div>';
   let marcado = false;
   const tr = filas.map((r, i) => {
     const es = yo && !marcado && r.n === yo.n && +r.p === yo.p; if (es) marcado = true;
     return `<tr${es ? ' class="yo"' : ''}><td>${i + 1}</td><td>${esc(r.n)}</td><td>${+r.p}</td><td>nivel ${+r.l}</td></tr>`;
   }).join('');
-  return `<table class="top">${tr}</table><p class="tip">${TOP.global ? 'Top 10 de todos los jugadores' : 'Top 10 en este aparato'}</p>`;
+  return `<div class="tablero"><table class="top">${tr}</table><p class="tip">${TOP.global ? 'Top 10 de todos los jugadores' : 'Top 10 en este aparato'}</p></div>`;
 }
 function pantallaTop(){
-  mostrar('<h2>TOP 10</h2><div id="tablaTop">' + CARGANDO + '</div>', 'VOLVER', pantallaInicio);
+  mostrar('<h2>TOP 10</h2><div id="tablaTop">' + CARGANDO + '</div>', 'VOLVER', pantallaInicio, 'pizarra');
   cargarTop().then(() => { const c = $('tablaTop'); if (c) c.innerHTML = tablaTop(); });
 }
 function pedirIniciales(p, l){
@@ -1120,7 +1140,7 @@ function pedirIniciales(p, l){
     let aviso = '';
     try { TOP.lista = await servidor(r); TOP.global = true; }
     catch(e){ TOP.lista = guardarLocal(r); TOP.global = false; if (TOP_URL) aviso = '<p class="tip">No hubo conexión: se guardó solo en este aparato.</p>'; }
-    mostrar(`<h2>TOP 10</h2><div id="tablaTop">${tablaTop(r)}</div>${aviso}`, 'OTRA VEZ', nuevoJuego);
+    mostrar(`<h2>TOP 10</h2><div id="tablaTop">${tablaTop(r)}</div>${aviso}`, 'OTRA VEZ', nuevoJuego, 'pizarra');
   }
 }
 addEventListener('keydown', e => { if (teclasIni) teclasIni(e); }, true);
