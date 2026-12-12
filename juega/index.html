@@ -58,6 +58,7 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 .btn{font-family:Anton,sans-serif;font-size:22px;letter-spacing:1px;background:var(--rojo);color:#fff;border:3px solid #000;border-radius:999px;padding:10px 28px;cursor:pointer;box-shadow:4px 4px 0 #000;margin-top:8px}
 .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
 .tip{font-size:12px!important;color:#555}
+.lt{display:inline-block}
 .desglose{margin:8px 0 6px;text-align:left}
 .fila{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 2px;border-bottom:2px dashed #bbb;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
 .fila.ver{opacity:1;transform:none}
@@ -392,12 +393,12 @@ function terminarNivel(){
   sonido('nivel');
   setTimeout(() => {
     bajarMusica(true);
-    mostrar(`<h2 id="tituloOrden">¡ORDEN LISTA!</h2>
+    mostrar(`<h2 id="tituloOrden" aria-label="¡ORDEN LISTA!">${brincado('¡ORDEN LISTA!')}</h2>
       <div class="desglose">
         <div class="fila"><span class="que">Ingredientes<small>${ingN} × ${10*E.nivel} pts</small></span><b class="num">0</b></div>
         <div class="fila"><span class="que">Bono de torre<small>${pisos} × ${pisos} pisos × 10</small></span><b class="num">0</b></div>
         <div class="fila total"><span class="que">Puntos este nivel</span><b class="num">0</b></div>
-        <div class="fila acum"><span class="que">PUNTUACIÓN TOTAL</span><span class="mancha-caja"><canvas class="mancha" aria-hidden="true"></canvas><b class="num">${fmt(antes)}</b></span></div>
+        <div class="fila acum"><span class="que">PUNTUACIÓN TOTAL</span><span class="mancha-caja"><canvas class="mancha" aria-hidden="true"></canvas><b class="num">${brincado(fmt(antes), true)}</b></span></div>
       </div>`,
       'SIGUIENTE NIVEL', () => { E.nivel++; empezarNivel(); });
     grafiti($('tituloOrden'));
@@ -1311,18 +1312,30 @@ const grafiti = (function(){
 
 // ---------- Desglose de puntos al terminar nivel (los números van subiendo) ----------
 const fmt = n => Math.round(n).toLocaleString('es-MX');
+// Letras "brincadas": cada letra con un ligero desnivel y giro, como rotulado a mano
+const DESNIVEL = Array.from({length:16}, () => [(Math.random()*2 - 1)*.06, (Math.random()*2 - 1)*4]);
+function brincado(txt, desdeDerecha){
+  const c = [...String(txt)], L = c.length;
+  return c.map((ch, i) => {
+    if (ch === ' ') return ' ';
+    const [dy, r] = DESNIVEL[(desdeDerecha ? L - 1 - i : i) % DESNIVEL.length];
+    return `<span class="lt" style="transform:translateY(${dy.toFixed(3)}em) rotate(${r.toFixed(1)}deg)">${ch}</span>`;
+  }).join('');
+}
+// Pone un número en su fila; el de la puntuación total va brincado (por posición desde la derecha, para que no tiemble al contar)
+const ponNum = (n, v) => { if (n.closest('.acum')){ n.innerHTML = brincado(fmt(v), true); n.setAttribute('aria-label', fmt(v)); } else n.textContent = fmt(v); };
 function desglose(valores){
   const filas = [...document.querySelectorAll('#tarjeta .fila')];
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let i = 0, raf = 0, timer = 0, listo = false;
-  const fin = (f, v) => { const n = f.querySelector('.num'); n.textContent = fmt(v); n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); };
+  const fin = (f, v) => { const n = f.querySelector('.num'); ponNum(n, v); n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); };
   const hudPts = v => { $('hPuntos').textContent = Math.round(v); };
   const desde = v => Array.isArray(v) ? v : [0, v];
   hudPts(desde(valores[3])[0]);
   function terminar(){             // un toque mientras cuenta = mostrar todo de golpe
     if (listo) return; listo = true;
     cancelAnimationFrame(raf); clearTimeout(timer);
-    filas.forEach((f, k) => { f.classList.add('ver'); f.querySelector('.num').textContent = fmt(desde(valores[k])[1]); });
+    filas.forEach((f, k) => { f.classList.add('ver'); ponNum(f.querySelector('.num'), desde(valores[k])[1]); });
     rociar(filas[3].querySelector('.mancha'), true);
     remate(false);
     hud();
@@ -1338,7 +1351,7 @@ function desglose(valores){
     (function paso(t){
       if (listo || !f.isConnected) return;
       const u = Math.max(0, Math.min(1, (t - t0)/dur)), v = a + (b - a)*(1 - Math.pow(1 - u, 3));
-      n.textContent = fmt(v);
+      ponNum(n, v);
       if (k === 3) hudPts(v);
       const tic = Math.floor(u*14);
       if (tic !== ultimo && u < 1){ ultimo = tic; tono(700 + k*120 + u*500, .03, 'square', .025); }
