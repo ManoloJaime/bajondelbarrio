@@ -112,7 +112,6 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
     <div class="chip">PUNTOS<b id="hPuntos">0</b></div>
     <div class="chip">NIVEL<b id="hNivel">1</b></div>
     <div class="chip guacala">GUÁCALA<div id="hAsco"><span></span><span></span><span></span></div></div>
-    <div class="chip">RÉCORD<b id="hRecord">0</b></div>
   </div>
   <div class="portada" id="portada">
     <div class="portada-dibujo" id="portadaDibujo"><div class="portada-hueco">AQUÍ VA TU DIBUJO</div></div>
@@ -284,7 +283,6 @@ function alternarSonido(){ mute = !mute; botonSonido(); audio(); }
 function hud(){
   $('hPuntos').textContent = E.puntos; botonPausa();
   $('hNivel').textContent = E.nivel;
-  $('hRecord').textContent = Math.max(record, E.puntos);
   [...$('hAsco').children].forEach((s,i) => s.classList.toggle('on', i < E.asco));
 }
 let accion = null;
