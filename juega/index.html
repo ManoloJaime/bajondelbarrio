@@ -412,12 +412,33 @@ function comoMoverse(){
 const BUENOS_VISTA = [['carne','Carne'],['queso','Queso'],['lechuga','Lechuga'],['jitomate','Jitomate'],['cebolla','Cebolla'],['tocino','Tocino'],['mostaza','Mostaza'],['catsup','Catsup']];
 const filaIngredientes = () => `<span class="ingr">${BUENOS_VISTA.map(([t, n]) =>
   `<i role="img" aria-label="${n}" title="${n}" style="background-image:url(${SPRITES[t].src})"></i>`).join('')}</span>`;
+// Fila con las porquerías: se dibujan con la misma función del juego (o con su sprite cuando exista)
+const MALOS_VISTA = [['calcetin','Calcetín'],['chancla','Chancla'],['lata','Lata'],['espina','Espinas']];
+let iconosMalos = null;
+function filaMalos(){
+  if (!iconosMalos){
+    const antes = ctx, sAntes = S, n = 96;
+    iconosMalos = MALOS_VISTA.map(([t]) => {
+      if (SPRITES[t]) return {sprite:SPRITES[t].src};
+      const c = document.createElement('canvas'); c.width = c.height = n;
+      ctx = c.getContext('2d'); S = 1.6;
+      ctx.translate(n/2, n*.6); dibMalo(t, n*.7);
+      return {url:c.toDataURL()};
+    });
+    ctx = antes; S = sAntes;
+  }
+  return `<span class="ingr">${MALOS_VISTA.map(([t, nom], i) => {
+    const ic = iconosMalos[i];
+    return ic.sprite ? `<i role="img" aria-label="${nom}" title="${nom}" style="background-image:url(${ic.sprite})"></i>`
+                     : `<i role="img" aria-label="${nom}" title="${nom}" style="background:url(${ic.url}) center/contain no-repeat"></i>`;
+  }).join('')}</span>`;
+}
 const instrucciones = () => `<h2 aria-label="INSTRUCCIONES">${brincado('INSTRUCCIONES')}</h2>
     <p>Atrapa los ingredientes y arma la hamburguesa más alta del barrio.</p>
     ${comoMoverse()}
     <ul class="reglas">
       <li>${filaIngredientes()}Atrapa todo lo bueno</li>
-      <li>Esquiva las porquerías: con 3 guácalas pierdes.</li>
+      <li>${filaMalos()}Esquiva las porquerías</li>
       <li>El tostador avienta el pan de arriba: atrápalo para cerrar la orden y pasar de nivel… o déjalo pasar para hacerla más alta y ganar más puntos.</li>
       <li>A partir del nivel 10, si te mueves muy rápido con una torre alta… ¡se cae!</li>
     </ul>`;
