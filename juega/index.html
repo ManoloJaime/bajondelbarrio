@@ -51,18 +51,18 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 @keyframes late{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.btn-iniciar{animation:none}}
 .tarjeta h2.aerosol-titulo{position:relative;isolation:isolate;width:fit-content;max-width:100%;margin:10px auto 18px;padding:.3em .7em;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.45)}
-.franja{position:absolute;left:-12.83%;top:-55.86%;width:125.67%;height:211.7%;z-index:-1;pointer-events:none}   /* franja de aerosol: 4 capas fijas (sprites/franja.webp) que se revelan como antes */
+.franja{position:absolute;left:-12.83%;top:-55.86%;width:125.67%;height:211.7%;z-index:-1;pointer-events:none}   /* franja de aerosol: 4 capas fijas (sprites/franja-capas.webp) que se revelan como antes */
 .franja.espejo{transform:scaleX(-1)}
-.franja i{position:absolute;inset:0;background:url(sprites/franja.webp) 0 0/100% 400% no-repeat}
+.franja i{position:absolute;inset:0;background:url(sprites/franja-capas.webp) 0 0/100% 400% no-repeat}
 .franja .fz1{animation:fz-d .45s cubic-bezier(.35,.1,.45,1) .03s both}
 .franja .fz2{background-position-y:33.333%;animation:fz-d .42s cubic-bezier(.35,.1,.45,1) .24s both}
 .franja .fz2.inv{animation-name:fz-i}
 .franja .fz3{background-position-y:66.667%;animation:fz-i .3s cubic-bezier(.35,.1,.45,1) .56s both}
 .franja .fz3.inv{animation-name:fz-d}
 .franja .fz4{background-position-y:100%;animation:fz-escurre 1.25s cubic-bezier(.5,0,.9,.7) .62s both}
-@keyframes fz-d{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
-@keyframes fz-i{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
-@keyframes fz-escurre{from{clip-path:inset(0 0 35% 0)}20%{clip-path:inset(0 0 29% 0)}to{clip-path:inset(0)}}
+@keyframes fz-d{from{-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0)}to{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0)}}
+@keyframes fz-i{from{-webkit-clip-path:inset(0 0 0 100%);clip-path:inset(0 0 0 100%)}to{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0)}}
+@keyframes fz-escurre{from{-webkit-clip-path:inset(0 0 35% 0);clip-path:inset(0 0 35% 0)}20%{-webkit-clip-path:inset(0 0 29% 0);clip-path:inset(0 0 29% 0)}to{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0)}}
 
 @media (prefers-reduced-motion:reduce){.franja i{animation:none!important}}
 
@@ -1394,10 +1394,10 @@ addEventListener('pagehide', () => {
   if (['jugando','pausa','celebrando'].includes(E.estado)) reportarPartida('salió del juego');
 });
 
-// ---------- Grafiti: franja de aerosol fija (sprites/franja.webp) detrás de títulos y anuncios ----------
+// ---------- Grafiti: franja de aerosol fija (sprites/franja-capas.webp) detrás de títulos y anuncios ----------
 // Son 4 capas fijas (3 pasadas de aerosol con su brisa y los escurridos) en una sola imagen; se revelan con
 // máscaras en el mismo orden y ritmo que el aerosol original, pero sin generarlo cada vez (mucho más ligero).
-const FRANJA = 'sprites/franja.webp';
+const FRANJA = 'sprites/franja-capas.webp';
 new Image().src = FRANJA;   // precarga para que salga al instante
 function grafiti(h){
   h.classList.add('aerosol-titulo');
