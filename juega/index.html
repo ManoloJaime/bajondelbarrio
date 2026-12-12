@@ -142,7 +142,10 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 @keyframes ic-fl-izq{0%,4%,30%,82%,99%,100%{opacity:.2}10%,24%,87%,94%{opacity:1}}
 @keyframes ic-fl-der{0%,36%,74%,100%{opacity:.2}42%,68%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.como *{animation:none!important}.como.tactil .capa:last-child{display:none}}
-.ingr{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 3px;margin:4px 0 2px -28px;text-indent:0}
+.tarjeta ul.reglas{text-align:center}
+.tarjeta ul.reglas li{padding-left:0;text-indent:0}
+.tarjeta ul.reglas li:first-child{margin-top:12px}
+.ingr{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 3px;margin:4px 0 2px;text-indent:0}
 .ingr i{width:36px;height:36px;background:0 0/500% 100% no-repeat}
 @media (max-height:800px){.overlay.alto .ingr i{width:33px;height:33px}}
 .cargando{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0 10px;color:#555;font-size:13px;font-weight:600}
@@ -411,11 +414,11 @@ const filaIngredientes = () => `<span class="ingr">${BUENOS_VISTA.map(([t, n]) =
 const instrucciones = () => `<h2 aria-label="INSTRUCCIONES">${brincado('INSTRUCCIONES')}</h2>
     <p>Atrapa los ingredientes y arma la hamburguesa más alta del barrio.</p>
     ${comoMoverse()}
-    <ul>
-      <li>🍔 Atrapa todo lo bueno:${filaIngredientes()}</li>
-      <li>🧦 Esquiva las porquerías: con 3 guácalas pierdes.</li>
-      <li>🍞 El tostador avienta el pan de arriba: atrápalo para cerrar la orden y pasar de nivel… o déjalo pasar para hacerla más alta y ganar más puntos.</li>
-      <li>⚠️ A partir del nivel 10, si te mueves muy rápido con una torre alta… ¡se cae!</li>
+    <ul class="reglas">
+      <li>Atrapa todo lo bueno:${filaIngredientes()}</li>
+      <li>Esquiva las porquerías: con 3 guácalas pierdes.</li>
+      <li>El tostador avienta el pan de arriba: atrápalo para cerrar la orden y pasar de nivel… o déjalo pasar para hacerla más alta y ganar más puntos.</li>
+      <li>A partir del nivel 10, si te mueves muy rápido con una torre alta… ¡se cae!</li>
     </ul>`;
 function pantallaInicio(){
   mostrar(instrucciones(), '¡A COCINAR!', nuevoJuego, 'alto');
