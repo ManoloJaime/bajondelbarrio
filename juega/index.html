@@ -60,9 +60,16 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 .fila .que small{display:block;font-weight:400;font-size:12px;color:#555}
 .fila .num{font-family:Anton,sans-serif;font-size:26px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fila.total{border-bottom:0;border-top:3px solid #000;margin-top:2px}
-.fila.total .num{font-size:44px;color:var(--rojo)}
-.fila.acum{border-bottom:0;padding-top:0}
-.fila.acum .num{font-size:22px}
+.fila.total .num{font-size:34px;color:var(--rojo)}
+.fila.acum{flex-direction:column;justify-content:center;gap:14px;border-bottom:0;padding:12px 0 66px}
+.fila.acum .que{position:relative;z-index:1;font-family:Anton,sans-serif;font-weight:400;font-size:15px;letter-spacing:2px}
+.mancha-caja{position:relative;isolation:isolate;display:inline-block;padding:0 14px}
+.mancha{position:absolute;left:50%;top:50%;width:270px;height:180px;transform:translate(-50%,-34%);z-index:-1;pointer-events:none}
+.fila.acum .num{position:relative;font-size:clamp(46px,14vw,60px);color:#fff;text-shadow:3px 3px 0 var(--rojo)}
+.fila.acum .num.pop{animation:popTotal .45s ease-out}
+@media (max-height:700px){.desglose .fila{padding-top:4px;padding-bottom:4px}.fila.acum{gap:10px;padding:6px 0 56px}.tarjeta h2.aerosol-titulo{margin-bottom:8px}}
+@keyframes popTotal{0%{transform:scale(1)}30%{transform:scale(1.35) rotate(-3deg)}60%{transform:scale(.95) rotate(1deg)}100%{transform:scale(1)}}
+.tarjeta #accion{position:relative;z-index:1}
 .num.pop{animation:pop .3s ease-out}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
 .btn.sec{background:#111;font-size:18px;padding:8px 22px;margin-left:6px}
@@ -339,7 +346,7 @@ function terminarNivel(){
         <div class="fila"><span class="que">Ingredientes<small>${ingN} × ${10*E.nivel} pts</small></span><b class="num">0</b></div>
         <div class="fila"><span class="que">Bono de torre<small>${pisos} × ${pisos} pisos × 10</small></span><b class="num">0</b></div>
         <div class="fila total"><span class="que">Este nivel</span><b class="num">0</b></div>
-        <div class="fila acum"><span class="que">Puntuación</span><b class="num">${fmt(antes)}</b></div>
+        <div class="fila acum"><span class="que">PUNTUACIÓN TOTAL</span><span class="mancha-caja"><canvas class="mancha" aria-hidden="true"></canvas><b class="num">${fmt(antes)}</b></span></div>
       </div>`,
       'SIGUIENTE NIVEL', () => { E.nivel++; empezarNivel(); });
     grafiti($('tituloOrden'));
@@ -1208,6 +1215,7 @@ function desglose(valores){
     if (listo) return; listo = true;
     cancelAnimationFrame(raf); clearTimeout(timer);
     filas.forEach((f, k) => { f.classList.add('ver'); f.querySelector('.num').textContent = fmt(desde(valores[k])[1]); });
+    rociar(filas[3].querySelector('.mancha'), true);
     hud();
   }
   function siguiente(){
@@ -1215,23 +1223,76 @@ function desglose(valores){
     if (i >= filas.length){ listo = true; hud(); return; }
     const f = filas[i], n = f.querySelector('.num'), [a, b] = desde(valores[i]), k = i++;
     f.classList.add('ver');
-    const dur = Math.min(1100, 350 + (b - a)/4), t0 = performance.now();
+    if (k === 3){ rociar(f.querySelector('.mancha')); psst(); }
+    const dur = Math.min(1100, 350 + (b - a)/4), t0 = performance.now() + (k === 3 ? 320 : 0);
     let ultimo = -1;
     (function paso(t){
       if (listo || !f.isConnected) return;
-      const u = Math.min(1, (t - t0)/dur), v = a + (b - a)*(1 - Math.pow(1 - u, 3));
+      const u = Math.max(0, Math.min(1, (t - t0)/dur)), v = a + (b - a)*(1 - Math.pow(1 - u, 3));
       n.textContent = fmt(v);
       if (k === 3) hudPts(v);
       const tic = Math.floor(u*14);
       if (tic !== ultimo && u < 1){ ultimo = tic; tono(700 + k*120 + u*500, .03, 'square', .025); }
       if (u < 1) raf = requestAnimationFrame(paso);
-      else { fin(f, b); tono(k === 2 ? 1046 : 880, .12, 'square', .05); timer = setTimeout(siguiente, k === 2 ? 450 : 250); }
+      else { fin(f, b); if (k === 3) [784,1046,1318].forEach((q,j) => setTimeout(() => tono(q,.14,'square',.06), j*90)); else tono(k === 2 ? 1046 : 880, .12, 'square', .05); timer = setTimeout(siguiente, k === 2 ? 450 : 250); }
     })(t0);
   }
   if (quieto) terminar(); else timer = setTimeout(siguiente, 350);
   const sig = accion;
   accion = () => { if (!listo){ terminar(); return; } sig(); };
   $('accion').onclick = accion;
+}
+
+// Mancha de aerosol con escurridos detrás de la puntuación total
+function rociar(cv, deGolpe){
+  if (!cv || cv.dataset.listo) return; cv.dataset.listo = 1;
+  const W = 270, H = 180, dpr = Math.min(2, devicePixelRatio || 1), c = cv.getContext('2d');
+  cv.width = W*dpr; cv.height = H*dpr; c.scale(dpr, dpr);
+  const cx = W/2, cy = H*.4, R = 46, sx = 1.7, rojo = '#111';
+  const gau = () => Math.sqrt(-2*Math.log(Math.random() || 1e-9))*Math.cos(2*Math.PI*Math.random());
+  const punto = (x, y, r, a) => { c.globalAlpha = a; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+  c.fillStyle = rojo;
+  function rafaga(){
+    for (let j = 0; j < 340; j++){             // núcleo denso
+      const an = Math.random()*7, r = Math.abs(gau())*R*.42;
+      punto(cx + Math.cos(an)*r*sx, cy + Math.sin(an)*r, 2 + Math.random()*3, .9);
+    }
+    for (let j = 0; j < 160; j++){             // brisa fina de alrededor
+      const an = Math.random()*7, r = R*(.45 + Math.abs(gau())*.55);
+      punto(cx + Math.cos(an)*r*sx, cy + Math.sin(an)*r, .35 + Math.random()*.9, .15 + Math.random()*.5);
+    }
+  }
+  const gotas = Array.from({length: 3 + (Math.random()*2|0)}, () => {
+    const dx = (Math.random() - .5)*R*sx*.9;
+    return {x: cx + dx, y: cy + R*.45*Math.sqrt(Math.max(0, 1 - (dx/(R*sx*.6))**2)),
+            L: 28 + Math.random()*42, w: 5 + Math.random()*3.5, f: Math.random()*6};
+  });
+  function escurrir(e){
+    c.globalAlpha = 1; c.strokeStyle = rojo; c.lineCap = 'round';
+    gotas.forEach(g => {
+      const y1 = g.y + g.L*e, x1 = g.x + Math.sin(g.f + e*3)*1.2;
+      c.lineWidth = g.w; c.beginPath(); c.moveTo(g.x, g.y); c.lineTo(x1, y1); c.stroke();
+      if (e >= 1) punto(x1, y1, g.w*.68, 1);
+    });
+  }
+  if (deGolpe || matchMedia('(prefers-reduced-motion: reduce)').matches){
+    for (let k = 0; k < 18; k++) rafaga(); escurrir(1); return;
+  }
+  let n = 0;
+  (function paso(){
+    if (!cv.isConnected) return;
+    if (n < 18) rafaga(); else escurrir(Math.min(1, (n - 18)/40));
+    if (++n <= 58) requestAnimationFrame(paso);
+  })();
+}
+function psst(){                               // ruido de lata de aerosol
+  if (!AC || mute) return;
+  const t = AC.currentTime, n = AC.sampleRate*.4 | 0, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random()*2 - 1;
+  const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = b; fl.type = 'highpass'; fl.frequency.value = 2500;
+  g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(.12, t + .04); g.gain.exponentialRampToValueAtTime(.001, t + .4);
+  s.connect(fl).connect(g).connect(AC.destination); s.start(t);
 }
 
 // ---------- Pantalla de portada (antes de las instrucciones) ----------
