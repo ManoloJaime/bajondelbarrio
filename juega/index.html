@@ -157,6 +157,12 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 @keyframes sp-gira{from{background-position-x:0}to{background-position-x:var(--fin)}}
 @media (prefers-reduced-motion:reduce){.ingr i{animation:none!important}}
 @media (max-height:800px){.overlay.alto .ingr i{width:33px;height:33px}}
+.anuncio{position:absolute;left:0;right:0;top:38%;z-index:3;pointer-events:none;display:flex;justify-content:center;transition:opacity .45s}
+.anuncio.fuera{opacity:0}
+.anuncio-txt{position:relative;isolation:isolate;width:100%;padding:.12em 0 .18em;text-align:center;font-family:Anton,sans-serif;font-size:clamp(44px,13vw,76px);letter-spacing:.06em;line-height:1;color:#fff;text-shadow:3px 3px 0 rgba(0,0,0,.45);animation:anuncio-entra .45s cubic-bezier(.2,1.4,.4,1) both .12s}
+.anuncio .aerosol-fondo{left:-4%;width:108%}
+@keyframes anuncio-entra{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.anuncio-txt{animation:none}}
 .cargando{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0 10px;color:#555;font-size:13px;font-weight:600}
 .cargando .hamb{width:52px;height:52px;fill:var(--rojo);overflow:visible}
 .cargando .hamb path{transform-box:fill-box;animation:2.8s ease-out infinite both}
@@ -467,6 +473,17 @@ function nuevoJuego(){
   nuevaPartida();
   empezarNivel();
 }
+// Anuncio "NIVEL X" con una franja de grafiti que cruza la pantalla
+function anuncioNivel(n){
+  document.querySelectorAll('.anuncio').forEach(a => a.remove());
+  const a = document.createElement('div');
+  a.className = 'anuncio'; a.setAttribute('aria-live', 'polite');
+  a.innerHTML = `<div class="anuncio-txt" aria-label="NIVEL ${n}">${brincado('NIVEL ' + n)}</div>`;
+  $('escena').appendChild(a);
+  grafiti(a.firstElementChild);
+  setTimeout(() => a.classList.add('fuera'), 1700);
+  setTimeout(() => a.remove(), 2200);
+}
 function empezarNivel(){
   Object.assign(E, {capas:[{tipo:'panAbajo', x:E.x, sq:0}], items:[], spawn:50, tost:60*5, panAire:false, estado:'jugando', ingN:0, ingPts:0});
   tilt.base = tilt.val;
@@ -474,8 +491,8 @@ function empezarNivel(){
   M.bpm = Math.min(118, 88 + E.nivel*4);
   if (CH.r) CH.r.bpm(M.bpm);
   hud(); ocultar();
-  texto('NIVEL ' + E.nivel, W/2, H*.4, '#fff', true);
-  if (E.nivel === NIVEL_DERRUMBE) texto('¡AHORA LA TORRE SE PUEDE CAER!', W/2, H*.4 + 44*S, '#ffc400');
+  anuncioNivel(E.nivel);
+  if (E.nivel === NIVEL_DERRUMBE) texto('¡AHORA LA TORRE SE PUEDE CAER!', W/2, H*.4 + 70*S, '#ffc400');
 }
 function terminarNivel(){
   E.estado = 'celebrando';
