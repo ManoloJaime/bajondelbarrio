@@ -626,8 +626,8 @@ function soltar(){
   const v = (1.9 + E.nivel*.32 + Math.random()*.9)*S;
   if (malo){
     const tipo = pick(MALOS), sp = spListo(tipo, 'caida');
-    const z = sp ? 46*S*128/112 : 46*S;
-    E.items.push({tipo, malo:true, sprite:sp, cuadro0:Math.random()*8|0, x, y:-z, w:z, h:z, vx:0, vy:v*1.05, rot:0, vr:sp ? 0 : (Math.random()-.5)*.08});
+    const z = 46*S, vis = sp ? 112*S : 0;   // vis: tamaño del cuadro del sprite (el dibujo ocupa ~60%); z sigue siendo el tamaño para atraparlo
+    E.items.push({tipo, malo:true, sprite:sp, vis, cuadro0:Math.random()*8|0, x, y:-(vis || z), w:z, h:z, vx:0, vy:v*1.05, rot:0, vr:sp ? 0 : (Math.random()-.5)*.08});
   } else {
     const tipo = pick(BUENOS), sp = spListo(tipo, 'caida');
     if (sp){
@@ -943,7 +943,8 @@ function dibItem(it){
     const c = (it.cuadro0 + Math.floor(E.t*SP_FPS/60)) % sp.caida;
     const fw = sp.img.width/5, fh = sp.img.height;
     ctx.translate(it.x, it.y); ctx.rotate(it.rot);
-    ctx.drawImage(sp.img, c*fw, 0, fw, fh, -it.w/2, -it.h/2, it.w, it.h);
+    const dw = it.vis || it.w, dh = it.vis || it.h;
+    ctx.drawImage(sp.img, c*fw, 0, fw, fh, -dw/2, -dh/2, dw, dh);
   } else if (it.malo){
     ctx.translate(it.x, it.y); ctx.rotate(it.rot);
     dibMalo(it.tipo, it.w);
