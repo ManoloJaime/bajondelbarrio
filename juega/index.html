@@ -35,7 +35,7 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);z-index:4;padding:78px 16px 16px;cursor:default}
 .overlay.oculto{display:none}
 .ticket{position:relative;max-width:430px;width:100%;max-height:100%;display:flex;padding:12px 0;filter:drop-shadow(6px 6px 0 rgba(43,7,11,.6))}
-.ticket::before,.ticket::after{content:'';position:absolute;left:4px;right:4px;height:12px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19.54' height='12'%3E%3Cpath d='M0 10L7.96 2h3.62l7.96 8v2H0z' fill='%23f7f0e7'/%3E%3Cpath d='M0 10L7.96 2h3.62l7.96 8' fill='none' stroke='%23877057' stroke-width='4'/%3E%3C/svg%3E") left top/19.54px 12px;background-repeat:round no-repeat}
+.ticket::before,.ticket::after{content:'';position:absolute;left:0;right:0;height:12px;pointer-events:none;background:var(--zz) left top/100% 12px no-repeat}
 .ticket::before{top:0}
 .ticket::after{bottom:0;transform:scaleY(-1)}
 .tarjeta{background:#f7f0e7;color:#111;border-left:4px solid #877057;border-right:4px solid #877057;width:100%;overflow:auto;padding:16px 20px 14px;text-align:center}
@@ -315,6 +315,25 @@ function hud(){
   [...$('hAsco').children].forEach((s,i) => s.classList.toggle('on', i < E.asco));
 }
 let accion = null;
+// Borde en zigzag del ticket: se dibuja a la medida exacta para que las esquinas cierren con los lados
+function bordeTicket(t){
+  const w = Math.round(t.getBoundingClientRect().width); if (!w || t._zw === w) return; t._zw = w;
+  const n = Math.max(3, Math.round(w/19.54)), d = w/n, sube = d*.407, cima = d*.185;
+  let pts = '2,12 2,10';
+  for (let k = 0; k < n; k++){
+    const x = k*d;
+    pts += ` ${(x + sube).toFixed(2)},2 ${(x + sube + cima).toFixed(2)},2`;
+    pts += ` ${(k === n - 1 ? w - 2 : x + d).toFixed(2)},10`;
+  }
+  pts += ` ${w-2},12`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='12' viewBox='0 0 ${w} 12'><polygon points='0,12 ${pts.replace(/^2,12 /,'').replace(/ [^ ]+$/,'')} ${w},12' fill='#f7f0e7'/><polyline points='${pts}' fill='none' stroke='#877057' stroke-width='4' stroke-linejoin='miter' stroke-linecap='square'/></svg>`;
+  t.style.setProperty('--zz', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+}
+(function(){
+  const t = $('ov').firstElementChild;
+  if (window.ResizeObserver) new ResizeObserver(() => bordeTicket(t)).observe(t);
+  addEventListener('resize', () => bordeTicket(t));
+})();
 function mostrar(html, txtBoton, fn, estilo){
   $('ov').firstElementChild.className = 'ticket' + (estilo ? ' ' + estilo : '');   // 'pizarra' para el top 10
   $('tarjeta').innerHTML = html + `<button class="btn" id="accion">${txtBoton}</button>`;
@@ -326,6 +345,7 @@ function mostrar(html, txtBoton, fn, estilo){
   };
   $('accion').onclick = accion;
   $('ov').classList.remove('oculto');
+  bordeTicket($('ov').firstElementChild);
 }
 function ocultar(){ $('ov').classList.add('oculto'); accion = null; }
 
