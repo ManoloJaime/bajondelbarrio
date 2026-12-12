@@ -147,8 +147,10 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:non
 .tarjeta ul.reglas li{padding-left:0;text-indent:0}
 .tarjeta ul.reglas li:first-child{margin-top:10px}
 .ingr{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 3px;margin:0 0 2px;text-indent:0}
-.ingr i{width:36px;height:36px;background:0 0/500% 100% no-repeat}
-.ingr i.pan,.overlay.alto .ingr i.pan{width:52px;height:34px;background-size:260px 52px;background-position:-208px -18px}   /* cuadro 5: el pan de lado, como en la torre */
+.ingr i{width:36px;height:36px;background-position:0 0;background-repeat:no-repeat}
+.ingr i.pan,.overlay.alto .ingr i.pan{width:44px;height:44px}
+@keyframes sp-gira{from{background-position-x:0}to{background-position-x:var(--fin)}}
+@media (prefers-reduced-motion:reduce){.ingr i{animation:none!important}}
 @media (max-height:800px){.overlay.alto .ingr i{width:33px;height:33px}}
 .cargando{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0 10px;color:#555;font-size:13px;font-weight:600}
 .cargando .hamb{width:52px;height:52px;fill:var(--rojo);overflow:visible}
@@ -411,28 +413,35 @@ function comoMoverse(){
 }
 // Fila con los ingredientes buenos (primer cuadro de cada sprite) para que el jugador los reconozca
 const BUENOS_VISTA = [['carne','Carne'],['queso','Queso'],['lechuga','Lechuga'],['jitomate','Jitomate'],['cebolla','Cebolla'],['tocino','Tocino'],['mostaza','Mostaza'],['catsup','Catsup']];
-const filaIngredientes = () => `<span class="ingr">${BUENOS_VISTA.map(([t, n]) =>
-  `<i role="img" aria-label="${n}" title="${n}" style="background-image:url(${SPRITES[t].src})"></i>`).join('')}</span>`;
-// Fila con las porquerías: se dibujan con la misma función del juego (o con su sprite cuando exista)
+// Icono animado: recorre los cuadros de caída del sprite (igual que en el juego) en bucle
+function iconoSp(src, cuadros, total, nom, clase = ''){
+  const dur = Math.round(cuadros*1000/SP_FPS), fin = (cuadros/(total - 1)*100).toFixed(3);
+  const anim = cuadros > 1 ? `animation:sp-gira ${dur}ms steps(${cuadros}) infinite;animation-delay:-${Math.random()*dur|0}ms;--fin:${fin}%;` : '';
+  return `<i class="${clase}" role="img" aria-label="${nom}" title="${nom}" style="background-image:url(${src});background-size:${total*100}% 100%;${anim}"></i>`;
+}
+const filaIngredientes = () => `<span class="ingr">${BUENOS_VISTA.map(([t, n]) => iconoSp(SPRITES[t].src, SPRITES[t].caida, 5, n)).join('')}</span>`;
+const filaPan = () => `<span class="ingr">${iconoSp(SPRITES.panArriba.src, SPRITES.panArriba.caida, 5, 'Pan', 'pan')}</span>`;
+// Porquerías: se dibujan con la misma función del juego en una tira de cuadros (olor y bamboleo), o con su sprite cuando exista
 const MALOS_VISTA = [['calcetin','Calcetín'],['chancla','Chancla'],['lata','Lata'],['espina','Espinas']];
+const MALO_CUADROS = 8;
 let iconosMalos = null;
 function filaMalos(){
   if (!iconosMalos){
-    const antes = ctx, sAntes = S, n = 96;
+    const antes = ctx, sAntes = S, tAntes = E.t, n = 96;
     iconosMalos = MALOS_VISTA.map(([t]) => {
-      if (SPRITES[t]) return {sprite:SPRITES[t].src};
-      const c = document.createElement('canvas'); c.width = c.height = n;
+      if (SPRITES[t]) return {src:SPRITES[t].src, cuadros:SPRITES[t].caida, total:5};
+      const c = document.createElement('canvas'); c.width = n*MALO_CUADROS; c.height = n;
       ctx = c.getContext('2d'); S = 1.6;
-      ctx.translate(n/2, n*.6); dibMalo(t, n*.7);
-      return {url:c.toDataURL()};
+      for (let k = 0; k < MALO_CUADROS; k++){
+        E.t = k*(Math.PI*2/.15)/MALO_CUADROS;   // una vuelta completa del vaivén del olor
+        ctx.save(); ctx.translate(n*k + n/2, n*.6); ctx.rotate(Math.sin(k/MALO_CUADROS*Math.PI*2)*.18);
+        dibMalo(t, n*.7); ctx.restore();
+      }
+      return {src:c.toDataURL(), cuadros:MALO_CUADROS, total:MALO_CUADROS};
     });
-    ctx = antes; S = sAntes;
+    ctx = antes; S = sAntes; E.t = tAntes;
   }
-  return `<span class="ingr">${MALOS_VISTA.map(([t, nom], i) => {
-    const ic = iconosMalos[i];
-    return ic.sprite ? `<i role="img" aria-label="${nom}" title="${nom}" style="background-image:url(${ic.sprite})"></i>`
-                     : `<i role="img" aria-label="${nom}" title="${nom}" style="background:url(${ic.url}) center/contain no-repeat"></i>`;
-  }).join('')}</span>`;
+  return `<span class="ingr">${MALOS_VISTA.map(([t, nom], i) => { const ic = iconosMalos[i]; return iconoSp(ic.src, ic.cuadros, ic.total, nom); }).join('')}</span>`;
 }
 const instrucciones = () => `<h2 aria-label="INSTRUCCIONES">${brincado('INSTRUCCIONES')}</h2>
     <p>Atrapa los ingredientes y arma la hamburguesa más alta del barrio.</p>
@@ -440,7 +449,7 @@ const instrucciones = () => `<h2 aria-label="INSTRUCCIONES">${brincado('INSTRUCC
     <ul class="reglas">
       <li>${filaIngredientes()}Atrapa todo lo bueno</li>
       <li>${filaMalos()}Esquiva las porquerías</li>
-      <li><span class="ingr"><i class="pan" role="img" aria-label="Pan" title="Pan" style="background-image:url(${SPRITES.panArriba.src})"></i></span>Atrapa el pan para cerrar la orden y pasar de nivel</li>
+      <li>${filaPan()}Atrapa el pan para cerrar la orden y pasar de nivel</li>
       <li>A partir del nivel 10, si te mueves muy rápido con una torre alta… ¡se cae!</li>
     </ul>`;
 function pantallaInicio(){
