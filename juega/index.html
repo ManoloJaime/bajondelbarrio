@@ -1094,7 +1094,7 @@ const TOP_URL = 'https://script.google.com/macros/s/AKfycbwWK88UHoFjLcxhGx-TYxM3
 // Si queda vacía, las partidas siguen yendo a la hoja de puntajes (como antes).
 const STATS_URL = '';
 const TOP = {lista:[], global:false, ultimo:''};
-const LETRAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const LETRAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 let teclasIni = null;
 try { TOP.ultimo = localStorage.getItem('bajonTorreIniciales') || ''; } catch(e) {}
 function topLocal(){ try { return JSON.parse(localStorage.getItem('bajonTorreTop') || '[]'); } catch(e) { return []; } }
@@ -1159,7 +1159,7 @@ function pantallaTop(volver){
   cargarTop().then(() => { const c = $('tablaTop'); if (c) c.innerHTML = tablaTop(); });
 }
 function pedirIniciales(p, l){
-  const ini = (/^[A-Z]{3}$/.test(TOP.ultimo) ? TOP.ultimo : 'AAA').split('');
+  const ini = (/^[A-Z0-9]{3}$/.test(TOP.ultimo) ? TOP.ultimo : 'AAA').split('');
   let pos = 0;
   mostrar(`<h2>¡ENTRASTE AL TOP 10!</h2>
     <p class="grande">${p}</p>
@@ -1167,13 +1167,13 @@ function pedirIniciales(p, l){
     <div class="ini">${[0,1,2].map(i => `<div><button data-i="${i}" data-d="-1" aria-label="Letra anterior">▲</button><span id="ini${i}"></span><button data-i="${i}" data-d="1" aria-label="Letra siguiente">▼</button></div>`).join('')}</div>
     <p class="tip">Toca las flechas o escribe con el teclado.</p>`, 'GUARDAR', guardar);
   const pintar = () => ini.forEach((c, i) => { const s = $('ini' + i); s.textContent = c; s.classList.toggle('act', i === pos); });
-  const cambiar = (i, d) => { pos = i; ini[i] = LETRAS[(LETRAS.indexOf(ini[i]) + d + 26) % 26]; pintar(); };
+  const cambiar = (i, d) => { pos = i; ini[i] = LETRAS[(LETRAS.indexOf(ini[i]) + d + LETRAS.length) % LETRAS.length]; pintar(); };
   $('tarjeta').querySelectorAll('.ini button').forEach(b => b.onclick = () => cambiar(+b.dataset.i, +b.dataset.d));
   $('tarjeta').querySelectorAll('.ini span').forEach((s, i) => s.onclick = () => { pos = i; pintar(); });
   pintar();
   teclasIni = e => {
     const k = e.key, mueve = d => { pos = clamp(pos + d, 0, 2); pintar(); };
-    if (/^[a-zA-Z]$/.test(k)){ ini[pos] = k.toUpperCase(); mueve(1); }
+    if (/^[a-zA-Z0-9]$/.test(k)){ ini[pos] = k.toUpperCase(); mueve(1); }
     else if (k === 'ArrowUp') cambiar(pos, -1);
     else if (k === 'ArrowDown') cambiar(pos, 1);
     else if (k === 'ArrowLeft' || k === 'Backspace') mueve(-1);
