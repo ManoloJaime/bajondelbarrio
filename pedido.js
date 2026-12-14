@@ -19,10 +19,44 @@
     return d.length >= 11 && d.length <= 15 ? d : '';
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var REGLAS = [];
+  function nm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase(); }
+  function coincide(term, nombre, cat) {
+    term = nm(term); if (!term || term === 'todo' || term === 'todos') return true;
+    var s = term.replace(/s$/, ''), n = nm(nombre), c = nm(cat);
+    return n.indexOf(term) >= 0 || c.indexOf(term) >= 0 || n.indexOf(s) >= 0 || c.indexOf(s) >= 0;
+  }
+  /* Cada unidad del carrito entra en una sola promoción (la primera de la hoja que le toque). */
+  function descuentos() {
+    var u = [], out = [];
+    Object.keys(cart).forEach(function (k) { for (var i = 0; i < cart[k].q; i++) u.push({ n: k, p: cart[k].p, c: cart[k].c || '', usada: false }); });
+    REGLAS.forEach(function (g) {
+      var r = nm(g.r).replace(/\s/g, ''), terms = String(g.a || '').split(/[,;]/), m = 0, e;
+      e = u.filter(function (x) { return !x.usada && (terms.length === 1 && !terms[0].trim() ? true : terms.some(function (t) { return coincide(t, x.n, x.c); })); });
+      var mm = r.match(/^(\d+)x(\d+)$/), pc = r.match(/^(\d+(?:\.\d+)?)%$/), fx = r.match(/^-?\$?(\d+(?:\.\d+)?)$/);
+      if (mm && +mm[1] > +mm[2]) {
+        var N = +mm[1], gratis = N - +mm[2];
+        e.sort(function (a, b) { return b.p - a.p; });
+        for (var i = 0; i + N <= e.length; i += N) {
+          var gr = e.slice(i, i + N); gr.forEach(function (x) { x.usada = true; });
+          for (var j = N - gratis; j < N; j++) m += gr[j].p;
+        }
+      } else if (pc && e.length) {
+        e.forEach(function (x) { m += x.p * parseFloat(pc[1]) / 100; x.usada = true; });
+      } else if (fx && e.length) {
+        var sum = e.reduce(function (a, x) { return a + x.p; }, 0); m = Math.min(parseFloat(fx[1]), sum);
+        e.forEach(function (x) { x.usada = true; });
+      }
+      m = Math.round(m * 100) / 100;
+      if (m > 0) out.push({ n: g.n, m: m });
+    });
+    return out;
+  }
   function totales() {
-    var n = 0, t = 0;
-    Object.keys(cart).forEach(function (k) { n += cart[k].q; t += cart[k].q * cart[k].p; });
-    return { n: n, t: t };
+    var n = 0, s = 0;
+    Object.keys(cart).forEach(function (k) { n += cart[k].q; s += cart[k].q * cart[k].p; });
+    var d = descuentos(), td = d.reduce(function (a, x) { return a + x.m; }, 0);
+    return { n: n, s: s, d: d, t: Math.max(0, Math.round((s - td) * 100) / 100) };
   }
 
   /* ---------- estilos ---------- */
@@ -43,6 +77,7 @@
     '.pd-l{margin:0 0 8px}.pd-i{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #b9a98f}' +
     '.pd-i span.n{flex:1;min-width:0;font-weight:600;line-height:1.2}.pd-i span.s{font:400 1.1rem Anton,Impact,sans-serif;color:var(--red);white-space:nowrap}' +
     '.pd-i .pc output{color:#111}.pd-i .pb{width:32px;height:32px;font-size:1.2rem}' +
+    '.pd-d .n{color:#1a7f3c}.pd-d .s{color:#1a7f3c}' +
     '.pd-t{display:flex;justify-content:space-between;font:400 1.5rem Anton,Impact,sans-serif;margin:6px 0 12px}' +
     '.pd-c label{display:block;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px;color:#444}' +
     '.pd-c input,.pd-c select,.pd-c textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:2px solid #111;border-radius:10px;background:#fff;color:#111;font:400 16px "Work Sans",sans-serif;text-transform:none;letter-spacing:0}' +
@@ -80,6 +115,7 @@
     var t = totales(), nombre = $('pdN').value.trim(), modo = $('pdM').value, dir = $('pdD').value.trim(), notas = $('pdNo').value.trim();
     var L = [saludo() + ', Bajón del Barrio. ' + (nombre ? 'Mi nombre es ' + nombre + ' y me' : 'Me') + ' gustaría ordenar:', ''];
     Object.keys(cart).forEach(function (k) { var c = cart[k]; L.push(c.q + ' x ' + k + ' - ' + dinero(c.q * c.p)); });
+    if (t.d.length) { L.push('', 'Subtotal: ' + dinero(t.s)); t.d.forEach(function (x) { L.push('Descuento ' + x.n + ': -' + dinero(x.m)); }); }
     L.push('', 'Total: ' + dinero(t.t));
     L.push(modo === 'A domicilio' ? 'Pedido a domicilio a la dirección: ' + (dir || '(falta dirección)') : modo === 'Comer aquí' ? 'Pedido para comer aquí' : 'Pedido para llevar');
     if (notas) L.push('Notas: ' + notas);
@@ -98,6 +134,7 @@
       var c = cart[k];
       h += '<div class="pd-i" data-k="' + esc(k) + '"><span class="n">' + esc(k) + '</span><div class="pc">' + stepper(k, c.q) + '</div><span class="s">' + dinero(c.q * c.p) + '</span></div>';
     });
+    totales().d.forEach(function (x) { h += '<div class="pd-i pd-d"><span class="n">Descuento: ' + esc(x.n) + '</span><span class="s">−' + dinero(x.m) + '</span></div>'; });
     $('pdL').innerHTML = h;
     $('pdTot').textContent = dinero(totales().t);
   }
@@ -126,6 +163,13 @@
       ? stepper(it.n, q)
       : '<button type="button" class="pb" data-a="add" aria-label="Agregar ' + esc(it.n) + ' al pedido">+</button>';
   }
+  function categoria(el) {
+    if (el.closest('#paquetes')) return 'Paquetes';
+    if (el.closest('#promos')) return 'Promociones';
+    var h = el.previousElementSibling;
+    while (h && h.tagName !== 'H3') h = h.previousElementSibling;
+    return h ? h.textContent.replace(/[▾▸▼▲]/g, '').trim() : '';
+  }
   function decora() {
     document.querySelectorAll('#menu .item,#promos .promo.pq,#paquetes .promo.pq').forEach(function (el) {
       if (el.getAttribute('data-pd')) return;
@@ -135,7 +179,7 @@
       var box = document.createElement('div'), c = document.createElement('div');
       box.className = 'pa'; c.className = 'pc';
       pr.parentNode.insertBefore(box, pr); box.appendChild(pr); box.appendChild(c);
-      var it = { el: el, n: b.textContent.trim(), p: precio(pr.textContent), c: c, nd: el.getAttribute('data-nd') || '' };
+      var it = { el: el, n: b.textContent.trim(), p: precio(pr.textContent), c: c, cat: categoria(el), nd: el.getAttribute('data-nd') || '' };
       if (it.nd && cart[it.n]) { delete cart[it.n]; guarda(); }
       items.push(it); pinta(it);
     });
@@ -149,9 +193,9 @@
     bar.innerHTML = '<span>Ver pedido · ' + t.n + (t.n === 1 ? ' producto' : ' productos') + '</span><span>' + dinero(t.t) + '</span>';
     if (abierto) { if (!t.n) cierra(); else { lista(); enlace(); } }
   }
-  function cambia(nombre, p, d) {
+  function cambia(nombre, p, d, cat) {
     var c = cart[nombre] || { p: p, q: 0 };
-    c.p = p || c.p; c.q = Math.max(0, Math.min(30, c.q + d));
+    c.p = p || c.p; if (cat) c.c = cat; c.q = Math.max(0, Math.min(30, c.q + d));
     if (d > 0 && window.stat) window.stat('agrega', nombre, c.p);
     if (c.q) cart[nombre] = c; else delete cart[nombre];
     guarda(); refresca();
@@ -163,7 +207,7 @@
     var d = b.getAttribute('data-a') === 'add' ? 1 : -1, fila = b.closest('.pd-i');
     if (fila) { var k = fila.getAttribute('data-k'); if (cart[k]) cambia(k, cart[k].p, d); return; }
     var it = items.filter(function (x) { return x.c.contains(b); })[0];
-    if (it) cambia(it.n, it.p, d);
+    if (it) cambia(it.n, it.p, d, it.cat);
   });
   bar.addEventListener('click', abre);
   $('pdCer').addEventListener('click', cierra);
@@ -180,6 +224,7 @@
   });
 
   /* ---------- se activa cuando la hoja entrega el número ---------- */
+  window.__setReglas = function (r) { REGLAS = r || []; refresca(); };
   window.__setWA = function (v) { var n = numero(v); if (n === wa) return; wa = n; decora(); refresca(); };
   /* sin número, el carrito funciona igual; solo el envío queda deshabilitado */
   ['menu', 'promos', 'paquetes'].forEach(function (id) {
@@ -187,5 +232,6 @@
     if (p && window.MutationObserver) new MutationObserver(function () { decora(); refresca(); }).observe(p, { childList: true });
   });
   decora();
+  REGLAS = window.__reglas || [];
   window.__setWA(window.__waNum || '');
 })();
