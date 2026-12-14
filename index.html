@@ -221,8 +221,9 @@ background:#150b19 url(disco.webp) center/100% 100% no-repeat;background:#150b19
 .slides{position:relative;width:100%;aspect-ratio:2.35/1;border:2px solid var(--red);border-radius:14px;overflow:hidden;background:#111;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 70px rgba(124,6,20,.4)}
 .open .showcase{opacity:0;pointer-events:none}
 @keyframes ldspin{to{transform:rotate(360deg)}}
-.spin{display:block;width:34px;height:34px;border:4px solid rgba(255,255,255,.18);border-top-color:var(--red);border-radius:50%;animation:ldspin .8s linear infinite}
-.tile .spin{width:24px;height:24px;border-width:3px}
+.spin{display:block;width:48px;height:48px}.spin svg{display:block;width:100%;height:100%;fill:var(--red);overflow:visible}.spin path{transform-box:fill-box;animation:2.8s ease-out infinite both}.spin .c0{animation-name:hb3}.spin .c1{animation-name:hb2}.spin .c2{animation-name:hb1}.spin .c3{animation-name:hb0}
+@keyframes hb0{0%,0%{opacity:0;transform:translateY(-45%)}6%,74%{opacity:1;transform:none}80%,100%{opacity:0;transform:translateY(-45%)}}@keyframes hb1{0%,8%{opacity:0;transform:translateY(-45%)}14%,66%{opacity:1;transform:none}72%,100%{opacity:0;transform:translateY(-45%)}}@keyframes hb2{0%,16%{opacity:0;transform:translateY(-45%)}22%,58%{opacity:1;transform:none}64%,100%{opacity:0;transform:translateY(-45%)}}@keyframes hb3{0%,24%{opacity:0;transform:translateY(-45%)}30%,50%{opacity:1;transform:none}56%,100%{opacity:0;transform:translateY(-45%)}}
+.tile .spin{width:34px;height:34px}p.ld{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .sl-load{position:absolute;inset:0;display:grid;place-items:center;background:#161110;z-index:3;transition:opacity .4s}
 .sl-load.off{opacity:0;pointer-events:none}
 .sl .sp,.tile .sp{position:absolute;inset:0;display:grid;place-items:center;background:#161110;z-index:2;transition:opacity .4s}
@@ -232,7 +233,7 @@ background:#150b19 url(disco.webp) center/100% 100% no-repeat;background:#150b19
 .sl.wi:not(.ld) .cap,.tile.wi:not(.ld) .nm{opacity:0}
 .sl .cap,.tile .nm{transition:opacity .5s}
 .tile.skel{background:#161110;cursor:default;pointer-events:none;border-color:var(--line)}
-@media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
+@media (prefers-reduced-motion:reduce){.spin path{animation:none}}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .tile{position:relative;aspect-ratio:16/9;border:2px solid var(--brown);border-radius:10px;overflow:hidden;padding:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,#4a2010,#140a06);display:grid;place-items:center;transition:transform .2s,border-color .2s}
 .tile:nth-child(even){background:linear-gradient(135deg,#7c0813,#2a0d0d)}
@@ -495,6 +496,8 @@ background:#150b19 url(disco.webp) center/100% 100% no-repeat;background:#150b19
     SHEET_URL: el enlace de tu hoja (lee el texto).
     SCRIPT_URL: el enlace de tu script de Apps Script (lee también negritas y cursivas). Si queda vacío, se usa solo SHEET_URL.
     Si ambos fallan, se usa lo escrito en esta página. */
+ var HAMB='<svg viewBox="20 20 460 460" aria-hidden="true"><path class="c0" d="M250,70.53c-110.57,0-201.12,44.74-206.26,100.73h412.53c-5.14-55.99-95.7-100.73-206.26-100.73Z"/><path class="c1" d="M71.89,259.46h356.23c15.65,0,28.38-12.73,28.38-28.38s-12.73-28.37-28.38-28.37H71.89c-15.65,0-28.38,12.73-28.38,28.37s12.73,28.38,28.38,28.38Z"/><path class="c2" d="M408.13,310.94c-8.77,9.43-14.77,15.22-27.23,15.22s-18.46-5.78-27.23-15.22c-8.73-9.39-18.62-20.04-38.29-20.04s-29.55,10.65-38.28,20.04c-8.75,9.43-14.76,15.21-27.2,15.21s-18.42-5.78-27.17-15.21c-8.72-9.4-18.59-20.05-38.25-20.05s-29.54,10.64-38.27,20.04c-8.75,9.43-14.75,15.22-27.19,15.22s-18.42-5.78-27.18-15.21c-8.72-9.4-18.6-20.05-38.26-20.05-4.17,0-7.55,3.39-7.55,7.55s3.39,7.55,7.55,7.55c12.44,0,18.43,5.78,27.19,15.21,8.72,9.4,18.6,20.04,38.25,20.04s29.54-10.64,38.26-20.04c8.75-9.43,14.75-15.22,27.2-15.22s18.42,5.78,27.17,15.21c8.72,9.39,18.59,20.04,38.25,20.04s29.55-10.65,38.27-20.04c8.76-9.43,14.77-15.21,27.2-15.21s18.46,5.78,27.23,15.22c8.73,9.39,18.62,20.04,38.29,20.04s29.57-10.64,38.29-20.04c8.77-9.43,14.77-15.22,27.23-15.22,4.17,0,7.55-3.39,7.55-7.55s-3.39-7.55-7.55-7.55c-19.68,0-29.57,10.64-38.29,20.04Z"/><path class="c3" d="M43.51,401.1c0,15.65,12.7,28.37,28.32,28.37,81.01,0,286.96,0,361.91-.04,12.56,0,22.77-10.25,22.77-22.83v-33.88H43.51v28.38Z"/></svg>';function hamb(e){e.innerHTML=HAMB;return e}
+ document.querySelectorAll('.spin:empty').forEach(hamb);document.querySelectorAll('p.ld').forEach(function(e){var t=e.textContent;e.innerHTML='<span class="spin"></span>';hamb(e.firstChild);e.appendChild(document.createTextNode(t))});
  var SHEET_URL='https://docs.google.com/spreadsheets/d/1PFBgwQQWD2BR6HIfg8T-MQHwV_6OVb0GqGN_z7fNONs/edit?usp=sharing';
  var SCRIPT_URL='https://script.google.com/macros/s/AKfycbxKURFSbE0L3fuYYyKHwK7_n-WP4JOEbmmwfGamytGOC8iC_u_S-46yCaYk3POH2zrXag/exec';
  (function(){
@@ -579,7 +582,7 @@ background:#150b19 url(disco.webp) center/100% 100% no-repeat;background:#150b19
     var songs=S.rows.filter(function(r){return okA.test(r.archivo)}).map(function(r){return {t:r.titulo,a:encodeURI(r.archivo),i:okI.test(r.miniatura)?encodeURI(r.miniatura):'',s:r.spotify,r:r.artista||r.artistas||r.artist||r.autor||r.cantante||r.interprete||''}});
     if(songs.length&&!au.src){T=songs;info(0)}}
    window.__datosListos=1;if(window.__limpiaPedido)window.__limpiaPedido();
-  }).catch(function(){}).then(function(){document.querySelectorAll('.ld').forEach(function(e){e.textContent=e.getAttribute('data-e')});if(!ready)info(0);if(window.__fallbackShowcase)window.__fallbackShowcase()})
+  }).catch(function(){}).then(function(){document.querySelectorAll('p.ld').forEach(function(e){e.textContent=e.getAttribute('data-e')});if(!ready)info(0);if(window.__fallbackShowcase)window.__fallbackShowcase()})
  })();
   /* Carrusel de imágenes (se llena desde la hoja SLIDES; si no hay datos, usa estas tarjetas de ejemplo) */
  (function(){var root=document.getElementById('slides'),box=document.getElementById('showcase'),tiles=document.getElementById('tiles'),tr=document.getElementById('slTrack'),dots=document.getElementById('slDots'),stage=document.getElementById('stage'),deck=document.querySelector('.deck'),mq=window.matchMedia('(max-width:760px)');
@@ -589,7 +592,7 @@ background:#150b19 url(disco.webp) center/100% 100% no-repeat;background:#150b19
   function restart(){}
   function card(s,k,n){var d=document.createElement('div');d.className='sl';d.setAttribute('role','group');d.setAttribute('aria-label',(k+1)+' de '+n);
    function emo(){var e=document.createElement('div');e.className='em';e.textContent=s.e||'🍔';d.insertBefore(e,d.firstChild)}
-   if(s.img){d.classList.add('wi');var sp=document.createElement('div');sp.className='sp';sp.appendChild(Object.assign(document.createElement('span'),{className:'spin'}));d.appendChild(sp);var im=new Image();im.alt=s.t||'';im.decoding='async';im.onload=function(){d.classList.add('ld')};im.onerror=function(){im.remove();sp.remove();d.classList.remove('wi');emo()};im.src=s.img;d.appendChild(im)}else emo();
+   if(s.img){d.classList.add('wi');var sp=document.createElement('div');sp.className='sp';sp.appendChild(hamb(Object.assign(document.createElement('span'),{className:'spin'})));d.appendChild(sp);var im=new Image();im.alt=s.t||'';im.decoding='async';im.onload=function(){d.classList.add('ld')};im.onerror=function(){im.remove();sp.remove();d.classList.remove('wi');emo()};im.src=s.img;d.appendChild(im)}else emo();
    if(s.t||s.d){var c=document.createElement('div');c.className='cap';if(s.t){var b=document.createElement('b');b.textContent=s.t;c.appendChild(b)}if(s.d){var p=document.createElement('span');p.textContent=s.d;c.appendChild(p)}d.appendChild(c)}
    return d}
   function render(l){list=l;tr.innerHTML='';dots.innerHTML='';l.forEach(function(s,k){tr.appendChild(card(s,k,l.length));var b=document.createElement('button');b.type='button';b.className='seg';b.appendChild(document.createElement('i'));b.setAttribute('aria-label','Ir a la imagen '+(k+1));b.addEventListener('click',function(){go(k)});b.firstChild.addEventListener('animationend',function(){go((k+1)%list.length)});dots.appendChild(b)});dots.hidden=l.length<2;pv.hidden=nx.hidden=l.length<2;go(0);restart()}
@@ -606,7 +609,7 @@ background:#150b19 url(disco.webp) center/100% 100% no-repeat;background:#150b19
   var TD=[{n:'Especiales',e:'⭐'},{n:'Hamburguesas',e:'🍔'},{n:'Boneless',e:'🍗'},{n:'Hot dogs',e:'🌭'}];
   function rtiles(l){tiles.innerHTML='';l.slice(0,4).forEach(function(s){var b=document.createElement('button');b.type='button';b.className='tile';b.setAttribute('aria-label','Ver '+s.n+' en el menú');
    function emo(){var e=document.createElement('span');e.className='em';e.textContent=s.e||'🍔';b.insertBefore(e,b.firstChild)}
-   if(s.img){b.classList.add('wi');var sp=document.createElement('span');sp.className='sp';sp.appendChild(Object.assign(document.createElement('span'),{className:'spin'}));b.appendChild(sp);var im=new Image();im.alt='';im.decoding='async';im.onload=function(){b.classList.add('ld')};im.onerror=function(){im.remove();sp.remove();b.classList.remove('wi');emo()};im.src=s.img;b.appendChild(im)}else emo();
+   if(s.img){b.classList.add('wi');var sp=document.createElement('span');sp.className='sp';sp.appendChild(hamb(Object.assign(document.createElement('span'),{className:'spin'})));b.appendChild(sp);var im=new Image();im.alt='';im.decoding='async';im.onload=function(){b.classList.add('ld')};im.onerror=function(){im.remove();sp.remove();b.classList.remove('wi');emo()};im.src=s.img;b.appendChild(im)}else emo();
    var nm=document.createElement('span');nm.className='nm';nm.textContent=s.n;b.appendChild(nm);
    b.addEventListener('click',function(){if(window.__openMenu)window.__openMenu(s.c||s.n)});tiles.appendChild(b)})}
   window.__setTiles=function(l){if(l&&l.length){tlOK=true;rtiles(l)}};
