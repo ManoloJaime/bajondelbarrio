@@ -163,15 +163,16 @@
     var h = new Date().getHours();
     return h >= 5 && h < 12 ? 'Buenos días' : h >= 12 && h < 19 ? 'Buenas tardes' : 'Buenas noches';
   }
+  function neg(t) { t = String(t).replace(/[*\n\r]+/g, ' ').trim(); return t ? '*' + t + '*' : ''; }
   function mensaje() {
     var t = totales(), nombre = $('pdN').value.trim(), modo = $('pdM').value, dir = $('pdD').value.trim(), notas = $('pdNo').value.trim();
-    var L = [saludo() + ', Bajón del Barrio. ' + (nombre ? 'Mi nombre es ' + nombre + ' y me' : 'Me') + ' gustaría ordenar:', ''];
+    var L = [saludo() + ', Bajón del Barrio. ' + (nombre ? 'Mi nombre es ' + neg(nombre) + ' y me' : 'Me') + ' gustaría ordenar:', ''];
     Object.keys(cart).forEach(function (k) { var c = cart[k]; L.push(c.q + ' x ' + k + ' - ' + dinero(c.q * c.p)); if (c.i) L.push('   Incluye: ' + c.i); });
     bund.forEach(function (b) { if (L[L.length - 1] !== '') L.push(''); L.push('Promo ' + b.n + ':'); agrupa(b.items).forEach(function (g) { L.push(g.q + ' x ' + g.n + ' - ' + dinero(g.q * g.p)); }); });
     if (t.g.length) { if (L[L.length - 1] !== '') L.push(''); t.g.forEach(function (x) { L.push('Regalo (' + x.p + '): ' + x.q + ' x ' + x.n); }); }
     if (t.d.length) { L.push('', 'Subtotal: ' + dinero(t.s)); t.d.forEach(function (x) { L.push('Descuento ' + x.n + ': -' + dinero(x.m)); }); }
     L.push('', 'Total: ' + dinero(t.t));
-    L.push(modo === 'A domicilio' ? 'Pedido a domicilio a la dirección: ' + (dir || '(falta dirección)') : modo === 'Comer aquí' ? 'Pedido para comer aquí' : 'Pedido para llevar');
+    L.push(modo === 'A domicilio' ? 'Pedido a domicilio a la dirección: ' + (dir ? neg(dir) : '(falta dirección)') : modo === 'Comer aquí' ? 'Pedido para comer aquí' : 'Pedido para llevar');
     if (notas) L.push('Notas: ' + notas);
     return L.join('\n');
   }
