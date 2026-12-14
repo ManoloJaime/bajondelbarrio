@@ -255,11 +255,14 @@
     if (abierto) { if (!t.n) cierra(); else { lista(); enlace(); } }
   }
   function cambia(nombre, p, d, cat) {
+    var antes = totales().d.reduce(function (a, x) { return a + x.m; }, 0);
     var c = cart[nombre] || { p: p, q: 0 };
     c.p = p || c.p; if (cat) c.c = cat; c.q = Math.max(0, Math.min(30, c.q + d));
     if (d > 0 && window.stat) window.stat('agrega', nombre, c.p);
     if (c.q) cart[nombre] = c; else delete cart[nombre];
     guarda(); refresca();
+    var ahorro = Math.round((totales().d.reduce(function (a, x) { return a + x.m; }, 0) - antes) * 100) / 100;
+    if (d > 0 && ahorro > 0 && !abierto) toast('Promo agregada · ahorras ' + dinero(ahorro));
   }
 
   document.addEventListener('click', function (e) {
