@@ -63,6 +63,11 @@ background:#150b19 url(disco.webp) center/100% 100% no-repeat;background:#150b19
 .promo{background:var(--brown);border-left:6px solid var(--red);padding:14px 16px;margin-bottom:12px;border-radius:4px}
 .promo b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:1.3rem}
 .promo p{margin:4px 0 0;font-size:.92rem}
+/* Promociones: título con efecto grafiti fijo (solo CSS, sin animación) */
+#promos .promo b{position:relative;display:inline-block;isolation:isolate;color:#fff;transform:rotate(-1.4deg);transform-origin:left center;letter-spacing:.035em;padding:0 .35em 0 .15em;text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,0 0 10px rgba(215,31,39,.55)}
+#promos .promo b::after{content:"";position:absolute;z-index:-1;left:-.05em;right:-.05em;bottom:.02em;height:.55em;background:var(--red);opacity:.85;border-radius:.12em .4em .15em .35em;transform:skewX(-14deg)}
+#promos .promo b::before{content:"";position:absolute;z-index:-1;left:22%;bottom:-.42em;width:.11em;height:.52em;background:var(--red);opacity:.85;border-radius:0 0 .1em .1em;box-shadow:.95em .08em 0 -.015em rgba(215,31,39,.85)}
+#promos .promo p{margin-top:8px}
 .promo.pq{display:flex;justify-content:space-between;align-items:center;gap:16px}.promo.pq .tx{min-width:0}
 .contact p{margin:0 0 14px;font-size:1.05rem}
 .contact span{display:block;font-size:.8rem;opacity:.6}
@@ -281,7 +286,7 @@ background:#150b19 url(disco.webp) center/100% 100% no-repeat;background:#150b19
 
  <section class="panel" id="menu" aria-label="Menú"><h2>Menú</h2><p class="sub">Carne al carbón, pan tostado en mantequilla y salsa de la casa.</p><h3>Especiales</h3><div class="item"><div><b>Combo Bajón</b><p>Hamburguesa de la casa, papas y refresco.</p></div><span class="price">$165</span></div><h3>Hamburguesas</h3><p class="cdesc">Carne al carbón, pan tostado en mantequilla y salsa de la casa.</p><div class="item"><div><b>Doble Rima</b><p>Doble carne, cheddar, tocino crujiente, cebolla caramelizada y salsa BBQ.</p></div><span class="price">$145</span></div><div class="item"><div><b>Brava 808</b><p>Carne, queso pepper jack, jalapeño, aderezo chipotle y cebolla morada.</p></div><span class="price">$135</span></div><div class="item"><div><b>Flow Clásica</b><p>Carne de res, queso americano, lechuga, jitomate y mayonesa de la casa.</p></div><span class="price">$110</span></div><h3>Boneless</h3><div class="item"><div><b>Boneless BBQ</b><p>10 piezas con aderezo a elegir.</p></div><span class="price">$120</span></div><h3>Hot dogs</h3><p class="cdesc">Salchicha asada con todo el sabor de la calle.</p><div class="item"><div><b>Street Dog</b><p>Salchicha, tocino, cebolla caramelizada, mostaza y catsup.</p></div><span class="price">$75</span></div><div class="item"><div><b>El Freestyle</b><p>Salchicha, chili con carne, queso fundido y jalapeños.</p></div><span class="price">$85</span></div></section>
 
- <section class="panel" id="promos" aria-label="Promociones"><h2>Promociones</h2><p class="sub">Aprovecha antes de que cambie el track.</p><div class="promo"><b>Combo Mic Drop</b><p>Doble Rima + papas + refresco por $185.</p></div><div class="promo"><b>Martes 2x1 en hot dogs</b><p>Pide un Street Dog o un Freestyle y llévate otro gratis.</p></div><div class="promo"><b>Jueves de Brava</b><p>Brava 808 con papas a $120.</p></div></section>
+ <section class="panel" id="promos" aria-label="Promociones"><h2>Promociones</h2><p class="sub">Aprovecha antes de que cambie el track.</p><div class="promo pq"><div class="tx"><b>Combo Mic Drop</b><p>Doble Rima + papas + refresco.</p></div><span class="price">$185</span></div><div class="promo pq"><div class="tx"><b>Martes 2x1 en hot dogs</b><p>Pide un Street Dog o un Freestyle y llévate otro gratis.</p></div></div><div class="promo pq"><div class="tx"><b>Jueves de Brava</b><p>Brava 808 con papas.</p></div><span class="price">$120</span></div></section>
 
  <section class="panel" id="paquetes" aria-label="Paquetes"><h2>Paquetes</h2><p class="sub">Para compartir con la banda.</p><div class="promo pq"><div class="tx"><b>Paquete Dúo</b><p>2 hamburguesas, papas grandes y 2 refrescos.</p></div><span class="price">$290</span></div><div class="promo pq"><div class="tx"><b>Paquete Banda</b><p>4 hamburguesas, 2 hot dogs, papas para compartir y 4 refrescos.</p></div><span class="price">$590</span></div><div class="promo pq"><div class="tx"><b>Paquete Cypher</b><p>6 hamburguesas, 4 hot dogs, boneless y 6 refrescos.</p></div><span class="price">$890</span></div></section>
 
@@ -485,9 +490,9 @@ background:#150b19 url(disco.webp) center/100% 100% no-repeat;background:#150b19
    if(M&&has(M,'categoria','nombre','precio')){var menu=[],byG={};sub='';
     M.rows.forEach(function(r){if(norm(r.categoria)==='subtitulo'){sub=rt(r,'descripcion');return}var g=r.categoria||'Menú';if(!r.nombre){if(r.descripcion){if(!byG[g]){byG[g]={t:g,i:[]};menu.push(byG[g])}byG[g].d=rt(r,'descripcion')}return}if(!byG[g]){byG[g]={t:g,i:[]};menu.push(byG[g])}byG[g].i.push(r)});
     menu=menu.filter(function(g){return g.i.length});if(menu.length)fill('menu',sub,menu.map(function(g){return '<h3>'+esc(g.t)+'</h3>'+(g.d?'<p class="cdesc">'+g.d+'</p>':'')+g.i.map(function(i){return '<div class="item">'+mimg(i.imagen)+'<div class="tx"><b>'+rt(i,'nombre')+'</b><p>'+rt(i,'descripcion')+'</p></div><span class="price">'+rt(i,'precio')+'</span></div>'}).join('')}).join(''))}
-   if(P&&has(P,'nombre','descripcion')&&P.H.indexOf('precio')<0&&P.H.indexOf('categoria')<0){var pr=[];sub='';
+   if(P&&has(P,'nombre','descripcion')&&P.H.indexOf('categoria')<0){var pr=[];sub='';
     P.rows.forEach(function(r){if(norm(r.nombre)==='subtitulo'){sub=rt(r,'descripcion');return}if(r.nombre)pr.push(r)});
-    if(pr.length)fill('promos',sub,pr.map(function(i){return '<div class="promo"><b>'+rt(i,'nombre')+'</b><p>'+rt(i,'descripcion')+'</p></div>'}).join(''))}
+    if(pr.length)fill('promos',sub,pr.map(function(i){return '<div class="promo pq"><div class="tx"><b>'+rt(i,'nombre')+'</b><p>'+rt(i,'descripcion')+'</p></div>'+(i.precio?'<span class="price">'+rt(i,'precio')+'</span>':'')+'</div>'}).join(''))}
    var Q=x[7];if(Q&&has(Q,'nombre','descripcion')){var pq=[];sub='';
     Q.rows.forEach(function(r){if(norm(r.nombre)==='subtitulo'){sub=rt(r,'descripcion');return}if(r.nombre)pq.push(r)});
     if(pq.length)fill('paquetes',sub,pq.map(function(i){return '<div class="promo pq"><div class="tx"><b>'+rt(i,'nombre')+'</b><p>'+rt(i,'descripcion')+'</p></div>'+(i.precio?'<span class="price">'+rt(i,'precio')+'</span>':'')+'</div>'}).join(''))}
