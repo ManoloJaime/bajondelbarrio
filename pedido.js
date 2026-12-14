@@ -61,9 +61,9 @@
   ov.className = 'pd-o'; ov.id = 'pdO'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'pdT'); ov.hidden = true;
   ov.innerHTML = '<div class="pd-c"><h2 id="pdT">Tu pedido</h2><div class="pd-l" id="pdL"></div>' +
     '<div class="pd-t"><span>Total</span><b id="pdTot"></b></div>' +
-    '<label>Tu nombre<input id="pdN" autocomplete="name" maxlength="40"></label>' +
-    '<label>¿Cómo lo quieres?<select id="pdM"><option>Para llevar</option><option>Comer aquí</option><option>A domicilio</option></select></label>' +
-    '<label id="pdDl" hidden>Dirección<input id="pdD" autocomplete="street-address" maxlength="120"></label>' +
+    '<label>Tu nombre *<input id="pdN" autocomplete="name" maxlength="40" required></label>' +
+    '<input type="hidden" id="pdM" value="A domicilio">' +
+    '<label id="pdDl">Dirección de entrega *<input id="pdD" autocomplete="street-address" maxlength="120" required></label>' +
     '<label>Notas<textarea id="pdNo" rows="2" maxlength="200" placeholder="Sin cebolla, extra salsa…"></textarea></label>' +
     '<a class="pd-go" id="pdGo" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>' +
     '<p class="pd-n" id="pdAy">Se abre WhatsApp con tu pedido escrito; solo falta que lo envíes.</p>' +
@@ -85,8 +85,7 @@
     return L.join('\n');
   }
   function enlace() {
-    var a = $('pdGo'), dom = $('pdM').value === 'A domicilio', falta = dom && !$('pdD').value.trim();
-    $('pdDl').hidden = !dom;
+    var a = $('pdGo'), falta = !$('pdN').value.trim() || !$('pdD').value.trim();
     a.setAttribute('aria-disabled', falta || !wa ? 'true' : 'false');
     if (wa) a.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(mensaje()); else a.removeAttribute('href');
     $('pdSin').hidden = !!wa;
@@ -108,7 +107,7 @@
     if (!totales().n) return;
     ultimo = document.activeElement;
     if (window.stat) window.stat('pedido_abre');
-    $('pdN').value = datos.n || ''; $('pdM').value = datos.m || 'Para llevar'; $('pdD').value = datos.d || '';
+    $('pdN').value = datos.n || ''; $('pdM').value = 'A domicilio'; $('pdD').value = datos.d || '';
     lista(); enlace();
     ov.hidden = false; ov.classList.add('on'); abierto = true;
     $('pdGo').focus();
@@ -173,7 +172,7 @@
     $(id).addEventListener('change', function () { datos = { n: $('pdN').value, m: $('pdM').value, d: $('pdD').value }; guardaDatos(); enlace(); });
   });
   $('pdGo').addEventListener('click', function (e) {
-    if (this.getAttribute('aria-disabled') === 'true') { e.preventDefault(); if (wa) $('pdD').focus(); return; }
+    if (this.getAttribute('aria-disabled') === 'true') { e.preventDefault(); if (wa) ($('pdN').value.trim() ? $('pdD') : $('pdN')).focus(); return; }
     if (window.stat) window.stat('pedido_envia', $('pdM').value, totales().t);
   });
 
