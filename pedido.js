@@ -133,7 +133,6 @@
     '.pd-c input,.pd-c select,.pd-c textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:2px solid #111;border-radius:10px;background:#fff;color:#111;font:400 16px "Work Sans",sans-serif;text-transform:none;letter-spacing:0}' +
     '.pd-c label[hidden],.pd-n[hidden]{display:none}' +
     '.pd-go{display:block;text-align:center;text-decoration:none;background:#1fa855;color:#fff;border:3px solid #000;border-radius:999px;padding:11px 16px;box-shadow:3px 3px 0 #000;font:400 1.25rem Anton,Impact,sans-serif;letter-spacing:.04em;margin-top:4px}' +
-    '.pd-av{padding:0;background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}' +
     '.pd-go[aria-disabled="true"]{opacity:.45;filter:grayscale(.6);cursor:not-allowed}' +
     '.pd-r{display:flex;justify-content:space-between;gap:10px;margin-top:12px}.pd-r button{background:none;border:0;color:#333;font:600 .95rem "Work Sans",sans-serif;text-decoration:underline;cursor:pointer;padding:8px 4px}' +
     '@media (max-width:760px){.pd-on .panel{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}}' +
@@ -153,7 +152,6 @@
     '<label id="pdDl">Dirección de entrega *<input id="pdD" autocomplete="street-address" maxlength="120" required></label>' +
     '<label>Notas<textarea id="pdNo" rows="2" maxlength="200" placeholder="Sin cebolla, extra salsa…"></textarea></label>' +
     '<a class="pd-go" id="pdGo" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>' +
-    '<p class="pd-n pd-pv">Usamos tu nombre y dirección solo para preparar y entregar tu pedido. <button type="button" class="pd-av" data-av>Aviso de privacidad</button></p>' +
     '<p class="pd-n" id="pdAy">Se abre WhatsApp con tu pedido escrito; solo falta que lo envíes.</p>' +
     '<p class="pd-n" id="pdSin" hidden>El envío por WhatsApp no está disponible por ahora.</p>' +
     '<div class="pd-r"><button type="button" id="pdVac">Vaciar pedido</button><button type="button" id="pdCer">Seguir pidiendo</button></div></div>';
