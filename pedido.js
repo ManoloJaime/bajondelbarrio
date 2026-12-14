@@ -32,6 +32,7 @@
     '.pc{display:flex;align-items:center;gap:6px;min-height:38px}.pc:empty{display:none}' +
     '.pc output{min-width:1.4em;text-align:center;font-weight:700;font-size:1.05rem}' +
     '.pb{width:38px;height:38px;padding:0;border-radius:50%;border:2px solid var(--white);background:var(--red);color:#fff;font:700 1.4rem/1 "Work Sans",sans-serif;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}' +
+    '.pb:disabled{background:#555;border-color:#888;color:#aaa;cursor:not-allowed;opacity:.65}.pb:disabled:active{transform:none}' +
     '.pb.menos{background:var(--black)}.pb:active{transform:scale(.92)}.pb:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
     '#pdBar{position:fixed;z-index:7;display:none;align-items:center;justify-content:space-between;gap:12px;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));padding:12px 18px;border:3px solid #000;border-radius:999px;background:var(--red);color:#fff;font:400 1.15rem Anton,Impact,sans-serif;letter-spacing:.04em;box-shadow:4px 4px 0 #000;cursor:pointer}' +
     '#pdBar.on{display:flex}#pdBar:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
@@ -119,6 +120,7 @@
 
   /* ---------- botones en el menú y los paquetes ---------- */
   function pinta(it) {
+    if (it.nd) { it.c.innerHTML = '<button type="button" class="pb" disabled title="' + esc(it.nd) + '" aria-label="' + esc(it.n) + ': ' + esc(it.nd) + '">+</button>'; return; }
     var q = cart[it.n] ? cart[it.n].q : 0;
     it.c.innerHTML = q
       ? stepper(it.n, q)
@@ -133,7 +135,8 @@
       var box = document.createElement('div'), c = document.createElement('div');
       box.className = 'pa'; c.className = 'pc';
       pr.parentNode.insertBefore(box, pr); box.appendChild(pr); box.appendChild(c);
-      var it = { el: el, n: b.textContent.trim(), p: precio(pr.textContent), c: c };
+      var it = { el: el, n: b.textContent.trim(), p: precio(pr.textContent), c: c, nd: el.getAttribute('data-nd') || '' };
+      if (it.nd && cart[it.n]) { delete cart[it.n]; guarda(); }
       items.push(it); pinta(it);
     });
     items = items.filter(function (it) { return document.body.contains(it.el); });
