@@ -1,4 +1,4 @@
-/* Pedidos por WhatsApp: botón "+" en el menú y los paquetes, carrito flotante y mensaje listo para enviar.
+/* Pedidos por WhatsApp: botón "+" en el menú, las promociones y los paquetes, carrito flotante y mensaje listo para enviar.
    El número sale de la hoja: fila "WhatsApp" en CONTACTO (o clave "whatsapp" en AJUSTES). Sin número, el carrito no aparece. */
 (function () {
   'use strict';
@@ -122,7 +122,7 @@
       : '<button type="button" class="pb" data-a="add" aria-label="Agregar ' + esc(it.n) + ' al pedido">+</button>';
   }
   function decora() {
-    document.querySelectorAll('#menu .item,#paquetes .promo.pq').forEach(function (el) {
+    document.querySelectorAll('#menu .item,#promos .promo.pq,#paquetes .promo.pq').forEach(function (el) {
       if (el.getAttribute('data-pd')) return;
       var b = el.querySelector('b'), pr = el.querySelector('.price');
       if (!b || !pr || !precio(pr.textContent)) return;   // sin precio no se puede pedir
@@ -175,7 +175,7 @@
 
   /* ---------- se activa cuando la hoja entrega el número ---------- */
   window.__setWA = function (v) { var n = numero(v); if (n === wa) return; wa = n; decora(); refresca(); };
-  ['menu', 'paquetes'].forEach(function (id) {
+  ['menu', 'promos', 'paquetes'].forEach(function (id) {
     var p = $(id);
     if (p && window.MutationObserver) new MutationObserver(function () { decora(); refresca(); }).observe(p, { childList: true });
   });
