@@ -94,6 +94,7 @@
     '.pd-l{margin:0 0 8px}.pd-i{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #b9a98f}' +
     '.pd-i span.n{flex:1;min-width:0;font-weight:600;line-height:1.2}.pd-i span.s{font:400 1.1rem Anton,Impact,sans-serif;color:var(--red);white-space:nowrap}' +
     '.pd-i .pc output{color:#111}.pd-i .pb{width:32px;height:32px;font-size:1.2rem}' +
+    '.pm{display:inline-block;vertical-align:middle;margin:0 0 0 8px;padding:0;border:0;background:none;cursor:pointer;line-height:0;-webkit-tap-highlight-color:transparent}.pm svg{display:block;height:30px;width:auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.pm:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:6px}' +
     '.pd-b .n small{display:block;font-weight:400;font-size:.8rem;color:#555;margin-top:2px}' +
     '.pk-o{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.8)}.pk-o.on{display:flex}' +
     '.pk-c{width:100%;max-width:520px;max-height:100%;display:flex;flex-direction:column;background:var(--white);color:#111;border:4px solid #000;border-radius:18px;box-shadow:7px 7px 0 var(--red);padding:16px 14px 14px}' +
@@ -211,6 +212,23 @@
     }
     return '';
   }
+  var BADGE = '<svg viewBox="0 312 612 162" aria-hidden="true" focusable="false"><path fill="#f2d217" d="M124.74,469.34c-3.05,0-6.01-.98-8.56-2.83l-27.52-20c-.62-.45-1.36-.69-2.13-.69s-1.5.24-2.13.69l-27.52,20c-2.55,1.85-5.51,2.83-8.56,2.83-4.68,0-9.14-2.29-11.93-6.13-2.74-3.78-3.47-8.53-2.01-13.04l10.51-32.35c.49-1.5-.04-3.12-1.31-4.04l-27.52-20c-5.22-3.79-7.3-10.21-5.31-16.34,1.99-6.14,7.45-10.1,13.9-10.1h34.02c1.57,0,2.96-1,3.44-2.5l10.51-32.35c1.99-6.14,7.45-10.1,13.9-10.1s11.91,3.96,13.9,10.1l5.51,16.97h480.3c8.94,0,16.21,7.27,16.21,16.21v60.4c0,8.94-7.27,16.21-16.21,16.21H136.1l2.56,7.89c1.47,4.51.74,9.27-2.01,13.04-2.79,3.84-7.25,6.13-11.93,6.13Z"/><path d="M86.53,327.88c3.65,0,7.31,2.1,8.67,6.3l6.75,20.77h484.3c5.92,0,10.71,4.8,10.71,10.71v60.4c0,5.92-4.8,10.71-10.71,10.71H128.53l4.9,15.09c2.08,6.4-3,11.98-8.7,11.98-1.78,0-3.63-.55-5.33-1.78l-27.52-20c-1.6-1.16-3.48-1.74-5.36-1.74s-3.76.58-5.36,1.74l-27.52,20c-1.7,1.24-3.54,1.78-5.33,1.78-5.7,0-10.78-5.58-8.7-11.98l10.51-32.35c1.22-3.76-.12-7.87-3.31-10.19l-27.52-20c-7.15-5.19-3.47-16.49,5.36-16.49h34.02c3.95,0,7.45-2.54,8.67-6.3l10.51-32.35c1.36-4.2,5.02-6.3,8.67-6.3M86.53,316.88c-8.74,0-16.43,5.59-19.13,13.9l-10.09,31.05H24.66c-8.74,0-16.43,5.59-19.13,13.9-2.7,8.31.24,17.35,7.31,22.49l26.41,19.19-10.09,31.05c-2.02,6.21-1,12.76,2.79,17.98,3.82,5.26,9.94,8.4,16.38,8.4,4.22,0,8.3-1.34,11.79-3.88l26.42-19.19,26.41,19.19c3.5,2.54,7.58,3.88,11.79,3.88,6.43,0,12.56-3.14,16.38-8.4,3.79-5.22,4.81-11.77,2.79-17.98l-.23-.69h442.57c11.97,0,21.71-9.74,21.71-21.71v-60.4c0-11.97-9.74-21.71-21.71-21.71H109.94l-4.28-13.17c-2.7-8.31-10.39-13.9-19.13-13.9h0Z"/><text transform="translate(94.7 418.86)" font-family="Anton,Impact,sans-serif" font-size="54.92" textLength="470" lengthAdjust="spacingAndGlyphs">PROMOCIÓN DISPONIBLE</text></svg>';
+  /* Marca en el menú los productos que entran en alguna promo disponible (promos con "aplica_a"). */
+  function marca() {
+    var act = REGLAS.filter(function (g) { return String(g.a || '').trim(); });
+    document.querySelectorAll('#menu .item').forEach(function (el) {
+      var b = el.querySelector('b'); if (!b) return;
+      var n = b.textContent.trim(), cat = categoria(el), ok = [];
+      if (!el.getAttribute('data-nd')) act.forEach(function (g) {
+        if (String(g.a).split(/[,;]/).some(function (t) { return t.trim() && coincide(t, n, cat); }) && ok.indexOf(g.n) < 0) ok.push(g.n);
+      });
+      var m = el.querySelector('.pm');
+      if (!ok.length) { if (m) m.remove(); return; }
+      var txt = 'Entra en: ' + ok.join(', ');
+      if (!m) { m = document.createElement('button'); m.type = 'button'; m.className = 'pm'; m.innerHTML = BADGE; b.insertAdjacentElement('afterend', m); }
+      m.setAttribute('title', txt); m.setAttribute('aria-label', 'Promoción disponible. ' + txt); m.setAttribute('data-t', txt);
+    });
+  }
   function decora() {
     document.querySelectorAll('#menu .item,#promos .promo.pq,#paquetes .promo.pq').forEach(function (el) {
       if (el.getAttribute('data-pd')) return;
@@ -227,6 +245,7 @@
       items.push(it); pinta(it);
     });
     items = items.filter(function (it) { return document.body.contains(it.el); });
+    marca();
   }
   function refresca() {
     var t = totales();
@@ -245,6 +264,8 @@
   }
 
   document.addEventListener('click', function (e) {
+    var pm = e.target.closest && e.target.closest('.pm');
+    if (pm) { toast(pm.getAttribute('data-t')); return; }
     var b = e.target.closest && e.target.closest('button[data-a]');
     if (!b) return;
     var ac = b.getAttribute('data-a');
@@ -340,7 +361,7 @@
     toast('Promo agregada · ahorras ' + dinero(bundDesc(b)));
   });
 
-  window.__setReglas = function (r) { REGLAS = r || []; refresca(); };
+  window.__setReglas = function (r) { REGLAS = r || []; marca(); refresca(); };
   window.__setWA = function (v) { var n = numero(v); if (n === wa) return; wa = n; decora(); refresca(); };
   /* sin número, el carrito funciona igual; solo el envío queda deshabilitado */
   ['menu', 'promos', 'paquetes'].forEach(function (id) {
