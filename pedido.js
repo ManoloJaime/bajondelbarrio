@@ -35,7 +35,6 @@
     Object.keys(cart).forEach(function (k) { for (var i = 0; i < cart[k].q; i++) u.push({ n: k, p: cart[k].p, c: cart[k].c || '', usada: false }); });
     REGLAS.forEach(function (g) {
       var r = nm(g.r).replace(/\s/g, '');
-      if (/^\d+x\d+$/.test(r)) return;   // NxM: se elige en la ventana de la promoción
       var terms = String(g.a || '').split(/[,;]/), m = 0, e;
       e = u.filter(function (x) { return !x.usada && (terms.length === 1 && !terms[0].trim() ? true : terms.some(function (t) { return coincide(t, x.n, x.c); })); });
       var mm = r.match(/^(\d+)x(\d+)$/), pc = r.match(/^(\d+(?:\.\d+)?)%$/), fx = r.match(/^-?\$?(\d+(?:\.\d+)?)$/);
