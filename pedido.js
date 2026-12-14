@@ -4,6 +4,9 @@
   'use strict';
   var KEY = 'bb-pedido', NK = 'bb-pedido-datos', cart = {}, wa = '', abierto = false, ultimo = null, items = [];
   try { cart = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { cart = {}; }
+  var BK = 'bb-pedido-b', bund = [];
+  try { bund = JSON.parse(localStorage.getItem(BK) || '[]') || []; } catch (e) { bund = []; }
+  function guardaB() { try { localStorage.setItem(BK, JSON.stringify(bund)); } catch (e) {} }
   var datos = {};
   try { datos = JSON.parse(localStorage.getItem(NK) || '{}') || {}; } catch (e) { datos = {}; }
 
@@ -31,7 +34,9 @@
     var u = [], out = [];
     Object.keys(cart).forEach(function (k) { for (var i = 0; i < cart[k].q; i++) u.push({ n: k, p: cart[k].p, c: cart[k].c || '', usada: false }); });
     REGLAS.forEach(function (g) {
-      var r = nm(g.r).replace(/\s/g, ''), terms = String(g.a || '').split(/[,;]/), m = 0, e;
+      var r = nm(g.r).replace(/\s/g, '');
+      if (/^\d+x\d+$/.test(r)) return;   // NxM: se elige en la ventana de la promoción
+      var terms = String(g.a || '').split(/[,;]/), m = 0, e;
       e = u.filter(function (x) { return !x.usada && (terms.length === 1 && !terms[0].trim() ? true : terms.some(function (t) { return coincide(t, x.n, x.c); })); });
       var mm = r.match(/^(\d+)x(\d+)$/), pc = r.match(/^(\d+(?:\.\d+)?)%$/), fx = r.match(/^-?\$?(\d+(?:\.\d+)?)$/);
       if (mm && +mm[1] > +mm[2]) {
@@ -52,10 +57,22 @@
     });
     return out;
   }
+  function bundDesc(b) {
+    var p = b.items.map(function (x) { return x.p; }).sort(function (a, c) { return c - a; }), k = Math.max(0, b.N - b.M);
+    return Math.round(p.slice(Math.max(0, p.length - k)).reduce(function (a, x) { return a + x; }, 0) * 100) / 100;
+  }
+  function agrupa(items) {
+    var o = {}, L = [];
+    items.forEach(function (x) { if (!o[x.n]) { o[x.n] = { n: x.n, q: 0, p: x.p }; L.push(o[x.n]); } o[x.n].q++; });
+    return L;
+  }
   function totales() {
     var n = 0, s = 0;
     Object.keys(cart).forEach(function (k) { n += cart[k].q; s += cart[k].q * cart[k].p; });
-    var d = descuentos(), td = d.reduce(function (a, x) { return a + x.m; }, 0);
+    bund.forEach(function (b) { b.items.forEach(function (x) { n++; s += x.p; }); });
+    var d = descuentos();
+    bund.forEach(function (b) { var m = bundDesc(b); if (m > 0) d.push({ n: b.n, m: m }); });
+    var td = d.reduce(function (a, x) { return a + x.m; }, 0);
     return { n: n, s: s, d: d, t: Math.max(0, Math.round((s - td) * 100) / 100) };
   }
 
@@ -77,6 +94,21 @@
     '.pd-l{margin:0 0 8px}.pd-i{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #b9a98f}' +
     '.pd-i span.n{flex:1;min-width:0;font-weight:600;line-height:1.2}.pd-i span.s{font:400 1.1rem Anton,Impact,sans-serif;color:var(--red);white-space:nowrap}' +
     '.pd-i .pc output{color:#111}.pd-i .pb{width:32px;height:32px;font-size:1.2rem}' +
+    '.pd-b .n small{display:block;font-weight:400;font-size:.8rem;color:#555;margin-top:2px}' +
+    '.pk-o{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.8)}.pk-o.on{display:flex}' +
+    '.pk-c{width:100%;max-width:520px;max-height:100%;display:flex;flex-direction:column;background:var(--white);color:#111;border:4px solid #000;border-radius:18px;box-shadow:7px 7px 0 var(--red);padding:16px 14px 14px}' +
+    '.pk-c h2{font-size:1.7rem;line-height:1.05;color:var(--red);text-shadow:2px 2px 0 #000;margin:0 0 4px;text-align:center}' +
+    '.pk-s{margin:0 0 10px;text-align:center;font-weight:600;color:#444}' +
+    '.pk-g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;overflow:auto;padding:4px 2px 10px;min-height:0}@media (min-width:520px){.pk-g{grid-template-columns:repeat(3,1fr)}}' +
+    '.pk-i{position:relative}.pk-b{display:block;width:100%;padding:0;border:3px solid #111;border-radius:14px;background:#fff;color:#111;cursor:pointer;overflow:hidden;text-align:center;font:inherit}' +
+    '.pk-b img,.pk-ph{display:grid;place-items:center;width:100%;aspect-ratio:1;object-fit:contain;background:#efe7d8;font-size:2.4rem;padding:6px}' +
+    '.pk-n{display:block;padding:7px 6px 8px;font:400 1.02rem/1.1 Anton,Impact,sans-serif;letter-spacing:.02em}' +
+    '.pk-i.on .pk-b{border-color:var(--red);box-shadow:0 0 0 3px var(--red)}' +
+    '.pk-ck{position:absolute;top:6px;right:6px;min-width:30px;height:30px;padding:0 6px;border-radius:999px;background:var(--red);border:2px solid #fff;display:flex;align-items:center;justify-content:center;gap:2px;color:#fff;font:700 .8rem "Work Sans",sans-serif}.pk-ck svg{width:18px;height:18px}' +
+    '.pk-m,.pk-p{position:absolute;bottom:44px;width:30px;height:30px;padding:0;border-radius:50%;border:2px solid #fff;background:#111;color:#fff;font:700 1.1rem/1 "Work Sans",sans-serif;cursor:pointer}.pk-m{left:6px}.pk-p{right:6px}' +
+    '.pk-r{display:flex;gap:10px;margin-top:6px}.pk-r button{flex:1;padding:11px 12px;border-radius:999px;border:3px solid #000;font:400 1.15rem Anton,Impact,sans-serif;cursor:pointer;background:#fff;color:#111}' +
+    '.pk-r .pk-ok{background:#1fa855;color:#fff;box-shadow:3px 3px 0 #000}.pk-r .pk-ok:disabled{opacity:.4;box-shadow:none;cursor:not-allowed;filter:grayscale(.6)}' +
+    '.pd-toast{position:fixed;z-index:80;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#111;color:#fff;border:2px solid #1fa855;border-radius:999px;padding:10px 18px;font:600 .95rem "Work Sans",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.5);max-width:92vw;text-align:center}' +
     '.pd-d .n{color:#1a7f3c}.pd-d .s{color:#1a7f3c}' +
     '.pd-t{display:flex;justify-content:space-between;font:400 1.5rem Anton,Impact,sans-serif;margin:6px 0 12px}' +
     '.pd-c label{display:block;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px;color:#444}' +
@@ -115,6 +147,7 @@
     var t = totales(), nombre = $('pdN').value.trim(), modo = $('pdM').value, dir = $('pdD').value.trim(), notas = $('pdNo').value.trim();
     var L = [saludo() + ', Bajón del Barrio. ' + (nombre ? 'Mi nombre es ' + nombre + ' y me' : 'Me') + ' gustaría ordenar:', ''];
     Object.keys(cart).forEach(function (k) { var c = cart[k]; L.push(c.q + ' x ' + k + ' - ' + dinero(c.q * c.p)); });
+    bund.forEach(function (b) { if (L[L.length - 1] !== '') L.push(''); L.push('Promo ' + b.n + ':'); agrupa(b.items).forEach(function (g) { L.push(g.q + ' x ' + g.n + ' - ' + dinero(g.q * g.p)); }); });
     if (t.d.length) { L.push('', 'Subtotal: ' + dinero(t.s)); t.d.forEach(function (x) { L.push('Descuento ' + x.n + ': -' + dinero(x.m)); }); }
     L.push('', 'Total: ' + dinero(t.t));
     L.push(modo === 'A domicilio' ? 'Pedido a domicilio a la dirección: ' + (dir || '(falta dirección)') : modo === 'Comer aquí' ? 'Pedido para comer aquí' : 'Pedido para llevar');
@@ -133,6 +166,10 @@
     Object.keys(cart).forEach(function (k) {
       var c = cart[k];
       h += '<div class="pd-i" data-k="' + esc(k) + '"><span class="n">' + esc(k) + '</span><div class="pc">' + stepper(k, c.q) + '</div><span class="s">' + dinero(c.q * c.p) + '</span></div>';
+    });
+    bund.forEach(function (b, i) {
+      var sub = b.items.reduce(function (a, x) { return a + x.p; }, 0);
+      h += '<div class="pd-i pd-b"><span class="n">Promo ' + esc(b.n) + '<small>' + agrupa(b.items).map(function (g) { return g.q + ' x ' + esc(g.n); }).join(', ') + '</small></span><span class="s">' + dinero(sub) + '</span><button type="button" class="pb menos" data-a="rmp" data-i="' + i + '" aria-label="Quitar promo ' + esc(b.n) + '">✕</button></div>';
     });
     totales().d.forEach(function (x) { h += '<div class="pd-i pd-d"><span class="n">Descuento: ' + esc(x.n) + '</span><span class="s">−' + dinero(x.m) + '</span></div>'; });
     $('pdL').innerHTML = h;
@@ -158,6 +195,7 @@
   /* ---------- botones en el menú y los paquetes ---------- */
   function pinta(it) {
     if (it.nd) { it.c.innerHTML = '<button type="button" class="pb" disabled title="' + esc(it.nd) + '" aria-label="' + esc(it.n) + ': ' + esc(it.nd) + '">+</button>'; return; }
+    if (it.pk) { it.c.innerHTML = '<button type="button" class="pb" data-a="pick" aria-label="Elegir productos para ' + esc(it.n) + '">+</button>'; return; }
     var q = cart[it.n] ? cart[it.n].q : 0;
     it.c.innerHTML = q
       ? stepper(it.n, q)
@@ -166,20 +204,25 @@
   function categoria(el) {
     if (el.closest('#paquetes')) return 'Paquetes';
     if (el.closest('#promos')) return 'Promociones';
-    var h = el.previousElementSibling;
-    while (h && h.tagName !== 'H3') h = h.previousElementSibling;
-    return h ? h.textContent.replace(/[▾▸▼▲]/g, '').trim() : '';
+    for (var nodo = el; nodo && nodo.id !== 'menu'; nodo = nodo.parentElement) {   // el grupo puede estar dentro de un contenedor plegable
+      var h = nodo.previousElementSibling;
+      while (h && h.tagName !== 'H3') h = h.previousElementSibling;
+      if (h) return h.textContent.replace(/[▾▸▼▲]/g, '').trim();
+    }
+    return '';
   }
   function decora() {
     document.querySelectorAll('#menu .item,#promos .promo.pq,#paquetes .promo.pq').forEach(function (el) {
       if (el.getAttribute('data-pd')) return;
       var b = el.querySelector('b'), pr = el.querySelector('.price');
-      if (!b || !pr || !precio(pr.textContent)) return;   // sin precio no se puede pedir
+      var rg = (el.getAttribute('data-rg') || '').match(/^(\d+)x(\d+)$/i);
+      if (!b || (!rg && (!pr || !precio(pr.textContent)))) return;   // sin precio no se puede pedir (salvo promos NxM)
       el.setAttribute('data-pd', '1');
       var box = document.createElement('div'), c = document.createElement('div');
       box.className = 'pa'; c.className = 'pc';
-      pr.parentNode.insertBefore(box, pr); box.appendChild(pr); box.appendChild(c);
-      var it = { el: el, n: b.textContent.trim(), p: precio(pr.textContent), c: c, cat: categoria(el), nd: el.getAttribute('data-nd') || '' };
+      if (pr) { pr.parentNode.insertBefore(box, pr); box.appendChild(pr); } else el.appendChild(box);
+      box.appendChild(c);
+      var it = { el: el, n: b.textContent.trim(), p: pr ? precio(pr.textContent) : 0, c: c, cat: categoria(el), pk: rg ? { N: +rg[1], M: +rg[2], a: el.getAttribute('data-ap') || '' } : null, nd: el.getAttribute('data-nd') || '' };
       if (it.nd && cart[it.n]) { delete cart[it.n]; guarda(); }
       items.push(it); pinta(it);
     });
@@ -204,14 +247,17 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button[data-a]');
     if (!b) return;
-    var d = b.getAttribute('data-a') === 'add' ? 1 : -1, fila = b.closest('.pd-i');
+    var ac = b.getAttribute('data-a');
+    if (ac === 'rmp') { bund.splice(+b.getAttribute('data-i'), 1); guardaB(); refresca(); return; }
+    if (ac === 'pick') { var ip = items.filter(function (x) { return x.c.contains(b); })[0]; if (ip && ip.pk) abrePick(ip); return; }
+    var d = ac === 'add' ? 1 : -1, fila = b.closest('.pd-i');
     if (fila) { var k = fila.getAttribute('data-k'); if (cart[k]) cambia(k, cart[k].p, d); return; }
     var it = items.filter(function (x) { return x.c.contains(b); })[0];
     if (it) cambia(it.n, it.p, d, it.cat);
   });
   bar.addEventListener('click', abre);
   $('pdCer').addEventListener('click', cierra);
-  $('pdVac').addEventListener('click', function () { cart = {}; guarda(); refresca(); cierra(); });
+  $('pdVac').addEventListener('click', function () { cart = {}; bund = []; guarda(); guardaB(); refresca(); cierra(); });
   ov.addEventListener('click', function (e) { if (e.target === ov) cierra(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && abierto) cierra(); });
   ['pdN', 'pdM', 'pdD', 'pdNo'].forEach(function (id) {
@@ -224,6 +270,76 @@
   });
 
   /* ---------- se activa cuando la hoja entrega el número ---------- */
+  /* ---------- ventana para elegir los productos de una promo NxM ---------- */
+  var pko = document.createElement('div'), pk = null;
+  pko.className = 'pk-o'; pko.hidden = true; pko.setAttribute('role', 'dialog'); pko.setAttribute('aria-modal', 'true'); pko.setAttribute('aria-labelledby', 'pkT');
+  pko.innerHTML = '<div class="pk-c"><h2 id="pkT"></h2><p class="pk-s" id="pkS" aria-live="polite"></p><div class="pk-g" id="pkG"></div>' +
+    '<div class="pk-r"><button type="button" id="pkCan">Cancelar</button><button type="button" class="pk-ok" id="pkOk" disabled>Confirmar</button></div></div>';
+  document.body.appendChild(pko);
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+  function pkTotal() { var t = 0; Object.keys(pk.sel).forEach(function (k) { t += pk.sel[k]; }); return t; }
+  function pkPinta() {
+    var t = pkTotal(), N = pk.it.pk.N;
+    $('pkS').textContent = pk.list.length ? 'Elige ' + N + ' · llevas ' + t + ' de ' + N : 'No hay productos disponibles para esta promo.';
+    $('pkOk').disabled = t !== N;
+    $('pkG').innerHTML = pk.list.map(function (x, i) {
+      var q = pk.sel[x.n] || 0;
+      return '<div class="pk-i' + (q ? ' on' : '') + '"><button type="button" class="pk-b" data-i="' + i + '" aria-pressed="' + (q ? 'true' : 'false') + '" aria-label="' + esc(x.n) + '">' +
+        (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="pk-ph">🍔</span>') + '<span class="pk-n">' + esc(x.n) + '</span></button>' +
+        (q ? '<span class="pk-ck">' + CHECK + (q > 1 ? '×' + q : '') + '</span>' : '') +
+        (q && t < N ? '<button type="button" class="pk-p" data-p="' + i + '" aria-label="Otra ' + esc(x.n) + '">+</button>' : '') +
+        (q > 1 ? '<button type="button" class="pk-m" data-m="' + i + '" aria-label="Quitar una ' + esc(x.n) + '">−</button>' : '') + '</div>';
+    }).join('');
+  }
+  function abrePick(it) {
+    var terms = String(it.pk.a || '').split(/[,;]/), todos = terms.length === 1 && !terms[0].trim(), list = [], vistos = {};
+    document.querySelectorAll('#menu .item').forEach(function (el) {
+      if (el.getAttribute('data-nd')) return;
+      var b = el.querySelector('b'), pr = el.querySelector('.price'), n = b ? b.textContent.trim() : '', p = pr ? precio(pr.textContent) : 0;
+      if (!n || !p || vistos[n]) return;
+      var cat = categoria(el);
+      if (!todos && !terms.some(function (t) { return coincide(t, n, cat); })) return;
+      var im = el.querySelector('.ti');
+      vistos[n] = 1; list.push({ n: n, p: p, img: im ? im.getAttribute('src') : '' });
+    });
+    pk = { it: it, list: list, sel: {}, ultimo: document.activeElement };
+    $('pkT').textContent = it.n;
+    pkPinta();
+    pko.hidden = false; pko.classList.add('on');
+    $('pkCan').focus();
+  }
+  function cierraPick() { pko.classList.remove('on'); pko.hidden = true; if (pk && pk.ultimo && pk.ultimo.focus) try { pk.ultimo.focus(); } catch (e) {} pk = null; }
+  function toast(t) {
+    var d = document.createElement('div'); d.className = 'pd-toast'; d.setAttribute('role', 'status'); d.textContent = t;
+    document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3200);
+  }
+  $('pkG').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !pk) return;
+    var N = pk.it.pk.N, x;
+    if (b.hasAttribute('data-i')) {
+      x = pk.list[+b.getAttribute('data-i')];
+      if (pk.sel[x.n]) delete pk.sel[x.n]; else if (pkTotal() < N) pk.sel[x.n] = 1;
+    } else if (b.hasAttribute('data-p')) {
+      x = pk.list[+b.getAttribute('data-p')]; if (pkTotal() < N) pk.sel[x.n] = (pk.sel[x.n] || 0) + 1;
+    } else if (b.hasAttribute('data-m')) {
+      x = pk.list[+b.getAttribute('data-m')]; if (pk.sel[x.n] > 1) pk.sel[x.n]--;
+    }
+    pkPinta();
+  });
+  $('pkCan').addEventListener('click', cierraPick);
+  pko.addEventListener('click', function (e) { if (e.target === pko) cierraPick(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pk) cierraPick(); });
+  $('pkOk').addEventListener('click', function () {
+    if (!pk || pkTotal() !== pk.it.pk.N) return;
+    var P = pk.it.pk, its = [];
+    pk.list.forEach(function (x) { for (var i = 0; i < (pk.sel[x.n] || 0); i++) its.push({ n: x.n, p: x.p }); });
+    var b = { n: pk.it.n, N: P.N, M: P.M, items: its };
+    bund.push(b); guardaB();
+    if (window.stat) window.stat('promo_agrega', b.n, bundDesc(b));
+    cierraPick(); refresca();
+    toast('Promo agregada · ahorras ' + dinero(bundDesc(b)));
+  });
+
   window.__setReglas = function (r) { REGLAS = r || []; refresca(); };
   window.__setWA = function (v) { var n = numero(v); if (n === wa) return; wa = n; decora(); refresca(); };
   /* sin número, el carrito funciona igual; solo el envío queda deshabilitado */
