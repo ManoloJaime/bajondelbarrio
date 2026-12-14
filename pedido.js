@@ -392,6 +392,15 @@
     toast('Promo agregada · ahorras ' + dinero(bundDesc(b)));
   });
 
+  /* Al llegar los datos de la hoja, quita del pedido guardado lo que ya no existe en el menú. */
+  window.__limpiaPedido = function () {
+    decora();
+    if (!items.length) return;
+    var nombres = {}; items.forEach(function (it) { nombres[it.n] = 1; });
+    var cambio = false;
+    Object.keys(cart).forEach(function (k) { if (!nombres[k]) { delete cart[k]; cambio = true; } });
+    if (cambio) { guarda(); refresca(); }
+  };
   window.__setReglas = function (r) { REGLAS = r || []; marca(); refresca(); };
   window.__setWA = function (v) { var n = numero(v); if (n === wa) return; wa = n; decora(); refresca(); };
   /* sin número, el carrito funciona igual; solo el envío queda deshabilitado */
@@ -401,5 +410,6 @@
   });
   decora();
   REGLAS = window.__reglas || [];
+  if (window.__datosListos) window.__limpiaPedido();
   window.__setWA(window.__waNum || '');
 })();
