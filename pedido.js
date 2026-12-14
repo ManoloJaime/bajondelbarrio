@@ -32,7 +32,7 @@
     '.pc{display:flex;align-items:center;gap:6px;min-height:38px}.pc:empty{display:none}' +
     '.pc output{min-width:1.4em;text-align:center;font-weight:700;font-size:1.05rem}' +
     '.pb{width:38px;height:38px;padding:0;border-radius:50%;border:2px solid var(--white);background:var(--red);color:#fff;font:700 1.4rem/1 "Work Sans",sans-serif;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}' +
-    '.pb.sub{background:var(--black)}.pb:active{transform:scale(.92)}.pb:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
+    '.pb.menos{background:var(--black)}.pb:active{transform:scale(.92)}.pb:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
     '#pdBar{position:fixed;z-index:7;display:none;align-items:center;justify-content:space-between;gap:12px;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));padding:12px 18px;border:3px solid #000;border-radius:999px;background:var(--red);color:#fff;font:400 1.15rem Anton,Impact,sans-serif;letter-spacing:.04em;box-shadow:4px 4px 0 #000;cursor:pointer}' +
     '#pdBar.on{display:flex}#pdBar:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
     '@media (min-width:761px){#pdBar{left:auto;right:24px;bottom:24px;min-width:280px}}' +
@@ -98,7 +98,7 @@
     $('pdTot').textContent = dinero(totales().t);
   }
   function stepper(k, q) {
-    return '<button type="button" class="pb sub" data-a="sub" aria-label="Quitar uno de ' + esc(k) + '">−</button><output aria-live="polite">' + q + '</output><button type="button" class="pb" data-a="add" aria-label="Agregar otro ' + esc(k) + '">+</button>';
+    return '<button type="button" class="pb menos" data-a="sub" aria-label="Quitar uno de ' + esc(k) + '">−</button><output aria-live="polite">' + q + '</output><button type="button" class="pb" data-a="add" aria-label="Agregar otro ' + esc(k) + '">+</button>';
   }
   function abre() {
     if (!totales().n) return;
