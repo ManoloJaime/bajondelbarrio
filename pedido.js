@@ -1,5 +1,5 @@
 /* Pedidos por WhatsApp: botón "+" en el menú, las promociones y los paquetes, carrito flotante y mensaje listo para enviar.
-   El número sale de la hoja: fila "WhatsApp" en CONTACTO (o clave "whatsapp" en AJUSTES). Sin número, el carrito no aparece. */
+   El número sale de la hoja: fila "WhatsApp" en CONTACTO (o clave "whatsapp" en AJUSTES). Sin número, el carrito se ve igual pero el envío queda deshabilitado. */
 (function () {
   'use strict';
   var KEY = 'bb-pedido', NK = 'bb-pedido-datos', cart = {}, wa = '', abierto = false, ultimo = null, items = [];
@@ -45,8 +45,9 @@
     '.pd-t{display:flex;justify-content:space-between;font:400 1.5rem Anton,Impact,sans-serif;margin:6px 0 12px}' +
     '.pd-c label{display:block;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px;color:#444}' +
     '.pd-c input,.pd-c select,.pd-c textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:2px solid #111;border-radius:10px;background:#fff;color:#111;font:400 16px "Work Sans",sans-serif;text-transform:none;letter-spacing:0}' +
+    '.pd-c label[hidden],.pd-n[hidden]{display:none}' +
     '.pd-go{display:block;text-align:center;text-decoration:none;background:#1fa855;color:#fff;border:3px solid #000;border-radius:999px;padding:11px 16px;box-shadow:3px 3px 0 #000;font:400 1.25rem Anton,Impact,sans-serif;letter-spacing:.04em;margin-top:4px}' +
-    '.pd-go[aria-disabled="true"]{opacity:.5;pointer-events:none}' +
+    '.pd-go[aria-disabled="true"]{opacity:.45;filter:grayscale(.6);cursor:not-allowed}' +
     '.pd-r{display:flex;justify-content:space-between;gap:10px;margin-top:12px}.pd-r button{background:none;border:0;color:#333;font:600 .95rem "Work Sans",sans-serif;text-decoration:underline;cursor:pointer;padding:8px 4px}' +
     '@media (max-width:760px){.pd-on .panel{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}}' +
     '.pd-n{font-size:.78rem;color:#555;text-align:center;margin-top:8px}';
@@ -65,7 +66,8 @@
     '<label id="pdDl" hidden>Dirección<input id="pdD" autocomplete="street-address" maxlength="120"></label>' +
     '<label>Notas<textarea id="pdNo" rows="2" maxlength="200" placeholder="Sin cebolla, extra salsa…"></textarea></label>' +
     '<a class="pd-go" id="pdGo" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>' +
-    '<p class="pd-n">Se abre WhatsApp con tu pedido escrito; solo falta que lo envíes.</p>' +
+    '<p class="pd-n" id="pdAy">Se abre WhatsApp con tu pedido escrito; solo falta que lo envíes.</p>' +
+    '<p class="pd-n" id="pdSin" hidden>El envío por WhatsApp no está disponible por ahora.</p>' +
     '<div class="pd-r"><button type="button" id="pdVac">Vaciar pedido</button><button type="button" id="pdCer">Seguir pidiendo</button></div></div>';
   document.body.appendChild(ov);
 
@@ -85,8 +87,10 @@
   function enlace() {
     var a = $('pdGo'), dom = $('pdM').value === 'A domicilio', falta = dom && !$('pdD').value.trim();
     $('pdDl').hidden = !dom;
-    a.setAttribute('aria-disabled', falta ? 'true' : 'false');
-    a.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(mensaje());
+    a.setAttribute('aria-disabled', falta || !wa ? 'true' : 'false');
+    if (wa) a.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(mensaje()); else a.removeAttribute('href');
+    $('pdSin').hidden = !!wa;
+    $('pdAy').hidden = !wa;
   }
   function lista() {
     var h = '';
@@ -117,7 +121,7 @@
   /* ---------- botones en el menú y los paquetes ---------- */
   function pinta(it) {
     var q = cart[it.n] ? cart[it.n].q : 0;
-    it.c.innerHTML = !wa ? '' : q
+    it.c.innerHTML = q
       ? stepper(it.n, q)
       : '<button type="button" class="pb" data-a="add" aria-label="Agregar ' + esc(it.n) + ' al pedido">+</button>';
   }
@@ -138,8 +142,8 @@
   function refresca() {
     var t = totales();
     items.forEach(pinta);
-    bar.className = wa && t.n ? 'on' : '';
-    document.body.classList.toggle('pd-on', !!(wa && t.n));
+    bar.className = t.n ? 'on' : '';
+    document.body.classList.toggle('pd-on', !!t.n);
     bar.innerHTML = '<span>Ver pedido · ' + t.n + (t.n === 1 ? ' producto' : ' productos') + '</span><span>' + dinero(t.t) + '</span>';
     if (abierto) { if (!t.n) cierra(); else { lista(); enlace(); } }
   }
@@ -169,12 +173,13 @@
     $(id).addEventListener('change', function () { datos = { n: $('pdN').value, m: $('pdM').value, d: $('pdD').value }; guardaDatos(); enlace(); });
   });
   $('pdGo').addEventListener('click', function (e) {
-    if (this.getAttribute('aria-disabled') === 'true') { e.preventDefault(); $('pdD').focus(); return; }
+    if (this.getAttribute('aria-disabled') === 'true') { e.preventDefault(); if (wa) $('pdD').focus(); return; }
     if (window.stat) window.stat('pedido_envia', $('pdM').value, totales().t);
   });
 
   /* ---------- se activa cuando la hoja entrega el número ---------- */
   window.__setWA = function (v) { var n = numero(v); if (n === wa) return; wa = n; decora(); refresca(); };
+  /* sin número, el carrito funciona igual; solo el envío queda deshabilitado */
   ['menu', 'promos', 'paquetes'].forEach(function (id) {
     var p = $(id);
     if (p && window.MutationObserver) new MutationObserver(function () { decora(); refresca(); }).observe(p, { childList: true });
