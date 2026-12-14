@@ -101,8 +101,8 @@
     '.pk-s{margin:0 0 10px;text-align:center;font-weight:600;color:#444}' +
     '.pk-g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;overflow:auto;padding:4px 2px 10px;min-height:0}@media (min-width:520px){.pk-g{grid-template-columns:repeat(3,1fr)}}' +
     '.pk-i{position:relative}.pk-b{display:block;width:100%;padding:0;border:3px solid #111;border-radius:14px;background:#fff;color:#111;cursor:pointer;overflow:hidden;text-align:center;font:inherit}' +
-    '.pk-b img,.pk-ph{display:grid;place-items:center;width:100%;aspect-ratio:1;object-fit:contain;background:#efe7d8;font-size:2.4rem;padding:6px}' +
-    '.pk-n{display:block;padding:7px 6px 8px;font:400 1.02rem/1.1 Anton,Impact,sans-serif;letter-spacing:.02em}' +
+    '.pk-b img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#efe7d8;padding:6px}.pk-b{display:flex;flex-direction:column;justify-content:center}' +
+    '.pk-n{display:block;padding:7px 6px 8px;word-break:break-word;font:400 1.02rem/1.1 Anton,Impact,sans-serif;letter-spacing:.02em}' +
     '.pk-i.on .pk-b{border-color:var(--red);box-shadow:0 0 0 3px var(--red)}' +
     '.pk-ck{position:absolute;top:6px;right:6px;min-width:30px;height:30px;padding:0 6px;border-radius:999px;background:var(--red);border:2px solid #fff;display:flex;align-items:center;justify-content:center;gap:2px;color:#fff;font:700 .8rem "Work Sans",sans-serif}.pk-ck svg{width:18px;height:18px}' +
     '.pk-m,.pk-p{position:absolute;bottom:44px;width:30px;height:30px;padding:0;border-radius:50%;border:2px solid #fff;background:#111;color:#fff;font:700 1.1rem/1 "Work Sans",sans-serif;cursor:pointer}.pk-m{left:6px}.pk-p{right:6px}' +
@@ -285,7 +285,7 @@
     $('pkG').innerHTML = pk.list.map(function (x, i) {
       var q = pk.sel[x.n] || 0;
       return '<div class="pk-i' + (q ? ' on' : '') + '"><button type="button" class="pk-b" data-i="' + i + '" aria-pressed="' + (q ? 'true' : 'false') + '" aria-label="' + esc(x.n) + '">' +
-        (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="pk-ph">🍔</span>') + '<span class="pk-n">' + esc(x.n) + '</span></button>' +
+        (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '<span class="pk-n">' + esc(x.n) + '</span></button>' +
         (q ? '<span class="pk-ck">' + CHECK + (q > 1 ? '×' + q : '') + '</span>' : '') +
         (q && t < N ? '<button type="button" class="pk-p" data-p="' + i + '" aria-label="Otra ' + esc(x.n) + '">+</button>' : '') +
         (q > 1 ? '<button type="button" class="pk-m" data-m="' + i + '" aria-label="Quitar una ' + esc(x.n) + '">−</button>' : '') + '</div>';
