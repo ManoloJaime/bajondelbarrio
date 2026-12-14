@@ -83,7 +83,7 @@
     Object.keys(cart).forEach(function (k) { n += cart[k].q; s += cart[k].q * cart[k].p; });
     bund.forEach(function (b) { b.items.forEach(function (x) { n++; s += x.p; }); });
     var d = descuentos();
-    bund.forEach(function (b) { var m = bundDesc(b); if (m > 0) d.push({ n: b.n, m: m }); });
+    bund.forEach(function (b) { var m = bundDesc(b); if (m > 0) d.push({ n: b.n, m: m, b: 1 }); });
     var td = d.reduce(function (a, x) { return a + x.m; }, 0);
     return { n: n, s: s, d: d, g: regalos(), t: Math.max(0, Math.round((s - td) * 100) / 100) };
   }
@@ -107,8 +107,11 @@
     '.pd-i span.n{flex:1;min-width:0;font-weight:600;line-height:1.2}.pd-i span.s{font:400 1.1rem Anton,Impact,sans-serif;color:var(--red);white-space:nowrap}' +
     '.pd-i .pc output{color:#111}.pd-i .pb{width:32px;height:32px;font-size:1.2rem}' +
     '.pm{display:inline-block;vertical-align:middle;margin:0 0 0 8px;padding:0;border:0;background:none;cursor:pointer;line-height:0;-webkit-tap-highlight-color:transparent}.pm svg{display:block;height:30px;width:auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.pm:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:6px}' +
+    '.pd-b{padding:8px 0 6px;border-bottom:1px dashed #b9a98f}.pd-bh{display:flex;align-items:center;justify-content:space-between;gap:10px;font:400 1.15rem Anton,Impact,sans-serif;letter-spacing:.02em}' +
+    '.pd-bh .pb{width:30px;height:30px;font-size:1rem}.pd-bi{display:flex;align-items:baseline;gap:8px;padding:3px 0 3px 12px;font-size:.95rem}.pd-bi span:first-child{flex:1;min-width:0}' +
+    '.pd-bi span:nth-child(2){font:400 1.05rem Anton,Impact,sans-serif;color:var(--red);white-space:nowrap}.pd-bi .tach{text-decoration:line-through;color:#888}.pd-bi em{font:700 .75rem "Work Sans",sans-serif;font-style:normal;text-transform:uppercase;color:#1a7f3c}' +
+    '.pd-bi.pd-d{color:#1a7f3c;font-weight:600}.pd-bi.pd-d span:nth-child(2){color:#1a7f3c}' +
     '.pd-d .n small{display:block;font-weight:400;font-size:.8rem;color:#555}' +
-    '.pd-b .n small{display:block;font-weight:400;font-size:.8rem;color:#555;margin-top:2px}' +
     '.pk-o{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.8)}.pk-o.on{display:flex}' +
     '.pk-c{width:100%;max-width:520px;max-height:100%;display:flex;flex-direction:column;background:var(--white);color:#111;border:4px solid #000;border-radius:18px;box-shadow:7px 7px 0 var(--red);padding:16px 14px 14px}' +
     '.pk-c h2{font-size:1.7rem;line-height:1.05;color:var(--red);text-shadow:2px 2px 0 #000;margin:0 0 4px;text-align:center}' +
@@ -183,10 +186,15 @@
       h += '<div class="pd-i" data-k="' + esc(k) + '"><span class="n">' + esc(k) + '</span><div class="pc">' + stepper(k, c.q) + '</div><span class="s">' + dinero(c.q * c.p) + '</span></div>';
     });
     bund.forEach(function (b, i) {
-      var sub = b.items.reduce(function (a, x) { return a + x.p; }, 0);
-      h += '<div class="pd-i pd-b"><span class="n">Promo ' + esc(b.n) + '<small>' + agrupa(b.items).map(function (g) { return g.q + ' x ' + esc(g.n); }).join(', ') + '</small></span><span class="s">' + dinero(sub) + '</span><button type="button" class="pb menos" data-a="rmp" data-i="' + i + '" aria-label="Quitar promo ' + esc(b.n) + '">✕</button></div>';
+      var k = Math.max(0, b.N - b.M), orden = b.items.map(function (x, j) { return j; }).sort(function (a, c) { return b.items[c].p - b.items[a].p || c - a; }), gratis = {};
+      orden.slice(Math.max(0, orden.length - k)).forEach(function (j) { gratis[j] = 1; });
+      h += '<div class="pd-b"><div class="pd-bh"><span>Promo ' + esc(b.n) + '</span><button type="button" class="pb menos" data-a="rmp" data-i="' + i + '" aria-label="Quitar promo ' + esc(b.n) + '">✕</button></div>';
+      b.items.forEach(function (x, j) { h += '<div class="pd-bi"><span>1 x ' + esc(x.n) + '</span><span class="' + (gratis[j] ? 'tach' : '') + '">' + dinero(x.p) + '</span>' + (gratis[j] ? '<em>Gratis</em>' : '') + '</div>'; });
+      var m = bundDesc(b);
+      if (m > 0) h += '<div class="pd-bi pd-d"><span>Descuento ' + esc(b.n) + '</span><span>−' + dinero(m) + '</span></div>';
+      h += '</div>';
     });
-    totales().d.forEach(function (x) { h += '<div class="pd-i pd-d"><span class="n">Descuento: ' + esc(x.n) + '</span><span class="s">−' + dinero(x.m) + '</span></div>'; });
+    totales().d.forEach(function (x) { if (x.b) return; h += '<div class="pd-i pd-d"><span class="n">Descuento: ' + esc(x.n) + '</span><span class="s">−' + dinero(x.m) + '</span></div>'; });
     totales().g.forEach(function (x) { h += '<div class="pd-i pd-d"><span class="n">Regalo: ' + x.q + ' x ' + esc(x.n) + '<small>' + esc(x.p) + '</small></span><span class="s">Gratis</span></div>'; });
     $('pdL').innerHTML = h;
     $('pdTot').textContent = dinero(totales().t);
