@@ -72,9 +72,12 @@
     bund.forEach(function (b) { b.items.forEach(function (x) { u.push({ n: x.n, c: x.c || '' }); }); });
     REGLAS.forEach(function (g) {
       var gm = String(g.r || '').match(/^\s*regalo\s*:\s*(.+)$/i); if (!gm) return;
+      /* "regalo: Papas francesas", "regalo: 2 Papas francesas" o "regalo: 2 Papas francesas por $10" (cantidad y precio por cada grupo) */
+      var pm = gm[1].trim().match(/^(?:(\d+)\s*x?\s+)?(.+?)(?:\s+por\s+\$?\s*(\d+(?:\.\d+)?))?$/i), cant = pm && pm[1] ? Math.max(1, parseInt(pm[1], 10)) : 1, pre = pm && pm[3] ? parseFloat(pm[3]) : 0;
+      if (pm) gm = [gm[0], pm[2].trim()];
       var terms = String(g.a || '').split(/[,;]/), todos = terms.length === 1 && !terms[0].trim(), min = Math.max(1, parseInt(g.m, 10) || 1);
       var n = u.filter(function (x) { return todos || terms.some(function (t) { return t.trim() && coincide(t, x.n, x.c); }); }).length, q = Math.floor(n / min);
-      if (q > 0) out.push({ n: gm[1].trim(), q: q, p: g.n });
+      if (q > 0) out.push({ n: gm[1].trim(), q: q * cant, p: g.n, pr: Math.round(q * pre * 100) / 100 });
     });
     return out;
   }
@@ -82,10 +85,11 @@
     var n = 0, s = 0;
     Object.keys(cart).forEach(function (k) { n += cart[k].q; s += cart[k].q * cart[k].p; });
     bund.forEach(function (b) { b.items.forEach(function (x) { n++; s += x.p; }); });
-    var d = descuentos();
+    var d = descuentos(), g = regalos();
+    g.forEach(function (x) { s += x.pr || 0; });   /* piezas con precio especial ("por $10") suman al subtotal */
     bund.forEach(function (b) { var m = bundDesc(b); if (m > 0) d.push({ n: b.n, m: m, b: 1 }); });
     var td = d.reduce(function (a, x) { return a + x.m; }, 0);
-    return { n: n, s: s, d: d, g: regalos(), t: Math.max(0, Math.round((s - td) * 100) / 100) };
+    return { n: n, s: s, d: d, g: g, t: Math.max(0, Math.round((s - td) * 100) / 100) };
   }
 
   /* ---------- estilos ---------- */
@@ -169,7 +173,7 @@
     var L = [saludo() + ', Bajón del Barrio. ' + (nombre ? 'Mi nombre es ' + neg(nombre) + ' y me' : 'Me') + ' gustaría ordenar:', ''];
     Object.keys(cart).forEach(function (k) { var c = cart[k]; L.push(c.q + ' x ' + k + ' - ' + dinero(c.q * c.p)); if (c.i) L.push('   Incluye: ' + c.i); });
     bund.forEach(function (b) { if (L[L.length - 1] !== '') L.push(''); L.push('Promo ' + b.n + ':'); agrupa(b.items).forEach(function (g) { L.push(g.q + ' x ' + g.n + ' - ' + dinero(g.q * g.p)); }); });
-    if (t.g.length) { if (L[L.length - 1] !== '') L.push(''); t.g.forEach(function (x) { L.push('Regalo (' + x.p + '): ' + x.q + ' x ' + x.n); }); }
+    if (t.g.length) { if (L[L.length - 1] !== '') L.push(''); t.g.forEach(function (x) { L.push(x.pr ? 'Promo ' + x.p + ': ' + x.q + ' x ' + x.n + ' - ' + dinero(x.pr) : 'Regalo (' + x.p + '): ' + x.q + ' x ' + x.n); }); }
     if (t.d.length) { L.push('', 'Subtotal: ' + dinero(t.s)); t.d.forEach(function (x) { L.push('Descuento ' + x.n + ': -' + dinero(x.m)); }); }
     L.push('', 'Total: ' + dinero(t.t));
     L.push(modo === 'A domicilio' ? 'Pedido a domicilio a la dirección: ' + (dir ? neg(dir) : '(falta dirección)') : modo === 'Comer aquí' ? 'Pedido para comer aquí' : 'Pedido para llevar');
@@ -199,7 +203,7 @@
       h += '</div>';
     });
     totales().d.forEach(function (x) { if (x.b) return; h += '<div class="pd-i pd-d"><span class="n">Descuento: ' + esc(x.n) + '</span><span class="s">−' + dinero(x.m) + '</span></div>'; });
-    totales().g.forEach(function (x) { h += '<div class="pd-i pd-d"><span class="n">Regalo: ' + x.q + ' x ' + esc(x.n) + '<small>' + esc(x.p) + '</small></span><span class="s">Gratis</span></div>'; });
+    totales().g.forEach(function (x) { h += '<div class="pd-i pd-d"><span class="n">' + (x.pr ? '' : 'Regalo: ') + x.q + ' x ' + esc(x.n) + '<small>' + esc(x.p) + '</small></span><span class="s">' + (x.pr ? dinero(x.pr) : 'Gratis') + '</span></div>'; });
     $('pdL').innerHTML = h;
     $('pdTot').textContent = dinero(totales().t);
   }
@@ -293,7 +297,7 @@
     var gt = totales().g;
     if (d > 0 && !abierto) {
       if (ahorro > 0) toast('Promo agregada · ahorras ' + dinero(ahorro));
-      else if (gt.reduce(function (a, x) { return a + x.q; }, 0) > gantes) toast('Promo agregada · te regalamos ' + gt[gt.length - 1].n.toLowerCase());
+      else if (gt.reduce(function (a, x) { return a + x.q; }, 0) > gantes) { var lg = gt[gt.length - 1]; toast(lg.pr ? 'Promo agregada · ' + lg.q + ' ' + lg.n.toLowerCase() + ' por ' + dinero(lg.pr) : 'Promo agregada · te regalamos ' + lg.n.toLowerCase()); }
     }
   }
 
