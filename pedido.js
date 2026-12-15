@@ -313,7 +313,7 @@
 
   document.addEventListener('click', function (e) {
     var pm = e.target.closest && e.target.closest('.pm');
-    if (pm) { toast(pm.getAttribute('data-t')); return; }
+    if (pm) { var nb = document.querySelector('button[data-p="promos"]'); if (nb) { if (abierto) cierra(); nb.click(); } else toast(pm.getAttribute('data-t')); return; }
     var b = e.target.closest && e.target.closest('button[data-a]');
     if (!b) return;
     var ac = b.getAttribute('data-a');
