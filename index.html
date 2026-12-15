@@ -84,6 +84,7 @@ background:#150b19 url(disco.webp) center/100% 100% no-repeat;background:#150b19
 .av-x{margin-top:10px;align-self:center;padding:9px 26px;border:3px solid #000;border-radius:999px;background:#fff;color:#111;font:400 1.15rem Anton,Impact,sans-serif;cursor:pointer;box-shadow:3px 3px 0 #000}.panel .sub:empty{display:none}
 .nd{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 9px;border-radius:999px;background:#3a3a3a;color:#cfcfcf;font:700 .68rem/1.5 "Work Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 #promos .nd,#paquetes .nd{margin-top:12px}
+.nd.ok{background:#f2d217;color:#111}
 .promo.pq{display:flex;justify-content:space-between;align-items:center;gap:16px}.promo.pq .tx{min-width:0}
 #promos .promo{background:none;border-left:0;border-radius:0;padding:10px 0 16px;margin-bottom:10px}
 #promos .promo b{font-size:1.7rem}
@@ -523,6 +524,7 @@ background:#150b19 url(disco.webp) center/100% 100% no-repeat;background:#150b19
   function nd(r){if(norm(r.disponible)==='no')return 'No disponible';var v=norm(r.dias);if(!v)return '';var on=[];DN.forEach(function(n,k){if(v.indexOf(n.slice(0,3))>=0)on.push(k)});if(!on.length||on.indexOf(new Date().getDay())>=0)return '';return 'Solo '+on.map(function(k){return DT[k]}).join(', ').replace(/, ([^,]*)$/,' y $1')}
   function ndA(r){var t=nd(r);return t?' data-nd="'+t.replace(/"/g,'&quot;')+'"':''}
   function rgA(r){var g=String(r.regla||'').replace(/\s/g,'');return /^\d+x\d+$/i.test(g)?' data-rg="'+g+'" data-ap="'+String(r.aplica_a||'').replace(/"/g,'&quot;')+'"':''}
+  function hoyS(r){return nd(r)?'':' <span class="nd ok">Disponible hoy</span>'}
   function ndS(r){var t=nd(r);return t?' <span class="nd">'+esc(t)+'</span>':''}
   function rt(r,k){return r.__h&&r.__h[k]!==undefined?r.__h[k]:esc(r[k]||'')}
   var SC=null,CK='bb-hoja',TTL=5*60*1000;
@@ -544,7 +546,7 @@ background:#150b19 url(disco.webp) center/100% 100% no-repeat;background:#150b19
    if(P&&has(P,'nombre','descripcion')&&P.H.indexOf('categoria')<0){var pr=[];sub='';
     P.rows.forEach(function(r){if(norm(r.nombre)==='subtitulo'){sub=rt(r,'descripcion');return}if(r.nombre)pr.push(r)});
     var rg=pr.filter(function(r){return r.regla&&!nd(r)}).map(function(r){return {n:r.nombre,r:r.regla,a:r.aplica_a||'',m:r.minimo||''}});window.__reglas=rg;if(window.__setReglas)window.__setReglas(rg);
-    if(pr.length)fill('promos',sub,pr.map(function(i){return '<div class="promo pq"'+ndA(i)+rgA(i)+'><div class="tx"><b>'+rt(i,'nombre')+'</b>'+ndS(i)+'<p>'+rt(i,'descripcion')+'</p></div>'+(i.precio?'<span class="price">'+rt(i,'precio')+'</span>':'')+'</div>'}).join(''))}
+    if(pr.length)fill('promos',sub,pr.map(function(i){return '<div class="promo pq"'+ndA(i)+rgA(i)+'><div class="tx"><b>'+rt(i,'nombre')+'</b>'+(nd(i)?ndS(i):hoyS(i))+'<p>'+rt(i,'descripcion')+'</p></div>'+(i.precio?'<span class="price">'+rt(i,'precio')+'</span>':'')+'</div>'}).join(''))}
    var Q=x[7];if(Q&&has(Q,'nombre','descripcion')){var pq=[];sub='';
     Q.rows.forEach(function(r){if(norm(r.nombre)==='subtitulo'){sub=rt(r,'descripcion');return}if(r.nombre)pq.push(r)});
     if(pq.length)fill('paquetes',sub,pq.map(function(i){return '<div class="promo pq"'+ndA(i)+'><div class="tx"><b>'+rt(i,'nombre')+'</b>'+ndS(i)+'<p>'+rt(i,'descripcion')+'</p></div>'+(i.precio?'<span class="price">'+rt(i,'precio')+'</span>':'')+'</div>'}).join(''))}
