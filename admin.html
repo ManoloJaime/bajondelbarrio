@@ -251,7 +251,29 @@ label.f{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.
    DZ.forEach(function(o){var b=el('button','btn ghost small',o.nombre);b.type='button';b.dataset.t=o.id;b.setAttribute('aria-pressed',String(o.id===tc));
     b.addEventListener('click',function(){tf[vi]=o.id;admChef.disfraz(o.id||null);[].forEach.call(tb.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');mark()});tb.appendChild(b)});
    tw.appendChild(tb);var th=el('p','','Cambia el gorro del chef por un disfraz de temporada. Funciona con cualquier uniforme y se ve en la vista previa de arriba.');th.style.cssText='margin:8px 0 0;font-size:13px;opacity:.7';tw.appendChild(th);
-   trow.appendChild(tw);box.appendChild(trow);admChef.disfraz(tc||null)}}
+   trow.appendChild(tw);box.appendChild(trow);
+   /* Programar el tema por fechas: filas «tema_programado» = id|desde|hasta|anual */
+   var prow=el('div','row'),pw=el('div','');prow.style.gridTemplateColumns='1fr';
+   pw.appendChild(el('label','f','Programar tema por fechas'));
+   var pl=el('div','');pl.style.cssText='display:grid;gap:10px;margin-top:6px;color-scheme:dark';
+   function pparse(v){var a=String(v||'').split('|');return {id:(a[0]||'').trim().toLowerCase(),d:(a[1]||'').trim(),h:(a[2]||'').trim(),y:(a[3]||'').trim()==='anual'}}
+   function pdraw(){pl.innerHTML='';d.filas.filter(function(x){return String(x[ki]).trim().toLowerCase()==='tema_programado'}).forEach(function(f){
+    var o=pparse(f[vi]),r=el('div','');r.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center';
+    var sel=document.createElement('select');sel.setAttribute('aria-label','Tema');DZ.slice(1).forEach(function(z){var op=document.createElement('option');op.value=z.id;op.textContent=z.nombre;sel.appendChild(op)});sel.value=o.id;if(sel.value!==o.id&&DZ[1])sel.value=DZ[1].id;
+    function di(val,lab){var i=document.createElement('input');i.type='date';i.value=/^\d{4}-\d\d-\d\d$/.test(val)?val:'';i.setAttribute('aria-label',lab);return i}
+    var d1=di(o.d,'Desde'),h1=di(o.h,'Hasta'),cb=document.createElement('input');cb.type='checkbox';cb.checked=o.y;
+    var cl=el('label','','');cl.style.cssText='display:inline-flex;gap:6px;align-items:center;font-size:14px';cl.appendChild(cb);cl.appendChild(document.createTextNode('Cada año'));
+    function sv(){f[vi]=[sel.value,d1.value,h1.value,cb.checked?'anual':''].join('|');mark()}
+    [sel,d1,h1,cb].forEach(function(x){x.addEventListener('change',sv)});sv0();function sv0(){if(!f[vi]){f[vi]=[sel.value,d1.value,h1.value,cb.checked?'anual':''].join('|')}}
+    var x=el('button','btn ghost small','✕');x.type='button';x.title='Quitar';x.setAttribute('aria-label','Quitar esta programación');x.addEventListener('click',function(){var ix=d.filas.indexOf(f);if(ix>=0)d.filas.splice(ix,1);mark();pdraw()});
+    r.appendChild(sel);r.appendChild(el('span','','del'));r.appendChild(d1);r.appendChild(el('span','','al'));r.appendChild(h1);r.appendChild(cl);r.appendChild(x);pl.appendChild(r)})}
+   pw.appendChild(pl);
+   var pa=el('button','btn ghost small','+ Añadir fechas');pa.type='button';pa.style.marginTop='10px';
+   pa.addEventListener('click',function(){if(!DZ[1])return;var f=d.enc.map(function(){return ''});f[ki]='tema_programado';f[vi]=DZ[1].id+'|||anual';d.filas.push(f);mark();pdraw()});
+   pw.appendChild(pa);
+   var ph=el('p','','En las fechas indicadas se usa ese disfraz; fuera de ellas, el tema de arriba. Con «Cada año» se repite todos los años y sirve para rangos que cruzan el año (por ejemplo 20 dic al 6 ene). Si dos fechas coinciden, gana la primera de la lista. Se evalúa con la fecha del dispositivo del cliente.');ph.style.cssText='margin:8px 0 0;font-size:13px;opacity:.7';pw.appendChild(ph);
+   pdraw();prow.appendChild(pw);box.appendChild(prow);
+   admChef.disfraz(tc||null)}}
  function mv(i,dx){var a=data[HOJAS[cur].n].filas;var j=i+dx;if(HOJAS[cur].n==='MENÚ'){var ix={c:data['MENÚ'].enc.indexOf('categoria'),n:data['MENÚ'].enc.indexOf('nombre'),d:data['MENÚ'].enc.indexOf('descripcion')};while(j>=0&&j<a.length&&ix.c>=0&&isDesc(a[j],ix))j+=dx}if(j<0||j>=a.length)return;var t=a[i];a[i]=a[j];a[j]=t;mark();draw()}
  $('add').addEventListener('click',function(){var d=data[HOJAS[cur].n];var f=d.enc.map(function(){return ''});var h=HOJAS[cur].n;if(h==='MENÚ'&&d.filas.length){f[d.enc.indexOf('categoria')]=d.filas[d.filas.length-1][d.enc.indexOf('categoria')]||''}d.filas.push(f);mark();draw();var r=$('rows').lastElementChild;if(r){r.scrollIntoView({behavior:'smooth',block:'center'});var i=r.querySelector('input,textarea');if(i)i.focus({preventScroll:true})}});
 
