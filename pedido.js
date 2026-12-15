@@ -6,11 +6,14 @@
   try { cart = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { cart = {}; }
   var BK = 'bb-pedido-b', bund = [];
   try { bund = JSON.parse(localStorage.getItem(BK) || '[]') || []; } catch (e) { bund = []; }
+  var OK = 'bb-pedido-o', oferta = {};
+  try { oferta = JSON.parse(localStorage.getItem(OK) || '{}') || {}; } catch (e) { oferta = {}; }
+  function guardaO() { try { localStorage.setItem(OK, JSON.stringify(oferta)); } catch (e) {} }
   function guardaB() { try { localStorage.setItem(BK, JSON.stringify(bund)); } catch (e) {} }
   var datos = {};
   try { datos = JSON.parse(localStorage.getItem(NK) || '{}') || {}; } catch (e) { datos = {}; }
 
-  function guarda() { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} }
+  function guarda() { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} guardaO(); }
   function guardaDatos() { try { localStorage.setItem(NK, JSON.stringify(datos)); } catch (e) {} }
   function $(id) { return document.getElementById(id); }
   function dinero(n) { return '$' + (Math.round(n * 100) / 100).toLocaleString('es-MX'); }
@@ -77,7 +80,10 @@
       if (pm) gm = [gm[0], pm[2].trim()];
       var terms = String(g.a || '').split(/[,;]/), todos = terms.length === 1 && !terms[0].trim(), min = Math.max(1, parseInt(g.m, 10) || 1);
       var n = u.filter(function (x) { return todos || terms.some(function (t) { return t.trim() && coincide(t, x.n, x.c); }); }).length, q = Math.floor(n / min);
-      if (q > 0) out.push({ n: gm[1].trim(), q: q * cant, p: g.n, pr: Math.round(q * pre * 100) / 100 });
+      if (pre > 0) {   /* oferta con precio: el cliente decide si la agrega */
+        if (q > 0) out.push({ n: gm[1].trim(), q: q * cant, p: g.n, pr: Math.round(q * pre * 100) / 100, opt: 1, ok: !!oferta[g.n] });
+        else if (oferta[g.n]) delete oferta[g.n];
+      } else if (q > 0) out.push({ n: gm[1].trim(), q: q * cant, p: g.n, pr: 0 });
     });
     return out;
   }
@@ -85,11 +91,11 @@
     var n = 0, s = 0;
     Object.keys(cart).forEach(function (k) { n += cart[k].q; s += cart[k].q * cart[k].p; });
     bund.forEach(function (b) { b.items.forEach(function (x) { n++; s += x.p; }); });
-    var d = descuentos(), g = regalos();
+    var d = descuentos(), todas = regalos(), of = todas.filter(function (x) { return x.opt && !x.ok; }), g = todas.filter(function (x) { return !x.opt || x.ok; });
     g.forEach(function (x) { s += x.pr || 0; });   /* piezas con precio especial ("por $10") suman al subtotal */
     bund.forEach(function (b) { var m = bundDesc(b); if (m > 0) d.push({ n: b.n, m: m, b: 1 }); });
     var td = d.reduce(function (a, x) { return a + x.m; }, 0);
-    return { n: n, s: s, d: d, g: g, t: Math.max(0, Math.round((s - td) * 100) / 100) };
+    return { n: n, s: s, d: d, g: g, of: of, t: Math.max(0, Math.round((s - td) * 100) / 100) };
   }
 
   /* ---------- estilos ---------- */
@@ -114,6 +120,7 @@
     '.pd-b{padding:8px 0 6px;border-bottom:1px dashed #b9a98f}.pd-bh{display:flex;align-items:center;justify-content:space-between;gap:10px;font:400 1.15rem Anton,Impact,sans-serif;letter-spacing:.02em}' +
     '.pd-bh .pb{width:30px;height:30px;font-size:1rem}.pd-bi{display:flex;align-items:baseline;gap:8px;padding:3px 0 3px 12px;font-size:.95rem}.pd-bi span:first-child{flex:1;min-width:0}' +
     '.pd-bi span:nth-child(2){font:400 1.05rem Anton,Impact,sans-serif;color:var(--red);white-space:nowrap}.pd-bi .tach{text-decoration:line-through;color:#888}.pd-bi em{font:700 .75rem "Work Sans",sans-serif;font-style:normal;text-transform:uppercase;color:#1a7f3c}' +
+    '.pd-of{align-items:center;background:#fff4d6;border-radius:10px;padding:8px 10px}.pd-oa{flex:none;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 .9rem "Work Sans",sans-serif;padding:8px 14px;cursor:pointer}.pd-i .s{white-space:nowrap}.pd-i .s .pb{vertical-align:middle;margin-left:6px}' +
     '.pd-bi.pd-d{color:#1a7f3c;font-weight:600}.pd-bi.pd-d span:nth-child(2){color:#1a7f3c}' +
     '.pd-i .n small{display:block;font-weight:400;font-size:.8rem;line-height:1.25;color:#555;margin-top:2px}' +
     '.pd-d .n small{display:block;font-weight:400;font-size:.8rem;color:#555}' +
@@ -203,7 +210,8 @@
       h += '</div>';
     });
     totales().d.forEach(function (x) { if (x.b) return; h += '<div class="pd-i pd-d"><span class="n">Descuento: ' + esc(x.n) + '</span><span class="s">−' + dinero(x.m) + '</span></div>'; });
-    totales().g.forEach(function (x) { h += '<div class="pd-i pd-d"><span class="n">' + (x.pr ? '' : 'Regalo: ') + x.q + ' x ' + esc(x.n) + '<small>' + esc(x.p) + '</small></span><span class="s">' + (x.pr ? dinero(x.pr) : 'Gratis') + '</span></div>'; });
+    totales().g.forEach(function (x) { h += '<div class="pd-i pd-d"><span class="n">' + (x.pr ? '' : 'Regalo: ') + x.q + ' x ' + esc(x.n) + '<small>' + esc(x.p) + '</small></span><span class="s">' + (x.pr ? dinero(x.pr) + ' <button type="button" class="pb menos" data-a="ofq" data-n="' + esc(x.p) + '" aria-label="Quitar ' + esc(x.p) + '">✕</button>' : 'Gratis') + '</span></div>'; });
+    totales().of.forEach(function (x) { h += '<div class="pd-i pd-of"><span class="n">Oferta ' + esc(x.p) + ': ' + x.q + ' x ' + esc(x.n) + ' por ' + dinero(x.pr) + '</span><button type="button" class="pd-oa" data-a="ofa" data-n="' + esc(x.p) + '">Agregar</button></div>'; });
     $('pdL').innerHTML = h;
     $('pdTot').textContent = dinero(totales().t);
   }
@@ -287,7 +295,7 @@
     if (abierto) { if (!t.n) cierra(); else { lista(); enlace(); } }
   }
   function cambia(nombre, p, d, cat, inc) {
-    var antes = totales().d.reduce(function (a, x) { return a + x.m; }, 0), gantes = totales().g.reduce(function (a, x) { return a + x.q; }, 0);
+    var ofantes = totales().of.length, antes = totales().d.reduce(function (a, x) { return a + x.m; }, 0), gantes = totales().g.reduce(function (a, x) { return a + x.q; }, 0);
     var c = cart[nombre] || { p: p, q: 0 };
     c.p = p || c.p; if (cat) c.c = cat; if (inc) c.i = inc; c.q = Math.max(0, Math.min(30, c.q + d));
     if (d > 0 && window.stat) window.stat('agrega', nombre, c.p);
@@ -295,8 +303,10 @@
     guarda(); refresca();
     var ahorro = Math.round((totales().d.reduce(function (a, x) { return a + x.m; }, 0) - antes) * 100) / 100;
     var gt = totales().g;
+    var ofn = totales().of;
     if (d > 0 && !abierto) {
-      if (ahorro > 0) toast('Promo agregada · ahorras ' + dinero(ahorro));
+      if (ofn.length > ofantes) toast('Promo disponible · ' + ofn[ofn.length - 1].q + ' ' + ofn[ofn.length - 1].n.toLowerCase() + ' por ' + dinero(ofn[ofn.length - 1].pr) + ' (agrégalas en tu orden)');
+      else if (ahorro > 0) toast('Promo agregada · ahorras ' + dinero(ahorro));
       else if (gt.reduce(function (a, x) { return a + x.q; }, 0) > gantes) { var lg = gt[gt.length - 1]; toast(lg.pr ? 'Promo agregada · ' + lg.q + ' ' + lg.n.toLowerCase() + ' por ' + dinero(lg.pr) : 'Promo agregada · te regalamos ' + lg.n.toLowerCase()); }
     }
   }
@@ -307,6 +317,8 @@
     var b = e.target.closest && e.target.closest('button[data-a]');
     if (!b) return;
     var ac = b.getAttribute('data-a');
+    if (ac === 'ofa') { oferta[b.getAttribute('data-n')] = 1; guarda(); refresca(); return; }
+    if (ac === 'ofq') { delete oferta[b.getAttribute('data-n')]; guarda(); refresca(); return; }
     if (ac === 'rmp') { bund.splice(+b.getAttribute('data-i'), 1); guardaB(); refresca(); return; }
     if (ac === 'pick') { var ip = items.filter(function (x) { return x.c.contains(b); })[0]; if (ip && ip.pk) abrePick(ip); return; }
     var d = ac === 'add' ? 1 : -1, fila = b.closest('.pd-i');
@@ -316,7 +328,7 @@
   });
   bar.addEventListener('click', abre);
   $('pdCer').addEventListener('click', cierra);
-  $('pdVac').addEventListener('click', function () { cart = {}; bund = []; guarda(); guardaB(); refresca(); cierra(); });
+  $('pdVac').addEventListener('click', function () { cart = {}; bund = []; oferta = {}; guarda(); guardaB(); refresca(); cierra(); });
   ov.addEventListener('click', function (e) { if (e.target === ov) cierra(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && abierto) cierra(); });
   ['pdN', 'pdM', 'pdD', 'pdNo'].forEach(function (id) {
